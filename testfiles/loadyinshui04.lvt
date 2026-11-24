@@ -1,8 +1,8 @@
 \input{regression-test}
 
 \documentclass{article}
-\usepackage[LoadFandol]{LuaCJK}
-\setCJKsansfont{FandolHei-Regular.otf}
+\usepackage[LoadYinshui]{LuaCJK}
+\setCJKsansfont{YinshuiHei-Regular.ttf}
 
 \def\psname#1{%
   \directlua{

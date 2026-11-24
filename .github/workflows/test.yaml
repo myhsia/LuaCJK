@@ -59,7 +59,7 @@ jobs:
           # The *.ttc collections the manual's Noto faces live in are not in
           # TeX Live, so they are downloaded, unpacked, kept in a cache keyed
           # by .github/font-urls.txt, and copied into the system font
-          # directory; `lxgw-fonts` itself comes from .github/tl_packages.
+          # directory; `yinshui` itself comes from .github/tl_packages.
           # Only the manual reads them, and only this leg builds it.
           FONT_CACHE="${{ github.workspace }}/.font-cache"
           mkdir -p "$FONT_CACHE"

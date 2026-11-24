@@ -1,34 +1,34 @@
 This is a generated file for the l3build validation system.
 Don't change this file in any respect.
 ============================================================
-TEST 1: a document that declares no font is set in Fandol Song by default
+TEST 1: a document that declares no font is set in Yinshui Song by default
 ============================================================
-PSNAME FandolSong-Regular
-============================================================
-============================================================
-TEST 2: the bold shape is Fandol Song Bold
-============================================================
-LaTeX Font Info:    Font shape `TU/FandolSong-Regular.otf(0)/bx/n' in size <10> not available
-(Font)              Font shape `TU/FandolSong-Regular.otf(0)/b/n' tried instead on input line ....
-PSNAME FandolSong-Bold
+PSNAME YinshuiSong-Regular
 ============================================================
 ============================================================
-TEST 3: the heiti shortcut is Fandol Hei
+TEST 2: the bold shape is Yinshui Song Bold
 ============================================================
-PSNAME FandolHei-Regular
-============================================================
-============================================================
-TEST 4: the kaiti shortcut is Fandol Kai
-============================================================
-PSNAME FandolKai-Regular
+LaTeX Font Info:    Font shape `TU/YinshuiSong-Regular.ttf(1)/bx/n' in size <10> not available
+(Font)              Font shape `TU/YinshuiSong-Regular.ttf(1)/b/n' tried instead on input line ....
+PSNAME YinshuiSong-Bold
 ============================================================
 ============================================================
-TEST 5: the sans serif family is Fandol Hei
+TEST 3: the heiti shortcut is Yinshui Hei
 ============================================================
-PSNAME FandolHei-Regular
+PSNAME YinshuiHei-Regular
 ============================================================
 ============================================================
-TEST 6: the monospaced family is Fandol Fang
+TEST 4: the kaiti shortcut is Yinshui WenKai
 ============================================================
-PSNAME FandolFang-Regular
+PSNAME YinshuiWenKai-Regular
+============================================================
+============================================================
+TEST 5: the sans serif family is Yinshui Hei
+============================================================
+PSNAME YinshuiHei-Regular
+============================================================
+============================================================
+TEST 6: the monospaced family is Yinshui ZhuqueFang
+============================================================
+PSNAME YinshuiZhuqueFang-Regular
 ============================================================

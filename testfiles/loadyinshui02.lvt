@@ -21,32 +21,32 @@
 
 \START
 
-\TEST{a document that declares no font is set in Fandol Song by default}{
+\TEST{a document that declares no font is set in Yinshui Song by default}{
   \setbox0=\hbox{中}
   \psname{0}
 }
 
-\TEST{the bold shape is Fandol Song Bold}{
+\TEST{the bold shape is Yinshui Song Bold}{
   \setbox0=\hbox{\bfseries 中}
   \psname{0}
 }
 
-\TEST{the heiti shortcut is Fandol Hei}{
+\TEST{the heiti shortcut is Yinshui Hei}{
   \setbox2=\hbox{\heiti 中}
   \psname{2}
 }
 
-\TEST{the kaiti shortcut is Fandol Kai}{
+\TEST{the kaiti shortcut is Yinshui WenKai}{
   \setbox4=\hbox{\kaishu 中}
   \psname{4}
 }
 
-\TEST{the sans serif family is Fandol Hei}{
+\TEST{the sans serif family is Yinshui Hei}{
   \setbox4=\hbox{\textsf{中}}
   \psname{4}
 }
 
-\TEST{the monospaced family is Fandol Fang}{
+\TEST{the monospaced family is Yinshui ZhuqueFang}{
   \setbox4=\hbox{\texttt{中}}
   \psname{4}
 }

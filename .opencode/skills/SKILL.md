@@ -79,7 +79,7 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    kern that cancels the advance of its placeholder, and the box a CJK font
    draws for a character it does not have.  The second rule consults
    `missing_chars`, filled by `pre_shaping`, so a document that declares no
-   CJK font at all still shows the box (`loadfandol03`) while a character the
+   CJK font at all still shows the box (`loadyinshui03`) while a character the
    CJK font lacks takes no advance (`shaping01`).  Dropping the joiner before
    the walk is what keeps `中` + U+200D + `文` at `4E2D glue 6587`
    (`zwchars01`).
@@ -342,8 +342,12 @@ The groups are the lists of xeCJK: `OP` and `PR` are `open`; `CL`, `PO`, `EX`,
 and `IS` are `close`; the hyphens (`301C`, `30A0`, `FF5E`) are `dash`; and `NS`
 is read as `close` (`FF1A`, `FF1B`) or `middle` (`30FB`, `FF65`), because
 `middle` means the ink is centred in the box and those two are not.
+The two- and three-em dashes (`2E3A`, `2E3B`) are `dash` as well: a font that
+joins `——` hands the package one such glyph, and an unclassified one would take
+the CJK/Latin glue on both sides.  A test that needs the pair as two marks
+declares its font with `RawFeature = -ccmp`.
 A mark is listed only when `CJK_RANGES` holds it as well, so the small-form and
-vertical variants outside that table (`FE10`–`FE19`, `FE50`–`FE6A`, `2E3A`,
+vertical variants outside that table (`FE10`–`FE19`, `FE50`–`FE6A`,
 `16FE0`) keep no class; classing one is a `chars` change to both the range table
 and the listings table.  The ASCII brackets are the one exception: `(`, `[`, and
 `{` are `half-open` and `)`, `]`, and `}` are `half-close`, although they are
@@ -758,8 +762,8 @@ pages of a documented name into one entry, because the index key is the name
 alone.
 
 The Chinese prose is set by LuaCJK itself: the driver's Noto Serif CJK SC gives
-it its CJK font (with LXGW WenKai GB Lite as the CJK italic and the kai
-family, Noto Sans CJK SC as the hei family, and Zhuque Fangsong as the
+it its CJK font (with Yinshui WenKai as the CJK italic and the kai
+family, Noto Sans CJK SC as the hei family, and Yinshui ZhuqueFang as the
 monospaced and fangsong face, which falls back to Noto Serif CJK SC for a
 character it does not hold), full-width punctuation is CJK punctuation and
 is compressed and hung by the punctuation passes.  The manual is a `ctex`
@@ -834,7 +838,7 @@ sub-blocks, and a per-font baseline shift,
 six punctuation styles plus the character-set and style editing keys,
 punctuation hanging and bound width, `CheckSingle`, `CJLineBreak`, `CJKmath`,
 `\LuaCJKnobreak`, `\LuaCJKVerbAddon`, `\LuaCJKShipoutHook`, `LocalConfig`,
-`LoadFandol`, eight decorations in `LuaCJKfntef` with fifteen options, tagged
+`LoadYinshui`, eight decorations in `LuaCJKfntef` with fifteen options, tagged
 PDF output, and `LuaCJK-listings`.
 
 The input characters are split in two at load time. U+180E, U+200B, U+2060, and
@@ -870,11 +874,14 @@ does so on its own. Picking a backend inside `ctex` is now a public option
   `Declare*` commands are global by design; the manual says so at each of them.
 - Emphasis reaches CJK text through the family's italic face, never through the
   Latin italic: a family that names no `ItalicFont` stays upright under
-  `\emph` and `\itshape` unless `AutoFakeSlant` is on.  The Fandol base set
-  gives its roman family `FandolKai-Regular.otf` — emphasis in Chinese is Kai,
-  which is what ctex's own fandol fontset does — and both the main declaration
-  and `zhsong` carry it, because one family name holds one feature set and the
-  later declaration would otherwise drop it.
+  `\emph` and `\itshape` unless `AutoFakeSlant` is on.  The Yinshui base set
+  gives its roman family `YinshuiSong-Bold.ttf` as the bold face and
+  `YinshuiWenKai-Regular.ttf` as the italic face — emphasis in Chinese is
+  Kai, which is what ctex's own yinshui fontset does — and both the main
+  declaration and `zhsong` carry them, because one family name holds one
+  feature set and the later declaration would otherwise drop them.  Yinshui
+  Song and Yinshui Hei have bold faces of their own, and WenKai and ZhuqueFang
+  have neither bold nor italic.
 - The user-facing prose keeps the terminology of the code (`CJKglue`,
   `PunctStyle`, `subtract`) rather than inventing translations, in both
   languages of the manual (see "The manual's two languages").

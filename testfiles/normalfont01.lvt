@@ -2,10 +2,10 @@
 
 \documentclass{article}
 \usepackage{LuaCJK}
-\setCJKmainfont{FandolSong-Regular.otf}
-\setCJKsansfont{FandolHei-Regular.otf}
-\setCJKmonofont{FandolFang-Regular.otf}
-\setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}
+\setCJKmainfont{YinshuiSong-Regular.ttf}
+\setCJKsansfont{YinshuiHei-Regular.ttf}
+\setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}
+\setCJKfamilyfont{zhkai}{YinshuiWenKai-Regular.ttf}
 
 \def\psname{%
   \directlua{

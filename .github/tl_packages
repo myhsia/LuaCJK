@@ -46,9 +46,8 @@ fontspec
 luaotfload
 lualibs
 adobemapping
-fandol
 noto-emoji
-lxgw-fonts
+yinshui
 cm-unicode
 tex-gyre
 tex-gyre-math

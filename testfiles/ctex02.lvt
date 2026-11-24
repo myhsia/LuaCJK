@@ -1,6 +1,6 @@
 \input{regression-test}
 
-\documentclass[fontset = fandol, engine = luacjk]{ctexart}
+\documentclass[fontset = yinshui, engine = luacjk]{ctexart}
 
 \ExplSyntaxOn
 

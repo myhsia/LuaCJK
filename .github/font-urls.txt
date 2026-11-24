@@ -1,4 +1,4 @@
-# CJK fonts the manual needs beyond the `lxgw-fonts` TeX Live package, one
+# CJK fonts the manual needs beyond the `yinshui` TeX Live package, one
 # URL per line.  The `l3build` job downloads each file, unzips the *.ttc into
 # the system font directory, and caches the result under a key built from the
 # hash of this file, so changing a URL invalidates the cache.

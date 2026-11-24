@@ -2,7 +2,7 @@
 
 \documentclass{article}
 \usepackage{LuaCJK}
-\setCJKmainfont{FandolSong-Regular.otf}
+\setCJKmainfont{YinshuiSong-Regular.ttf}
 
 % A break opportunity in TeX is a glue, kern, or penalty node, so the node
 % signature below is also the test whether a run may be broken.
@@ -53,6 +53,10 @@
 
 \TEST{a dash pair is joined without glue}{
   \setbox0=\hbox{中——文}\shownodes
+}
+
+\TEST{a two-em dash is one long mark}{
+  \setbox0=\hbox{中⸺文}\shownodes
 }
 
 \TEST{an ellipsis pair is joined without glue}{

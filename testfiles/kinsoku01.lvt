@@ -2,10 +2,9 @@
 
 \documentclass{article}
 \usepackage{LuaCJK}
-\setCJKmainfont{FandolSong-Regular.otf}
-% Fandol holds no halfwidth punctuation, so the last two tests set the marks
-% in LXGW WenKai, which does; the probe reads the node list, never the ink.
-\newCJKfontfamily\marksfamily{LXGWWenKaiGBLite-Regular.ttf}
+\setCJKmainfont{YinshuiSong-Regular.ttf}
+% Yinshui Song holds the halfwidth punctuation of the last two tests;
+% the probe reads the node list, never the ink.
 \LuaCJKsetup{CJKglue=0pt, CJKecglue=0pt}
 
 \def\probe{%
@@ -230,16 +229,16 @@
 }
 
 \TEST{a halfwidth closing mark cannot start a line}{
-  \setbox0=\hbox{\marksfamily 字｡}
+  \setbox0=\hbox{字｡}
   \probe
-  \setbox0=\hbox{\marksfamily 字､}
+  \setbox0=\hbox{字､}
   \probe
-  \setbox0=\hbox{\marksfamily 字｣}
+  \setbox0=\hbox{字｣}
   \probe
 }
 
 \TEST{a halfwidth opening mark cannot end a line}{
-  \setbox0=\hbox{\marksfamily ｢字}
+  \setbox0=\hbox{｢字}
   \probe
 }
 

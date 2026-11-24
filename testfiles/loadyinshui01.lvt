@@ -1,7 +1,7 @@
 \input{regression-test}
 
 \documentclass{article}
-\usepackage[LoadFandol = true]{LuaCJK}
+\usepackage[LoadYinshui = true]{LuaCJK}
 
 \def\psname#1{%
   \directlua{
@@ -21,37 +21,37 @@
 
 \START
 
-\TEST{the main CJK font is Fandol Song}{
+\TEST{the main CJK font is Yinshui Song}{
   \setbox0=\hbox{中}
   \psname{0}
 }
 
-\TEST{the bold shape is Fandol Song Bold}{
+\TEST{the bold shape is Yinshui Song Bold}{
   \setbox0=\hbox{\bfseries 中}
   \psname{0}
 }
 
-\TEST{the heiti shortcut is Fandol Hei}{
+\TEST{the heiti shortcut is Yinshui Hei}{
   \setbox2=\hbox{\heiti 中}
   \psname{2}
 }
 
-\TEST{the kaiti shortcut is Fandol Kai}{
+\TEST{the kaiti shortcut is Yinshui WenKai}{
   \setbox4=\hbox{\kaishu 中}
   \psname{4}
 }
 
-\TEST{the fangsong shortcut is Fandol Fang}{
+\TEST{the fangsong shortcut is Yinshui ZhuqueFang}{
   \setbox6=\hbox{\fangsong 中}
   \psname{6}
 }
 
-\TEST{the italic shape is Fandol Kai}{
+\TEST{the italic shape is Yinshui WenKai}{
   \setbox8=\hbox{\itshape 中}
   \psname{8}
 }
 
-\TEST{emph sets the CJK text in Fandol Kai}{
+\TEST{emph sets the CJK text in Yinshui WenKai}{
   \setbox10=\hbox{\emph{中}}
   \psname{10}
 }

@@ -4,8 +4,8 @@
 \usepackage[AutoFallBack = true, PunctFamily = zhkai,
             CJLineBreak = strict]{LuaCJK}
 \setCJKmainfont{TeX Gyre Pagella}
-\setCJKfamilyfont{zhkai}{FandolKai-Regular.otf}
-\setCJKfallbackfamilyfont{\CJKrmdefault}{FandolSong-Regular.otf}
+\setCJKfamilyfont{zhkai}{YinshuiWenKai-Regular.ttf}
+\setCJKfallbackfamilyfont{\CJKrmdefault}{YinshuiSong-Regular.ttf}
 
 \def\psnamesof#1{%
   \directlua{
