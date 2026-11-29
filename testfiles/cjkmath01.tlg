@@ -34,3 +34,27 @@ GLYPH 119909 TeXGyrePagellaMath-Regular-2
 GLYPH 43 TeXGyrePagellaMath-Regular-2
 GLYPH 119910 TeXGyrePagellaMath-Regular-2
 ============================================================
+============================================================
+TEST 7: a shared mark keeps the math font
+============================================================
+GLYPH 49 TeXGyrePagellaMath-Regular-2
+GLYPH 44 TeXGyrePagellaMath-Regular-2
+GLYPH 50 TeXGyrePagellaMath-Regular-2
+GLYPH 44 TeXGyrePagellaMath-Regular-2
+GLYPH 8230 TeXGyrePagellaMath-Regular-2
+GLYPH 44 TeXGyrePagellaMath-Regular-2
+GLYPH 119899 TeXGyrePagellaMath-Regular-2
+GLYPH 8230 TeXGyrePagellaMath-Regular-2
+GLYPH 183 TeXGyrePagellaMath-Regular-2
+GLYPH 183 TeXGyrePagellaMath-Regular-2
+============================================================
+============================================================
+TEST 8: a shared mark raises no warning with CJKmath off
+============================================================
+GLYPH 8230 TeXGyrePagellaMath-Regular-2
+============================================================
+============================================================
+TEST 9: a shared mark declared CJK leaves the math font
+============================================================
+GLYPH 8230 LXGW WenKai GB Lite
+============================================================

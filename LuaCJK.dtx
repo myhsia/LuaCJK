@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.1.2 2026-11-29 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.1.2 2026-11-30 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -755,6 +755,9 @@ English 中文字体
 %   字形取字族的正体，不随周围的正文。
 %   不打开它时，数学模式里的 CJK 字符会到数学字体里去找，通常就此消失，
 %   所以这种情况下 \pkg{LuaCJK} 给出一次性的警告。
+%   \keys{LatinPunct} 列出的那几个标点与拉丁文字共享，
+%   在公式里是数学字体自己的符号（\tn{ldots} 排的就是 U+2026），
+%   所以它们不管这个开关怎么设都留在数学字体里，也不触发这个警告。
 % \end{keyval}
 %
 % \begin{function}{\setCJKmathfont}
@@ -2208,6 +2211,9 @@ English 中文字体
 %   Without it a CJK character in math mode is looked up in the math font
 %   and usually disappears, so \pkg{LuaCJK} issues a one-time warning in that
 %   case.
+%   The marks \keys{LatinPunct} lists are shared with Latin scripts and are
+%   symbols of the math font in a formula (\tn{ldots} sets U+2026), so they
+%   keep the math font whatever that key says, and they raise no warning.
 % \end{keyval}
 %
 % \begin{function}{\setCJKmathfont}
@@ -6727,6 +6733,28 @@ M.is_cjk = is_cjk
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}[int]{is_cjk_math}
+% \changes{v0.1.2}{2026/11/30}{In math mode the marks that \pkg{LuaCJK} shares
+%   with Latin stay in the math font, so \tn{ldots} is no longer set in the CJK
+%   font and a Latin formula raises no warning.}
+% Test whether a character is treated as CJK in a formula.
+% The marks \keys{LatinPunct} lists are shared with Latin scripts, and in a
+% formula they are symbols of the math font rather than CJK punctuation:
+% \tn{ldots} sets U+2026, \tn{cdots} sets U+22EF, and \tn{cdot} sets U+00B7,
+% so a mark the math font has must keep it.  Text mode is untouched, where
+% \keys{LatinPunct} still decides, and an explicit class declaration in
+% \cs{LuaCJKDeclareCharClass} still wins, because a document that asks for the
+% mark in the CJK font is not to be overruled.
+%    \begin{macrocode}
+local function is_cjk_math (c, s)
+  if M.class_override[c] ~= nil then
+    return M.class_override[c]
+  end
+  return is_cjk(c, s) and not LATIN_PUNCT[c]
+end
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[int]{LuaCJK.is_attached}
 % Test whether a character attaches to the character in front of it instead of
 % standing on its own: the two joiners and the variation selectors.
@@ -9431,6 +9459,12 @@ end
 %   \keys{CJKmath} off, a CJK character in math mode warns once.}
 % Rewrite the CJK noads of a math list,
 % or warn once when the feature is off.
+% A noad is moved when its character passes \cs{is_cjk_math} rather than
+% \cs{is_cjk}: the marks the package shares with Latin scripts are symbols of
+% the math font in a formula (\tn{ldots} is U+2026), so they are not moved to a
+% CJK family and an ordinary Latin formula says nothing.  The list is walked
+% even with the feature off, because those marks have to lose the text font
+% attribute whether or not a CJK family is in use.
 % \begin{macro}[int]{rewrite_math_list}
 % Walk a math list, recursing into sub lists (fractions, braces,
 % scripts) so that nested CJK characters are rewritten too.
@@ -9488,12 +9522,22 @@ end
 % The family number comes from the attribute \TeX\ set for the current group,
 % which is why \cs{setCJKmathfont} keeps its meaning inside a group: the
 % family of the node changes, not a global font.
+% A character that is CJK in text but not in math, which is a mark the package
+% shares with Latin scripts, keeps its family, and the text font attribute is
+% dropped from it all the same, whatever \keys{CJKmath} says: the glyph
+% \TeX\ builds from the noad inherits that attribute, and without this the text
+% pass would take the mark for CJK text and set it in the CJK text font, which
+% is how \tn{ldots} ended up there.
 %    \begin{macrocode}
-local function point_at_family (char, family)
-  char.fam = family
+local function drop_text_font (char)
   if M.attr_font then
     unset_attribute(char, M.attr_font)
   end
+end
+
+local function point_at_family (char, family)
+  char.fam = family
+  drop_text_font(char)
 end
 
 local function rewrite_field (s, noad, on, family)
@@ -9501,9 +9545,15 @@ local function rewrite_field (s, noad, on, family)
     return
   end
   if s.id == MATH_CHAR or s.id == MATH_TEXT_CHAR then
-    if is_cjk(s.char, settings_of(noad)) then
-      point_at_family(s,
-        math_family_for(s.char, family, settings_of(noad)))
+    local settings = settings_of(noad)
+    if is_cjk(s.char, settings) then
+      if is_cjk_math(s.char, settings) then
+        if on and family then
+          point_at_family(s, math_family_for(s.char, family, settings))
+        end
+      else
+        drop_text_font(s)
+      end
     end
   elseif s.id == SUB_MLIST then
     rewrite_math_list(s.head, on, family)
@@ -9515,9 +9565,6 @@ local function rewrite_noad (noad, enabled, family)
     return
   end
   local on = enabled or settings_of(noad).cjk_math
-  if not on or not family then
-    return
-  end
   rewrite_field(noad.nucleus, noad, on, family)
   for _, field in ipairs({ "num", "denom", "sup", "sub" }) do
     rewrite_field(noad[field], noad, on, family)
@@ -9551,7 +9598,8 @@ M.warned_cjk_math = M.warned_cjk_math or false
 % Warn once when a CJK character appears in math mode while the feature
 % is off.
 % \begin{macro}[int]{find_cjk_math}
-% Search a math list, including its sub lists, for a CJK character.
+% Search a math list, including its sub lists, for a character that would be
+% moved to a CJK family, which is what \cs{is_cjk_math} answers.
 %    \begin{macrocode}
 local function find_cjk_math (head)
   local cur = head
@@ -9559,7 +9607,7 @@ local function find_cjk_math (head)
     local nuc = cur.nucleus
     if nuc then
       if (nuc.id == MATH_CHAR or nuc.id == MATH_TEXT_CHAR)
-         and is_cjk(nuc.char, settings_of(cur)) then
+         and is_cjk_math(nuc.char, settings_of(cur)) then
         return true
       elseif nuc.id == SUB_MLIST and find_cjk_math(nuc.head) then
         return true
@@ -9619,11 +9667,11 @@ local function math_family_of (head)
 end
 
 local function rewrite_math (head)
-  if not any_cjk_math_enabled(head) then
+  local on = any_cjk_math_enabled(head)
+  if not on then
     warn_disabled_cjk_math(head)
-    return head
   end
-  return rewrite_math_list(head, true, math_family_of(head))
+  return rewrite_math_list(head, on, math_family_of(head))
 end
 
 %    \end{macrocode}

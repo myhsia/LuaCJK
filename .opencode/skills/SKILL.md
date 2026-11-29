@@ -331,6 +331,14 @@ flat chain of (font to test, family to set) pairs with the family's own text
 font first, and `rewrite_math` sets a character in the first font of the chain
 that has it, gated by `AutoFallBack`. The math parameters stay those of the
 document's math font, because the CJK font has no `MathConstants` table.
+A character is a candidate when `is_cjk_math` accepts it, which is `is_cjk`
+without the marks shared with Latin scripts: in a formula those are symbols of
+the math font (`\ldots` is U+2026), so they keep it and raise no warning.  A
+noad the pass leaves alone still has its text font attribute dropped, whatever
+`CJKmath` says, because the glyph built from it inherits the attribute and the
+text pass would otherwise set the mark in the CJK text font; the walk therefore
+runs with the feature off too, and an explicit `\LuaCJKDeclareCharClass`
+overrules the rule (`cjkmath01`).
 
 ### Attributes
 
