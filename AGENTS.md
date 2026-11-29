@@ -426,6 +426,16 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   used in math is registered as a math family of its own and shares the
   240--255 range with the CJK families, so a document with many of each is
   closer to the sixteen-number limit than its CJK families alone suggest.
+- **In math mode the marks shared with Latin are not CJK.**  `is_cjk_math`
+  asks `is_cjk` and then refuses the `LATIN_PUNCT` set, so `\ldots` (U+2026),
+  `\cdots` (U+22EF), the middle dot, and the quotation marks keep the math
+  font in a formula whatever `LatinPunct` says, and a Latin formula raises no
+  warning.  A noad the pass leaves alone then has its text font attribute
+  dropped, which is the part that is easy to miss: the glyph `mlist_to_hlist`
+  builds inherits the attribute, and the text pass (`pre_shaping`) would take
+  the mark for CJK text and set it in the CJK text font.  The walk therefore
+  runs with `CJKmath` off as well, and an explicit
+  `\LuaCJKDeclareCharClass{CJK}` still wins (`cjkmath01`).
 - **`LoadLXGW` is the base font set, not a per-family default.**  It is on by
   default and acts at `\begin{document}` only when the document declared no CJK
   family at all, so a document that set a font of its own never gets an LXGW
