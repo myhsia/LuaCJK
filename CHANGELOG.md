@@ -1,3 +1,7 @@
+## [LuaCJK-v0.1.2](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.2)
+
+- `\font@name` is restored after the font selections the package makes for its own use, so `unicode-math` loaded after `LuaCJK` keeps its default math font.
+
 ## [LuaCJK-v0.1.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.1)
 
 - With `breaklines`, a run of CJK characters inside an `lstlisting` block is set one character at a time, so a line breaks between two of them; the run is still one token, so `emph` and `keywords` still highlight the whole word.
