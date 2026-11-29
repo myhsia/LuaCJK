@@ -69,6 +69,29 @@
   \probe
 }
 
+\TEST{a shared mark keeps the math font}{
+  \setbox0=\hbox{$1,2,\ldots,n$}
+  \probe
+  \setbox0=\hbox{$…$}
+  \probe
+  \setbox0=\hbox{$··$}
+  \probe
+}
+
+\TEST{a shared mark raises no warning with CJKmath off}{
+  \begingroup
+    \LuaCJKsetup{CJKmath=false}
+    \setbox0=\hbox{$\ldots$}
+    \probe
+  \endgroup
+}
+
+\TEST{a shared mark declared CJK leaves the math font}{
+  \LuaCJKDeclareCharClass{CJK}{"2026}
+  \setbox0=\hbox{$…$}
+  \probe
+}
+
 \END
 
 \end{document}

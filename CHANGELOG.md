@@ -1,6 +1,7 @@
 ## [LuaCJK-v0.1.2](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.2)
 
 - `\font@name` is restored after the font selections the package makes for its own use, so `unicode-math` loaded after `LuaCJK` keeps its default math font.
+- In math mode the marks that `LuaCJK` shares with Latin stay in the math font, so `\ldots` is no longer set in the CJK font and a Latin formula raises no warning.
 
 ## [LuaCJK-v0.1.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.1)
 
