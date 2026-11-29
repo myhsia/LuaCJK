@@ -45,12 +45,15 @@ cp build/unpacked/*.sty "$run/"
 cp build/unpacked/ctex-engine-luacjk.def "$run/"
 cp build/unpacked/*.lua "$run/"
 cp "$ctex_kit"/ctex/test/support/* "$run/"
-# The test tree of ctex brings its own ctexopts.cfg, and every .lvt of it names
-# `fontset = fandol`; Fandol is obsoleted on CTAN and this repository no longer
-# depends on it, so both are moved to the lxgw fontset, which the `lxgw-fonts`
-# TeX Live package provides.
+# The test tree of ctex brings its own ctexopts.cfg, and nearly every .lvt of it
+# names `fontset = fandol`; Fandol is obsoleted on CTAN and this repository no
+# longer depends on it, so the fontset is moved to the lxgw one, which the
+# `lxgw-fonts` TeX Live package provides.  One test names the Fandol face
+# directly instead of going through the fontset, so the face is moved as well.
 use_lxgw() {
-  sed -i.bak 's/fontset *= *fandol/fontset = lxgw/g' "$1" && rm -f "$1.bak"
+  sed -i.bak -e 's/fontset *= *fandol/fontset = lxgw/g' \
+            -e 's/FandolSong-Regular\.otf/LXGWNeoZhiSong.ttf/g' "$1" &&
+    rm -f "$1.bak"
 }
 use_lxgw "$run/ctexopts.cfg"
 # Append the engine choice so that both settings apply.
