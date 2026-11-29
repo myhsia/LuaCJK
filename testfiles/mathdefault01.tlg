@@ -1,0 +1,27 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: unicode-math keeps the default math font it selected
+============================================================
+GLYPH 119909 LatinModernMath-Regular-2
+GLYPH 43 LatinModernMath-Regular-2
+GLYPH 49 LatinModernMath-Regular-2
+============================================================
+============================================================
+TEST 2: a font selection leaves font@name at the selected font
+============================================================
+same font: yes
+same font: yes
+same font: yes
+============================================================
+============================================================
+TEST 3: a CJK family selection leaves font@name at the text font
+============================================================
+same font: yes
+same font: yes
+LaTeX Font Info:    Font shape `TU/LXGWNeoZhiSong.ttf(0)/bx/n' in size <10> not available
+(Font)              Font shape `TU/LXGWNeoZhiSong.ttf(0)/b/n' tried instead on input line ....
+same font: yes
+same font: yes
+============================================================
+(mathdefault01.aux)

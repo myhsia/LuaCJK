@@ -78,6 +78,17 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    applies, so `M.yoffset[fid]` carries its offset, filled by
    `\@@_push_shift:nnn` at each font selection and handed over again only when
    it changed (`baselineshift01`).
+   `\selectfont` writes `\font@name` with `\xdef`, so the temporary selections
+   `\@@_update_font:` makes inside its groups leave that macro naming the CJK
+   face while the current font is the text font.  A package that reads it
+   afterwards captures the wrong font: `unicode-math` asks it which face its
+   `\setmathfont` selected and tests that face for the italic Latin slots, so a
+   document that loads it after LuaCJK keeps the format's CMMI10 mathcode for
+   its variables.  Each place that selects a font for its own use therefore
+   saves the macro with `\@@_font_name_save:` and puts it back globally with
+   `\@@_font_name_restore:` — `\@@_update_font:`, `\@@_refresh_fallbacks:`, and
+   the group of the monospaced-font branch of `\@@_verb_addon_compute:`
+   (`mathdefault01`).
    A luaotfload without `pre_shaping_filter` keeps the package's previous
    behavior: `rewrite_fonts` copies each shaped glyph into its font in
    `process` instead, and `apply_shift` has already added the `Baseline` and
@@ -1026,7 +1037,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 78 tests, CI on every push
+l3build check                       # 79 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 bash scripts/check-docs.sh          # guides, and the two documentation languages
 ```

@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.1.1 2026-11-26 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.1.2 2026-11-29 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -4558,6 +4558,7 @@ abc汉字abc
       = { \tex_fontcharwd:D \tex_font:D 77 }
       {
         \dim_set_eq:NN \l_@@_verb_cjk_dim \l_@@_verb_space_dim
+        \@@_font_name_save:
         \group_begin:
           \prop_get:NVNT \g_@@_family_prop \l_@@_family_tl \l_@@_tmpa_tl
             {
@@ -4568,6 +4569,7 @@ abc汉字abc
                 { \box_wd:N \l_@@_verb_box }
             }
         \group_end:
+        \@@_font_name_restore:
         \dim_set:Nn \l_@@_verb_gap_dim
           { \l_@@_verb_space_dim - \l_@@_verb_cjk_dim }
         \dim_compare:nNnTF { \l_@@_verb_gap_dim } < { 0pt }
@@ -4996,9 +4998,11 @@ abc汉字abc
   {
     \prop_gclear:N \g_@@_fallback_pushed_prop
     \bool_set_true:N \l_@@_selectfont_bool
+    \@@_font_name_save:
     \@@_push_fallback:
     \@@_math_font_update:
     \bool_set_false:N \l_@@_selectfont_bool
+    \@@_font_name_restore:
   }
 %    \end{macrocode}
 % \end{variable}
@@ -5200,6 +5204,35 @@ abc汉字abc
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{variable}[int]{\l_@@_saved_font_cs}
+% \changes{v0.1.2}{2026/11/29}{\tn{font@name} is restored after the font
+%   selections the package makes for its own use, so \pkg{unicode-math} loaded
+%   after \pkg{LuaCJK} keeps its default math font.}
+% \begin{macro}[int]{\@@_font_name_save:, \@@_font_name_restore:}
+% The value \tn{font@name} had when a resolution began.
+% Resolving a CJK family's font means selecting it, and \tn{selectfont} writes
+% \tn{font@name} with \tn{xdef}: the assignment is global, so the group the
+% selection runs in restores the family and the size but not that macro, which
+% is left naming the CJK face while the current font is the text font.
+% A package that reads \tn{font@name} afterwards captures the wrong font;
+% \pkg{unicode-math} asks it which font its \tn{setmathfont} selected, tests
+% that font for the italic Latin slots, does not find them in the CJK face it
+% was given, and leaves the variables at the mathcode the format gave them,
+% which is CMMI10.
+% Every place that selects a font for its own use therefore saves the macro
+% first and puts it back globally afterwards.  The guard of
+% \cs{@@_update_font:} keeps a resolution from starting inside another one, so
+% the one variable is enough.
+%    \begin{macrocode}
+\cs_new_eq:NN \l_@@_saved_font_cs \scan_stop:
+\cs_new_protected:Npn \@@_font_name_save:
+  { \cs_set_eq:NN \l_@@_saved_font_cs \font@name }
+\cs_new_protected:Npn \@@_font_name_restore:
+  { \cs_gset_eq:NN \font@name \l_@@_saved_font_cs }
+%    \end{macrocode}
+% \end{macro}
+% \end{variable}
+%
 % \begin{macro}[int]{\@@_update_font:}
 % \changes{v0.0.1}{2026/11/05}{Provide \keys{PunctFamily}, which sets a
 %   separate CJK family for the punctuation marks.}
@@ -5216,6 +5249,8 @@ abc汉字abc
 % The offset is computed inside the group that selects the font, so that |em|
 % follows the family's own size, and assigned to the attribute after the
 % group, which would otherwise take the assignment back with it.
+% \tn{font@name} is saved before the first selection and put back after the
+% last one, so the update leaves it where the selection that ran it put it.
 % \begin{variable}[int]{\l_@@_selectfont_bool, \g_@@_fontid_int}
 % A guard against re-entering the update while \tn{selectfont} runs,
 % and the font identifier of the current CJK family.
@@ -5264,6 +5299,7 @@ abc汉字abc
     \bool_if:NF \l_@@_selectfont_bool
       {
         \bool_set_true:N \l_@@_selectfont_bool
+        \@@_font_name_save:
         \prop_get:NVNTF \g_@@_family_prop \l_@@_family_tl \l_@@_family_name_tl
           {
             \group_begin:
@@ -5312,6 +5348,7 @@ abc汉字abc
               }
           }
         \bool_set_false:N \l_@@_selectfont_bool
+        \@@_font_name_restore:
       }
   }
 %    \end{macrocode}

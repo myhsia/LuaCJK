@@ -51,6 +51,7 @@ lxgw-fonts
 cm-unicode
 tex-gyre
 tex-gyre-math
+lm-math
 unicode-math
 #
 # Preamble / examples

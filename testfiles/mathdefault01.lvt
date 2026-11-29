@@ -1,0 +1,69 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{LuaCJK}
+\setCJKmainfont{LXGWNeoZhiSong.ttf}[AutoFakeBold]
+\usepackage{unicode-math}
+
+\makeatletter
+\def\samefont{%
+  \edef\probe@font{\fontname\font}%
+  \edef\probe@name{\fontname\font@name}%
+  \ifx\probe@font\probe@name
+    \TYPE{same font: yes}%
+  \else
+    \TYPE{same font: no (\probe@font\space vs \probe@name)}%
+  \fi
+}
+\makeatother
+
+\def\probe{%
+  \directlua{
+    local function walk(n)
+      while n do
+        if n.id == node.id("glyph") then
+          local f = font.getfont(n.font)
+          texio.write_nl("term and log",
+            "GLYPH " .. tostring(n.char) .. " " ..
+            tostring(f and (f.fullname or f.name) or "?"))
+        elseif n.id == node.id("hlist") or n.id == node.id("vlist") then
+          walk(n.head)
+        end
+        n = n.next
+      end
+    end
+    walk(tex.box[0])
+  }%
+}
+
+\begin{document}
+
+\START
+
+\TEST{unicode-math keeps the default math font it selected}{
+  \setbox0=\hbox{$x+1$}
+  \probe
+}
+
+\TEST{a font selection leaves font@name at the selected font}{
+  \selectfont
+  \samefont
+  \large
+  \samefont
+  \normalsize \selectfont
+  \samefont
+}
+
+\TEST{a CJK family selection leaves font@name at the text font}{
+  \CJKfamily{\CJKrmdefault}
+  \samefont
+  \Large
+  \samefont
+  \normalsize \selectfont
+  \bfseries
+  \samefont
+  \normalfont \selectfont
+  \samefont
+}
+
+\end{document}
