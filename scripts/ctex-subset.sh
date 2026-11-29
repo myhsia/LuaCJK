@@ -45,12 +45,15 @@ cp build/unpacked/*.sty "$run/"
 cp build/unpacked/ctex-engine-luacjk.def "$run/"
 cp build/unpacked/*.lua "$run/"
 cp "$ctex_kit"/ctex/test/support/* "$run/"
-# The test tree of ctex brings its own ctexopts.cfg, and every .lvt of it names
-# `fontset = fandol`; Fandol is obsoleted on CTAN and this repository no longer
-# depends on it, so both are moved to the yinshui fontset, which the `yinshui`
-# TeX Live package provides.
+# The test tree of ctex brings its own ctexopts.cfg, and nearly every .lvt of it
+# names `fontset = fandol`; Fandol is obsoleted on CTAN and this repository no
+# longer depends on it, so the fontset is moved to the yinshui one, which the
+# `yinshui` TeX Live package ships.  One test names the Fandol face directly
+# instead of going through the fontset, so the face is moved as well.
 use_yinshui() {
-  sed -i.bak 's/fontset *= *fandol/fontset = yinshui/g' "$1" && rm -f "$1.bak"
+  sed -i.bak -e 's/fontset *= *fandol/fontset = yinshui/g' \
+            -e 's/FandolSong-Regular\.otf/YinshuiSong-Regular.ttf/g' "$1" &&
+    rm -f "$1.bak"
 }
 use_yinshui "$run/ctexopts.cfg"
 # Append the engine choice so that both settings apply.
