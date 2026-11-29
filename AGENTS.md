@@ -59,8 +59,8 @@ Entry points:
 | --- | --- |
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
-| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.1`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua` |
-| `testfiles/NN.lvt` + `.tlg` | 78 regression tests and their baselines, one pair per feature |
+| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.2`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua` |
+| `testfiles/NN.lvt` + `.tlg` | 79 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
 | `scripts/extract-changes.lua` | a Lua port of ctex-kit's `scripts/extract-changes.py`: it turns the `\changes` entries of a `.dtx` into the markdown list of `CHANGELOG.md`.  It takes explicit file names, understands `\keys`, `\oarg` and `\marg`, writes UTF-8 with LF, collapses only ASCII whitespace, and names the forge repository of the release link with `--repo`.  It also exports `newest` and `announcement`, which `build.lua` calls to turn the newest section of that changelog into the CTAN announcement; `--newest <changelog>` prints that section, which is how the release workflow composes the GitHub release notes |
@@ -485,6 +485,18 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   creating in `\l_@@_new_family_tl`: read back from `\l_@@_tmpa_tl`, that name
   was the punctuation family's internal one, the switch failed with an unknown
   family, and the text kept the face it had (`punctfamily01`).
+- **A font selected for the package's own use must not leave `\font@name` at it.**
+  `\selectfont` writes `\font@name` with `\xdef`, so the assignment is global:
+  a resolution that selects a CJK family inside a group restores the family and
+  the size but not that macro, which keeps naming the CJK face.  A package that
+  reads `\font@name` afterwards captures the wrong font: `unicode-math` asks it
+  which face its `\setmathfont` selected, tests that face for the italic Latin
+  slots, does not find them in the CJK font, and leaves the variables at the
+  mathcode the format gave them, which is CMMI10.  `\@@_update_font:`,
+  `\@@_refresh_fallbacks:`, and the monospaced-font branch of
+  `\@@_verb_addon_compute:` therefore save it with `\@@_font_name_save:` and
+  put it back globally with `\@@_font_name_restore:`; `mathdefault01` pins both
+  the wrong math font and the restored macro.
 - **Every font a family builds takes the default features.**  The list is
   built by `\@@_build_features:n`, and the main font, the font of a sub-block
   (`\@@_register_block_fonts:n`) and a fallback font (`\@@_add_fallback:nn`)
@@ -945,7 +957,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite and the manual
-l3build check           # ~3 min, 78 tests, both test runs
+l3build check           # ~3 min, 79 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack
@@ -1022,7 +1034,7 @@ manual, not for releasing.
   new release edits that table and nothing else.
   `pkg` is `string.lower(module)`, the id the archive's top directory must
   carry, and `version` is the tag's version as written followed by the release
-  date, `v0.1.1 2026-11-26`: CTAN drops the leading `v` when it displays the
+  date, `v0.1.2 2026-11-29`: CTAN drops the leading `v` when it displays the
   record, and its maintainers ask that the date found in the package files be
   repeated there.  `date` is the one source of it, so `scripts/check-docs.sh`
   keeps the record and the `\changes` history in step.
