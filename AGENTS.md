@@ -74,7 +74,7 @@ Entry points:
 | `.github/font-urls.txt` | the Noto CJK release URLs the Linux leg of the `l3build` job downloads for the manual; the hash of the file is the cache key, so changing a URL invalidates the cache |
 | `.github/workflows/test.yaml` | the CI workflow |
 | `.github/workflows/ctan.yaml` | the manual re-upload path: `workflow_dispatch` only, since a release created with the workflow token cannot start a workflow; it checks out the given tag, refuses unless `build.lua`'s version is the tag's, downloads that release's `luacjk-ctan.zip` and runs `l3build upload` |
-| `.github/workflows/release.yaml` | the release itself, on `push` of `LuaCJK-v*`: guards the version against the tag, installs TeX Live, ctex-kit and the Noto fonts, runs `l3build ctan`, judges the manual and the archive, uploads to CTAN, and publishes the GitHub release with the same `luacjk-ctan.zip` and `build/doc/LuaCJK.pdf`; a manual run only builds and prints |
+| `.github/workflows/release.yaml` | the release itself, on `push` of `LuaCJK-v*`: guards the version against the tag, installs TeX Live and the Noto fonts, runs `l3build ctan`, judges the manual and the archive, uploads to CTAN, and publishes the GitHub release with the same `luacjk-ctan.zip` and `build/doc/LuaCJK.pdf`; a manual run only builds and prints |
 | `.github/workflows/triage.yaml` | labels and types a new issue: on `issues: opened` and `reopened` it runs `scripts/triage-issues.sh --apply --number <n>`, and once a day (`schedule`) it runs `--apply` over every open issue, filling only what is missing; it needs the default token, `issues: write`; an issue the label table cannot place keeps no label, and the session check reports it |
 | `.github/tl_packages` | the package list CI installs; a dependency must be added **or removed** here or the Ubuntu job fails first; the tagged manual and `tagging01` need `latex-lab` and `tagpdf`, and `emoji01` renders `NotoColorEmoji.ttf`, which is `noto-emoji` |
 | `CHANGELOG.md` | user-visible changes, newest first, generated from the `\changes` entries by `l3build changelog` |
@@ -1194,8 +1194,7 @@ requests. Two jobs, each on `ubuntu-latest`, `macos-latest`, and
 `windows-latest`:
 
 - `l3build`: install TeX Live (with `wintools.windows` on Windows, for
-  `unzip`), install the ctex-kit branch with the `engine` option (see below),
-  then `bash scripts/check-docs.sh` (it calls
+  `unzip`), then `bash scripts/check-docs.sh` (it calls
   `texlua` for the bilingual check, so it cannot run before the install),
   then `texlua scripts/check-charclass.lua`, then `l3build changelog` and a
   `git diff --exit-code CHANGELOG.md` that fails when the generated file is
@@ -1217,31 +1216,30 @@ requests. Two jobs, each on `ubuntu-latest`, `macos-latest`, and
   the manual's own criteria to `build/doc/LuaCJK.log` — a non-empty PDF, and
   no `^!`, no `[Rr]eference .* undefined`, no `Missing character`, no
   `multiply defined`, no `duplicate destination`;
-- `ctex-subset`: install TeX Live and the same ctex-kit branch, then
-  `l3build unpack`, then `bash scripts/ctex-subset.sh --skip-unpack`.
+- `ctex-subset`: install TeX Live, then `l3build unpack`, then
+  `bash scripts/ctex-subset.sh --skip-unpack`.
 
 CI is the authority for the slow ones — the full suite, the manual and the
 `ctex` subset — so a session pushes and reads that run rather than repeating
 them here; a local repeat is made only for the two reasons the global
 `repo-rules` skill states.
 
-Both jobs install ctex-kit's `feat/1122-engine-option` branch into `TEXMFHOME`
-before anything is compiled: the package and the manual select the backend with
-ctex's `engine` option, which ctex 2.6.6 adds and TeX Live 2026 does not ship
-yet. The step clones that branch and runs `l3build install` in its `ctex`
-directory, which unpacks by itself and writes into `TEXMFHOME`; kpathsea
-searches that tree before `texmf-dist`, so no `sudo` and no `texhash` are
-needed and the same commands work on all three systems. The branch is tracked
-at its head. **Delete both steps, and nothing else, once ctex 2.6.6 is in TeX
-Live**; the condition on the doc step stays as it is.
+Both jobs need ctex 2.6.6 or later in TeX Live: the package and the manual
+select the backend with ctex's `engine` option, which 2.6.6 adds. CI installs
+TeX Live from the network, but the install action caches the tree under the TeX
+Live revision, and a cache saved before the release keeps 2.6.5; worse, a run
+whose mirror lags CTAN saves that old tree under the current key, so the next
+run's exact cache hit skips the action's own `tlmgr update` and loses the
+option without a word. That is a cache to delete (`gh cache delete`), not a job
+to switch off. A machine whose tree is older updates with `tlmgr update ctex`;
+this Mac also keeps a copy in `~/Library/texmf`, which kpathsea reads before
+`texmf-dist`, so the two must be updated together.
 
 On failure the `l3build` job uploads `build/**/*.diff`, `build/**/*.fc` and
 `build/**/*.log` as
 `luacjk-diff-<short-sha>-<os>`; download it with `gh run download` through the
 proxy (see the `network-access` skill). CI and a local full run work from the
-same tooling; a local full run — the manual for a demo's appearance, or
-`l3build ctan` at release — gets the same ctex from an `l3build install` of that
-branch into `TEXMFHOME` (`~/Library/texmf` on this Mac), and the remaining
+same tooling once the local ctex is the same 2.6.6 or later; the remaining
 parity risks are a missing or surplus entry in `.github/tl_packages` and the
 fonts the manual needs (Noto CJK from `.github/font-urls.txt`, the LXGW faces
 from `lxgw-fonts`).
@@ -1249,7 +1247,7 @@ from `lxgw-fonts`).
 A third workflow, `release.yaml`, is not a test either: pushing a `LuaCJK-v*`
 tag starts it, and it builds, uploads and publishes the release.
 It refuses to run unless `build.lua`'s version is the tag with the `LuaCJK-`
-prefix removed, installs TeX Live, the ctex-kit branch and the Noto fonts, runs
+prefix removed, installs TeX Live and the Noto fonts, runs
 `l3build ctan`, applies the manual's five criteria and `check-test-logs.sh`,
 then runs `l3build upload` with `y` on stdin — the upload confirmation is the
 only prompt a complete form still has — and finally `gh release create` with

@@ -35,17 +35,6 @@ jobs:
         with:
           package_file: .github/tl_packages
           packages: ${{ matrix.tl-packages }}
-      - name: Install ctex-kit with the engine option
-        shell: bash
-        run: |
-          # ctex 2.6.6 adds the `engine` option that ctex-engine-luacjk.def and
-          # the manual rely on, and TeX Live still ships 2.6.5.  Install the
-          # branch carrying the change into TEXMFHOME, which kpathsea searches
-          # before texmf-dist.  Delete this step once 2.6.6 is in TeX Live.
-          git clone --depth 1 --branch feat/1122-engine-option \
-            https://github.com/CTeX-org/ctex-kit.git "$RUNNER_TEMP/ctex-kit"
-          cd "$RUNNER_TEMP/ctex-kit/ctex"
-          l3build install
       - name: Cache CJK fonts
         id: font-cache
         if: runner.os == 'Linux'
@@ -158,15 +147,6 @@ jobs:
         uses: zauguin/install-texlive@v4
         with:
           package_file: .github/tl_packages
-      - name: Install ctex-kit with the engine option
-        shell: bash
-        run: |
-          # See the same step in the l3build job: ctex 2.6.6 has the `engine`
-          # option the engine file needs, and TeX Live still ships 2.6.5.
-          git clone --depth 1 --branch feat/1122-engine-option \
-            https://github.com/CTeX-org/ctex-kit.git "$RUNNER_TEMP/ctex-kit"
-          cd "$RUNNER_TEMP/ctex-kit/ctex"
-          l3build install
       - name: Unpack LuaCJK
         run: l3build unpack
       - name: Run ctex subset tests
