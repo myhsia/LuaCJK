@@ -54,16 +54,6 @@ jobs:
         with:
           package_file: .github/tl_packages
 
-      - name: Install ctex-kit with the engine option
-        shell: bash
-        run: |
-          # See the same step in the test workflow: the manual selects the
-          # backend with ctex's `engine` option, which TeX Live does not ship.
-          git clone --depth 1 --branch feat/1122-engine-option \
-            https://github.com/CTeX-org/ctex-kit.git "$RUNNER_TEMP/ctex-kit"
-          cd "$RUNNER_TEMP/ctex-kit/ctex"
-          l3build install
-
       - name: Cache CJK fonts
         id: font-cache
         uses: actions/cache@v4
