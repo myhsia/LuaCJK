@@ -52,9 +52,12 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    (Noto Serif CJK and LXGW Neo ZhiSong join `——` into one two-em dash),
    `locl`, and variation sequences.  A lookup may replace the glyph with one
    that has no code point of its own, which luaotfload encodes as a
-   private-use code point; the character is recorded in the `char` attribute
-   and `char_of` returns it for such a glyph, so a substitution changes the
-   glyph and not the class, the spacing, or the prohibitions (`charclass01`).
+   private-use code point; the character is recorded in the `char` attribute,
+   and every mark records the character it was typed as whatever font it ends
+   up in.  `char_of` returns the record for a private-use glyph and
+   `typed_char` reads it for a mark, so a substitution changes the glyph and
+   not the class, the spacing, or the prohibitions (`charclass01`,
+   `latinpunct03`).
    The fallback list is resolved on the TeX side at each font selection, in
    the series, shape, and size in force, and is keyed by the identifier of
    the main font: a bold or a scaled main font has an identifier of its own,
@@ -369,7 +372,7 @@ Seventeen attributes carry the per-node state; all are read through
 | `nobreak` | identifier of the outermost break-prohibited span (`\LuaCJKnobreak`, and `1` for `\LuaCJKVerbAddon`): a break whose two sides carry the same value is forbidden, and so is a break at a glue or kern the document wrote inside a span; a mark a node inherits from the character in front of it is a decoration's record and not a prohibition |
 | `settings` | number of the option snapshot that applies to this node |
 | `attached` | the character is a joiner or a variation selector, so `drop_orphans` removes what shaping left of it |
-| `char` | the character a CJK glyph carried before the text was shaped, read back through `char_of` when shaping left the glyph with a private-use code point instead |
+| `char` | the character a glyph carried before the text was shaped: read back through `char_of` when shaping left the glyph with a private-use code point, and through `typed_char` for every mark, so a mark is the group and the class the document typed |
 | `LuaCJKfntef/settings` | number of the decoration settings entry |
 
 ### The settings snapshot
@@ -447,7 +450,8 @@ inside, while a Latin letter behind the closing bracket takes no glue and a mark
 behind it keeps the zero-width boundary glue of a mark.  A break does exist
 after the closing bracket, because the pair's outside glue stands there;
 `PunctKinsoku` keeps a half-width opening bracket out of the line end and a
-closing one out of the line start wherever a break exists (`punct02`).
+closing one out of the line start beside CJK text, wherever a break exists
+(`punct02`).
 The same rule reaches math: a formula that sets one opening or closing
 delimiter alone is that bracket.  `mark_math_brackets` marks its single
 character, because the noad's math class is `open` or `close`, read from
@@ -460,11 +464,20 @@ script, is not a bracket and keeps the Latin-atom rule (`boundary01`).
 The ASCII closing marks — `!`, `"`, `%`, `'`, `,`, `.`, `:`, `;`, `?` — are the
 other exception and the group `latin-close`: a mark that ends an English phrase
 even inside CJK text.  It takes the zero-width boundary glue of any mark beside
-CJK and may not start a line (a break after it is allowed, unlike a bracket), and
+CJK and may not start a line beside CJK text (a break after it is allowed,
+unlike a bracket), and
 `inert_mark` keeps it out of `pair_kern` and `fixed_width`, so no compression,
 no hang, and no `PunctWidth` reaches a Latin period; `\LuaCJKDeclarePunctClass`
 declares the group and `{none}` gives the character its word spacing back
 (`latinpunct02`).
+A mark's group and class are read from the character the shaping pass received,
+through `typed_char`, `mark_of`, and `is_cjk_node`: the ASCII marks record the
+character they were typed as, so a font that turns `"` into U+201D or `'` into
+U+2019 leaves the mark a Latin mark, while a CJK mark the document typed keeps
+its group, its class, its glue, and its advance.  A mark the shaping pass
+substituted for a character that is not a mark at all, such as the em dash a
+run of hyphens becomes, is Latin material and takes no CJK treatment
+(`latinpunct03`).
 A style (`M.punct_styles`) is a table of six optional fields:
 
 | field | effect |
@@ -1078,7 +1091,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 81 tests, CI on every push
+l3build check                       # 82 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 bash scripts/check-docs.sh          # guides, and the two documentation languages

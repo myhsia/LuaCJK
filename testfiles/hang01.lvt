@@ -207,7 +207,7 @@
   \endgroup
 }
 
-\TEST{a mark the Latin font sets measures its own blank}{
+\TEST{an ASCII quotation mark the Latin font makes is not hung}{
   \setbox0=\vbox{\hsize=4em '尤里卡'\par}
   \showlines
 }

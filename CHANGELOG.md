@@ -6,6 +6,8 @@
 - The small form variants U+FE50 to U+FE6B are CJK characters, so the small comma U+FE50 is set in the CJK font instead of leaving a missing character in the Latin font.
 - The small form variants take the class of the fullwidth mark they are the small form of: U+FE50 is closing, U+FE59 is opening, and U+FE63 is a dash.
 - A glyph that a font feature substitutes keeps the class, the spacing, and the punctuation advance of the character it replaced: the character the shaping pass received is recorded on the node, so a substitution that leaves the glyph without a code point of its own no longer hides the text from the passes.
+- A mark that the Latin font makes out of an ASCII character is Latin text: the font's own lookup turns the ASCII quotes into U+2018--U+201D and the apostrophe into U+2019, and the punctuation passes used to read those glyphs as CJK marks, so an English sentence took the prohibitions, the zero-width glue, the advance, and the hang of CJK punctuation.
+- The ASCII closing marks and the half-width brackets forbid a break only beside CJK text: the two groups are marks of the Latin font that an English sentence uses, so a run of Latin text keeps the line breaks TeX gave it and `echo "Hello"` breaks as it does without the package.
 - A CJK character in any branch of a `\mathchoice` is set in the CJK math font, and one with `CJKmath` off raises the warning, so the character of the branch TeX selects is no longer looked up in the math font.
 - `hidden` covers a box of no advance at the end of the span, so the ink of an `\llap`, an `\rlap`, or a `\clap` inside the argument is hidden like the text around it, while an overlay after the argument keeps its ink.
 

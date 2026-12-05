@@ -999,6 +999,10 @@ $ 天地玄黄 $ and 天地玄黄
 %   与连字点（U+2027）当作拉丁标点：
 %   它们留在当前的拉丁字体里，也不被压缩。
 %   这样英文单词里的撇号就不会变成一个全角形式。破折号不受影响。
+%   拉丁字体由 ASCII 字符替换而来的标点，无论本选项是否打开，
+%   都是拉丁文本：字体自己的替换把 U+0022 变成 U+201D、
+%   把 U+0027 变成 U+2019，这个字形保留它所替代的 ASCII 标点的
+%   类别、间距与进距。
 %   \item[\keys{PunctFamily}]\val{family, false}: 为标点使用
 %   另一个 CJK 字族。
 %   该字族必须用 \cs{setCJKfamilyfont} 声明，
@@ -1017,11 +1021,14 @@ $ 天地玄黄 $ and 天地玄黄
 %   \item[\keys{PunctKinsoku}]\val{\TTF}: 是否对标点施加断行禁则。
 %   收尾的、中间的标点与破折号、省略号不能出现在行首，
 %   开头的标点不能出现在行尾，
-%   半角的 ASCII 括号同样如此：开头的不能出现在行尾，
+%   半角的 ASCII 括号在与中文相接处同样如此：开头的不能出现在行尾，
 %   收尾的不能出现在行首；
 %   两个相邻的标点不会被分开，一串连续的破折号或省略号保持在一起。
 %   以空格隔开的两个标点不算相邻，那个空格仍是断行点，
 %   所以 |Try again. (Why?)| 可以在句点之后断行。
+%   \texttt{latin-close} 与半角括号两组只在与中文相接处才禁止断行，
+%   因为英文句子也用这些标点：|echo "Hello"| 的断行与
+%   不加载本宏包时相同。
 %   盒子边缘的标点同样参与判断。
 %   这些禁则与 \texttt{PunctStyle} 无关，
 %   所以 |PunctStyle = plain| 时它们仍然有效。
@@ -1113,7 +1120,7 @@ a’a\quad 不亦说乎！
 %   类别有：\texttt{CJK} 与 \texttt{Default} 让这段范围表现得像 CJK 或拉丁文字；
 %   \texttt{FullLeft} 与 \texttt{HalfLeft} 把它当作开头的标点，
 %   \texttt{FullRight} 与 \texttt{HalfRight} 把它当作收尾的标点，
-%   于是断行禁则适用；
+%   于是断行禁则适用，即使这段字符排在拉丁字体里；
 %   前者是全角标点，照样压缩与悬挂，后者只能是 ASCII 括号：
 %   它不压缩、不悬挂，成对的括号贴住括号内的文字，
 %   括号外则照常留中西文胶：开头括号之前一份，收尾括号之后一份。
@@ -1133,6 +1140,9 @@ a’a\quad 不亦说乎！
 %   以及拉丁文收尾标点的一组 \texttt{latin-close}：
 %   这一组两侧的胶没有宽度，它的进距属于拉丁字体，
 %   所以不压缩、不悬挂，\keys{PunctWidth} 也不改写它。
+%   这里声明的组按原样读取：即使字符排在拉丁字体里，
+%   这段范围也保留该组的断行禁则；
+%   \texttt{latin-close} 与半角括号两组只在与中文相接处禁止断行。
 %   \texttt{none} 去掉标点处理，于是这些字符不再被压缩或悬挂。
 % \end{function}
 %
@@ -2487,6 +2497,10 @@ $ 天地玄黄 $ and 天地玄黄
 %   they stay in the current Latin font and are not compressed.
 %   This keeps an apostrophe inside an English word from turning into
 %   a full-width form. The em dash is not affected.
+%   A mark the Latin font makes out of an ASCII character is Latin text
+%   whether or not this key is on: the font's own lookup turns U+0022 into
+%   U+201D and U+0027 into U+2019, and the glyph keeps the class, the spacing,
+%   and the advance of the ASCII mark it was typed as.
 %   \item[\keys{PunctFamily}]\val{family, false}: Use a
 %   different CJK family for the punctuation marks.
 %   The family must be declared with \cs{setCJKfamilyfont}, and may be given
@@ -2505,12 +2519,16 @@ $ 天地玄黄 $ and 天地玄黄
 %   \item[\keys{PunctKinsoku}]\val{\TTF}: Whether to apply line-breaking
 %   prohibitions for punctuation.
 %   A closing, middle, dash, or ellipsis punctuation cannot start a line,
-%   an opening punctuation cannot end a line, and the same holds for a
-%   half-width ASCII bracket: an opening one cannot end a line and a closing
-%   one cannot start one; two adjacent marks are not
+%   an opening punctuation cannot end a line, and the same holds beside CJK
+%   text for a half-width ASCII bracket: an opening one cannot end a line and a
+%   closing one cannot start one; two adjacent marks are not
 %   separated, and a run of long punctuation is kept together.
 %   A word space between two marks separates them, so the break there stays,
 %   and |Try again. (Why?)| may break after the full stop.
+%   The ASCII closing marks of \texttt{latin-close} and the half-width
+%   brackets forbid a break only
+%   beside CJK text, because an English sentence uses those marks as well:
+%   |echo "Hello"| breaks as it does without the package.
 %   A mark at the edge of a box takes part as well.
 %   The prohibitions are independent of \texttt{PunctStyle},
 %   so they stay active with |PunctStyle = plain|.
@@ -2607,7 +2625,8 @@ a’a\quad 不亦说乎！
 %   behave like CJK or Latin text;
 %   \texttt{FullLeft} and \texttt{HalfLeft} treat it as an opening mark,
 %   \texttt{FullRight} and \texttt{HalfRight} as a closing mark,
-%   so the line-breaking prohibitions apply;
+%   so the line-breaking prohibitions apply, even where the character is set
+%   in the Latin font;
 %   the first of each pair is a full-width mark and is compressed and hung as
 %   well, while the second is an ASCII bracket: it keeps its own advance, does
 %   not hang, hugs the text between the two of a pair, and takes the CJK/Latin
@@ -2630,6 +2649,10 @@ a’a\quad 不亦说乎！
 %   that group takes the zero-width boundary glue beside CJK, and its advance
 %   belongs to the Latin font, so no compression style, no hang, and
 %   \keys{PunctWidth} rewrites it.
+%   A group declared here is read as it stands, so the range keeps the
+%   prohibition of the group even where the character is set in the Latin font;
+%   \texttt{latin-close} and the half-width brackets forbid a break beside CJK
+%   text alone.
 %   \texttt{none} removes the punctuation
 %   treatment, so the characters are no longer compressed or hung.
 % \end{function}
@@ -7500,6 +7523,10 @@ end
 % The character is recorded in the \texttt{char} attribute beside the font,
 % because a font lookup may replace the glyph with one that carries no code
 % point of its own, and the spacing pass reads the glyph after shaping.
+% A mark records it as well, whatever font it is in: the Latin font's own
+% lookup turns the ASCII quotes into U+2018--U+201D and the apostrophe into
+% U+2019, and the record is what keeps the group, the class, and the spacing of
+% the character the document typed.
 % A CJK character that its CJK font does not have is remembered, because the
 % box \pkg{luaotfload} leaves for it is removed only where the package moved
 % the character into that font: a document with no CJK font at all still
@@ -7512,6 +7539,10 @@ local function pre_shaping (head)
   local cur  = head
   while cur do
     if cur.id == GLYPH then
+      local settings = settings_of(cur)
+      if M.attr_char and punct_class(cur.char, settings, cur.font) then
+        set_attribute(cur, M.attr_char, cur.char)
+      end
       if is_attached(cur.char) then
         if M.attr_attached then
           set_attribute(cur, M.attr_attached, 1)
@@ -7519,7 +7550,7 @@ local function pre_shaping (head)
         if last then
           cur.font = last.font
         end
-      elseif is_cjk(cur.char, settings_of(cur), cur.font) then
+      elseif is_cjk(cur.char, settings, cur.font) then
         local target, kind = target_font(cur)
         if target and target > 0 then
           apply_shift(cur, kind, target)
@@ -7640,6 +7671,9 @@ end
 % The \keys{Baseline} offset is added first, because here it is this pass and
 % not \texttt{pre\_shaping} that meets the glyph; a glyph already in its
 % font keeps it and takes the offset all the same.
+% The character is recorded here as \texttt{pre\_shaping} records it, because
+% this path has no pass in front of shaping to write it: the glyph is read as
+% CJK text by the punctuation passes when the record is there.
 % A glyph that the old font did not have may sit next to the placeholder
 % \pkg{luaotfload} emitted for it; the placeholder is freed at the same
 % time, because it would otherwise add an advance of its own.
@@ -7652,6 +7686,9 @@ local function rewrite_fonts (head)
     if cur.id == GLYPH and is_cjk(cur.char, settings_of(cur), cur.font) then
       local target, kind = target_font(cur)
       if target and target > 0 then
+        if M.attr_char then
+          set_attribute(cur, M.attr_char, cur.char)
+        end
         apply_shift(cur, kind, target)
         if target ~= cur.font then
           if nxt and nxt.id == GLYPH and nxt.font == cur.font
@@ -7725,6 +7762,102 @@ local function char_of (n)
 end
 
 M.char_of = char_of
+
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[int]{typed_char}
+% The character the shaping pass received.
+% A mark records it when \texttt{pre\_shaping} meets it, whatever font the mark
+% ends up in, and a CJK character records it when the font of its family sets
+% it; a glyph without a record is read as the character shaping gave it, which
+% a font feature may have substituted.
+%    \begin{macrocode}
+local function typed_char (n)
+  local recorded = M.attr_char and has_attribute(n, M.attr_char)
+  if recorded and recorded > 0 then
+    return recorded
+  end
+  return n.char
+end
+
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[int]{cjk_mark}
+% \changes{v0.1.3}{2026/12/05}{A mark that the Latin font makes out of an ASCII
+%   character is Latin text: the font's own lookup turns the ASCII quotes into
+%   U+2018--U+201D and the apostrophe into U+2019, and the punctuation passes
+%   used to read those glyphs as CJK marks, so an English sentence took the
+%   prohibitions, the zero-width glue, the advance, and the hang of CJK
+%   punctuation.}
+% Whether a mark belongs to the CJK text.
+% \texttt{pre\_shaping} records the character it was given on every mark, so the
+% record is what tells a CJK mark from a mark the Latin font made.  The
+% character the shaping pass produced says nothing about that: a Latin font
+% turns |"| into U+201D through its own \texttt{tlig} feature, and the glyph is
+% still the punctuation of an English sentence.
+%    \begin{macrocode}
+local function cjk_mark (n)
+  local recorded = n ~= nil and n.id == GLYPH and M.attr_char
+    and has_attribute(n, M.attr_char)
+  return recorded ~= nil and recorded > 0
+     and is_cjk(recorded, settings_of(n), n.font)
+end
+
+%    \end{macrocode}
+% \end{macro}
+% \begin{macro}[int]{mark_of}
+% The punctuation group of a glyph, as the passes read it.
+% The group is the one of the character the shaping pass received, so an ASCII
+% closing mark is \texttt{latin-close} even where the font turned it into
+% U+201D, and the three dots a font joins into one glyph keep the group of the
+% full stops they were typed as.  A group of the CJK text is a mark only where
+% the character was typed as CJK; a mark the shaping pass substituted that the
+% document did not type, such as the em dash a run of hyphens becomes, is Latin
+% material and has no group at all.  A group the document declares with
+% \cs{LuaCJKDeclarePunctClass} or one of the mark classes of
+% \cs{LuaCJKDeclareCharClass} is read as it stands, because the declaration is
+% the document asking for the prohibition.
+%    \begin{macrocode}
+local function mark_of (n)
+  if n.id ~= GLYPH then
+    return nil
+  end
+  local c     = typed_char(n)
+  local s     = settings_of(n)
+  local group = punct_class(c, s, n.font)
+  if not group then
+    return nil
+  end
+  if M.punct_override[c] or inert_mark(group) or cjk_mark(n) then
+    return group
+  end
+  return nil
+end
+
+%    \end{macrocode}
+% \end{macro}
+% \begin{macro}[int]{is_cjk_node}
+% Whether the character of a glyph belongs to the CJK text.
+% A mark is read the way \cs{mark\_of} reads it, so a quotation mark the Latin
+% font made out of an ASCII one is Latin material, while a CJK mark the family
+% set keeps its class.
+%    \begin{macrocode}
+local function is_cjk_node (n)
+  if not n or n.id ~= GLYPH then
+    return false
+  end
+  local c = typed_char(n)
+  local s = settings_of(n)
+  if class_of_char(c, s, n.font) ~= "CJK" then
+    return false
+  end
+  local group = punct_class(c, s, n.font)
+  return not group or inert_mark(group) or cjk_mark(n)
+end
+
+M.is_cjk_node = is_cjk_node
 
 %    \end{macrocode}
 % \end{macro}
@@ -7900,7 +8033,7 @@ local function first_punct (list)
   local n   = list
   while n do
     if n.id == GLYPH then
-      return punct_class(char_of(n), settings_of(n), n.font), n, ink, true
+      return mark_of(n), n, ink, true
     elseif n.id == HLIST or n.id == VLIST then
       local p, g, i, found = first_punct(n.head)
       if found then
@@ -7931,7 +8064,7 @@ local function last_punct (list)
   local found = false
   while n do
     if n.id == GLYPH then
-      punct = punct_class(char_of(n), settings_of(n), n.font)
+      punct = mark_of(n)
       glyph = n
       ink   = false
       found = true
@@ -8034,7 +8167,7 @@ end
 
 local function class_of_node (n)
   if n.id == GLYPH then
-    local c = class_of_char(char_of(n), settings_of(n), n.font)
+    local c = is_cjk_node(n) and "CJK" or "LATIN"
     return c, c
   elseif n.id == HLIST or n.id == VLIST then
     local first = first_box_class(n.head)
@@ -8307,8 +8440,8 @@ local function pair_kern (prev, cur, settings, style)
   if not (prev and cur and prev.id == GLYPH and cur.id == GLYPH) then
     return nil
   end
-  local before = punct_class(char_of(prev), settings, prev.font)
-  local after  = punct_class(char_of(cur), settings, cur.font)
+  local before = mark_of(prev)
+  local after  = mark_of(cur)
   if not before or not after or inert_mark(before) or inert_mark(after) then
     return nil
   end
@@ -8386,14 +8519,15 @@ end
 % \begin{macro}[int]{edge_punct}
 % The punctuation class of the node that faces the boundary: the class of the
 % glyph, the bracket a formula is, or the class of the text nearest the edge of
-% a box.
+% a box.  A glyph's group is the one the node reads, so a mark the Latin font
+% made out of an ASCII character is read as that character.
 %    \begin{macrocode}
-local function edge_punct (n, at_end, settings)
+local function edge_punct (n, at_end)
   if not n then
     return nil
   end
   if n.id == GLYPH then
-    return punct_class(char_of(n), settings, n.font)
+    return mark_of(n)
   elseif n.id == MATH then
     return math_bracket(n)
   elseif n.id == HLIST or n.id == VLIST then
@@ -8465,8 +8599,8 @@ local function boundary_spec (prev_visible, prev_end, cur, cur_start, settings)
   if long_punct(prev_visible) and long_punct(cur) then
     return nil
   end
-  local prev_punct = edge_punct(prev_visible, true, settings)
-  local cur_punct  = edge_punct(cur, false, settings)
+  local prev_punct = edge_punct(prev_visible, true)
+  local cur_punct  = edge_punct(cur, false)
   if prev_end == "CJK" and cur_start == "CJK" then
     return settings.ccglue
   end
@@ -8562,8 +8696,8 @@ local function insert_boundary_glue (head, prev, prev_visible, prev_end,
     return head
   end
   local style = style_of(settings)
-  local prev_punct = edge_punct(prev_visible, true, settings)
-  local cur_punct  = edge_punct(cur, false, settings)
+  local prev_punct = edge_punct(prev_visible, true)
+  local cur_punct  = edge_punct(cur, false)
   local prev_mark = prev_punct and prev.id == GLYPH
       and not half_mark(prev_punct)
   local cur_mark  = cur_punct and cur.id == GLYPH
@@ -8772,10 +8906,10 @@ end
 % \begin{macro}[int]{suspended_break}
 % Whether the break beside a suspended run is allowed: the mark rules of
 % \texttt{forbids_break} are read at the edge of the run, and two Latin words
-% are left whole.
+% are left whole.  The ASCII groups forbid only where the break touches CJK
+% text, as they do in \cs{forbids\_break}.
 %    \begin{macrocode}
-local function suspended_break (prev_visible, cur, prev_end, start_class,
-                                settings)
+local function suspended_break (prev_visible, cur, prev_end, start_class)
   if not prev_end or not start_class then
     return false
   end
@@ -8783,14 +8917,16 @@ local function suspended_break (prev_visible, cur, prev_end, start_class,
     return false
   end
   local prev_mark = (prev_visible.id == GLYPH or prev_visible.id == MATH)
-    and edge_punct(prev_visible, true, settings)
+    and edge_punct(prev_visible, true)
   local cur_mark = (cur.id == GLYPH or cur.id == MATH)
-    and edge_punct(cur, false, settings)
-  if prev_mark == "open" or prev_mark == "half-open" then
+    and edge_punct(cur, false)
+  if prev_mark == "open"
+     or (prev_mark == "half-open" and is_cjk_node(cur)) then
     return false
   end
   if cur_mark == "close" or cur_mark == "middle"
-     or cur_mark == "half-close" or cur_mark == "latin-close" then
+     or ((cur_mark == "half-close" or cur_mark == "latin-close")
+         and is_cjk_node(prev_visible)) then
     return false
   end
   if (cur_mark == "dash" or cur_mark == "ellipsis")
@@ -8817,7 +8953,7 @@ local function handle_boundary (head, prev, prev_visible, prev_end,
       and (prev.id == GLUE or prev.id == KERN
            or prev.id == PENALTY or prev.id == DISC)
     if not occupied and disabled(prev_visible) ~= disabled(cur)
-       and suspended_break(prev_visible, cur, prev_end, start_class, settings)
+       and suspended_break(prev_visible, cur, prev_end, start_class)
     then
       local source = disabled(cur) and prev_visible or cur
       local spec = boundary_spec(prev_visible, prev_end, cur, start_class,
@@ -9091,12 +9227,20 @@ end
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}[int]{forbids_break}
-% The rules: closing, middle, dash, ellipsis, and Latin closing punctuation
-% must not start a line,
-% opening punctuation must not end one,
-% a half-width bracket follows the rule of the side it closes,
+% \changes{v0.1.3}{2026/12/05}{The ASCII closing marks and the half-width
+%   brackets forbid a break only beside CJK text: the two groups are marks of
+%   the Latin font that an English sentence uses, so a run of Latin text keeps
+%   the line breaks \TeX\ gave it and |echo "Hello"| breaks as it does without
+%   the package.}
+% The rules: a closing, middle, dash, or ellipsis mark of the CJK text must not
+% start a line, opening punctuation must not end one,
 % a run of dashes or ellipses stays together,
 % and two adjacent marks are not separated.
+% The groups whose advance belongs to the Latin font, the half-width brackets
+% and the ASCII closing marks, are the marks of an English sentence as much as
+% of CJK text, so their rule applies only where the break touches CJK text:
+% the character on the other side of the break is CJK.  A paragraph of Latin
+% text therefore keeps the line breaks \TeX\ gave it.
 % A dash or an ellipsis is read as the run it begins, so the rule applies to
 % the first mark of a run alone; between the marks of a run the
 % \texttt{NoBreakLongPunct} set decides.
@@ -9110,17 +9254,24 @@ end
 % space, and it is marked as inserted, so the boundary of a pair of CJK marks
 % keeps its prohibition through the space.
 %    \begin{macrocode}
-local function forbids_break (prev_mark, prev_char, next_mark, next_char,
-                              settings, spaced)
-  if next_mark == "close" or next_mark == "middle"
-     or next_mark == "half-close" or next_mark == "latin-close" then
+local function forbids_break (prev_mark, next_mark, settings, spaced,
+                              prev_glyph, next_glyph)
+  local prev_char = prev_glyph and char_of(prev_glyph)
+  local next_char = next_glyph and char_of(next_glyph)
+  if next_mark == "close" or next_mark == "middle" then
     return true
+  end
+  if next_mark == "half-close" or next_mark == "latin-close" then
+    return is_cjk_node(prev_glyph)
   end
   if run_mark(next_mark) and not run_mark(prev_mark) then
     return true
   end
-  if prev_mark == "open" or prev_mark == "half-open" then
+  if prev_mark == "open" then
     return true
+  end
+  if prev_mark == "half-open" then
+    return is_cjk_node(next_glyph)
   end
   if M.charsets.nobreak[prev_char] and M.charsets.nobreak[next_char] then
     return true
@@ -9148,7 +9299,7 @@ end
 local function edge_mark (n, at_end)
   if n.id == GLYPH then
     local c = char_of(n)
-    return punct_class(c, settings_of(n), n.font), c, n, false
+    return mark_of(n), c, n, false
   elseif n.id == HLIST or n.id == VLIST then
     local mark, g, ink
     if at_end then
@@ -9227,7 +9378,7 @@ local function apply_kinsoku (head)
                      or (cur.id == GLUE and no_break_mark(cur))) then
       local nxt                             = next_visible(cur.next)
       local settings                        = settings_of(last)
-      local prev_mark, prev_char            = edge_mark(last, true)
+      local prev_mark, _, prev_node         = edge_mark(last, true)
       local next_mark, next_char, next_node = nil, nil, nil
       if nxt then
         next_mark, next_char, next_node = edge_mark(nxt, false)
@@ -9244,9 +9395,8 @@ local function apply_kinsoku (head)
                   or same_break_span(last, nxt) or cj
                   or (settings.kinsoku
                       and not disabled(last) and not disabled(nxt)
-                      and forbids_break(prev_mark, prev_char,
-                                        next_mark, next_char, settings,
-                                        spaced)))
+                      and forbids_break(prev_mark, next_mark, settings,
+                                        spaced, prev_node, next_node)))
       then
         if not (prev and prev.id == PENALTY and prev.penalty >= 10000) then
           local p = new_node("penalty")
@@ -9320,10 +9470,11 @@ local function ink_shift (class, delta)
 end
 
 local function fixed_width (cur, settings, style)
-  local c = char_of(cur)
-  if inert_mark(punct_class(c, settings, cur.font)) then
+  local group = mark_of(cur)
+  if not group or inert_mark(group) then
     return nil
   end
+  local c = char_of(cur)
   local target = user_width(c)
   if not target and settings.punct_width then
     target = settings.punct_width
@@ -9386,7 +9537,7 @@ local function fixed_advance (g, settings)
   if not ratio then
     return target
   end
-  return style_metrics(g, punct_class(char_of(g), settings, g.font), target)
+  return style_metrics(g, mark_of(g), target)
 end
 
 local function fixed_done (n)
@@ -9403,8 +9554,7 @@ local function apply_fixed_widths (head)
   while cur do
     local settings = settings_of(cur)
     local style    = style_of(settings)
-    local class    = cur.id == GLYPH
-      and punct_class(char_of(cur), settings, cur.font)
+    local class    = cur.id == GLYPH and mark_of(cur)
     if class and not disabled(cur) and not fixed_done(cur) then
       local target, ratio = fixed_width(cur, settings, style)
       if target then
@@ -10791,7 +10941,7 @@ local function trailing_cjk (list)
   for i = #items, 1, -1 do
     local item = items[i]
     if item.id == GLYPH then
-      if not is_cjk(char_of(item), settings_of(item), item.font) then
+      if not is_cjk_node(item) then
         return count, glyph
       end
       count = count + 1
@@ -10825,7 +10975,7 @@ local function apply_check_single (head)
       local glyph
       if item.id == GLYPH then
         glyph = item
-        if is_cjk(char_of(item), settings_of(item), item.font) then
+        if is_cjk_node(item) then
           n = 1
         end
       else
@@ -10860,7 +11010,7 @@ local function apply_check_single (head)
     local n     = 0
     local glyph
     if item.id == GLYPH then
-      if is_cjk(char_of(item), settings_of(item), item.font) then
+      if is_cjk_node(item) then
         n, glyph = 1, item
       end
     elseif item.id == HLIST or item.id == VLIST then
@@ -10976,7 +11126,7 @@ local function hyphenate_runs (head, tail)
   local cur  = head
   while cur do
     if cur.id == GLYPH
-       and is_cjk(char_of(cur), settings_of(cur), cur.font) then
+       and is_cjk_node(cur) then
       if run then
         lang.hyphenate(run, prev)
       end
@@ -11702,8 +11852,7 @@ local function insert_dots (start, w, settings, dots, offset, low, high)
     else
       local width = node_width(n)
       local c     = n.id == GLYPH and LuaCJK.char_of(n)
-      if c and width > 0
-         and LuaCJK.is_cjk(c, LuaCJK.settings_of(n), n.font) then
+      if c and width > 0 and LuaCJK.is_cjk_node(n) then
         local centre = offset + x + width / 2
         local dotted = nxt and nxt.id == HLIST
                        and node.has_attribute(nxt, M.dot_attr) ~= nil
