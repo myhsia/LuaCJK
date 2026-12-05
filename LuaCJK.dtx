@@ -275,6 +275,10 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %   characters inside an \env{lstlisting} block is set one character at a time,
 %   so a line breaks between two of them; the run is still one token, so
 %   \texttt{emph} and \texttt{keywords} still highlight the whole word.}
+% \changes{v0.1.3}{2026/12/05}{The character table of \pkg{LuaCJK-listings}
+%   repeats the CJK ranges over the supplementary planes as well, so an
+%   ideograph of Extension B inside an \env{lstlisting} block keeps its place
+%   and counts as two columns.}
 % \changes{v0.0.1}{2026/11/05}{Ship \file{ctex-engine-luacjk.def} as the
 %   \LuaTeX\ backend for \pkg{ctex}, selected with the option |engine =
 %   luacjk|; like \pkg{ctex}'s own backend it refuses \pkg{CJKfntef} and
@@ -13425,12 +13429,16 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 % is built, \pkg{listings} has made every printable ASCII character active, so
 % a digit printed with the current table would not be a number.
 %
-% The ranges are those of \cs{LuaCJK.is_cjk}, limited to the Basic
-% Multilingual Plane: each definition costs an entry of the string pool, and
-% the supplementary planes would triple it for ideographs a listing almost
-% never holds. A range includes its first and its last code point, since a
-% mark that opens a range would otherwise return to the character handling
-% above.
+% The ranges are those of \cs{LuaCJK.is_cjk}, supplementary planes included.
+% Each definition costs an entry of the string pool: the table takes a listing
+% from 46 367 strings and 69 459 control sequences to 177 791 and 200 888, and
+% the first listing spends about half a second on the definitions.  The cost
+% is paid because a character outside the table comes back to \pkg{listings}'
+% own character handling, which typesets it the moment it reads it: it lands
+% next to the wrong text and counts as one column, which is what an ideograph
+% of Extension B did.  A range includes its first and its last code point,
+% since a mark that opens a range would otherwise return to the character
+% handling above.
 %    \begin{macrocode}
 %<*listings>
 \RequirePackage { LuaCJK, listings }
@@ -13553,7 +13561,19 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
   #1{"F900}{"FAFF}%
   #1{"FE30}{"FE4F}%
   #1{"FE50}{"FE6B}%
-  #1{"FF00}{"FFEF}}
+  #1{"FF00}{"FFEF}%
+  #1{"16FE2}{"16FE3}%
+  #1{"16FF0}{"16FF6}%
+  #1{"1AFF0}{"1AFF3}%
+  #1{"1AFF5}{"1AFFB}%
+  #1{"1AFFD}{"1AFFE}%
+  #1{"1B000}{"1B128}%
+  #1{"1B132}{"1B132}%
+  #1{"1B150}{"1B152}%
+  #1{"1B155}{"1B155}%
+  #1{"1B164}{"1B168}%
+  #1{"1F200}{"1F200}%
+  #1{"20000}{"3FFFF}}
 \def\LuaCJK@listings@punctuate#1,{%
   \ifx\relax#1\relax\else
     \LuaCJK@listings@definepunct{#1}%

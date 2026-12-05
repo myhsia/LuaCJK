@@ -1,5 +1,6 @@
 ## [LuaCJK-v0.1.3](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.3)
 
+- The character table of `LuaCJK-listings` repeats the CJK ranges over the supplementary planes as well, so an ideograph of Extension B inside an `lstlisting` block keeps its place and counts as two columns.
 - The small form variants U+FE50 to U+FE6B are CJK characters, so the small comma U+FE50 is set in the CJK font instead of leaving a missing character in the Latin font.
 - The small form variants take the class of the fullwidth mark they are the small form of: U+FE50 is closing, U+FE59 is opening, and U+FE63 is a dash.
 - A glyph that a font feature substitutes keeps the class, the spacing, and the punctuation advance of the character it replaced: the character the shaping pass received is recorded on the node, so a substitution that leaves the glyph without a code point of its own no longer hides the text from the passes.
