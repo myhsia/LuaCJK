@@ -60,7 +60,7 @@ Entry points:
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
 | `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.3`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua`, and a `ctex-manual` target that typesets the ctex manual with the engine (see Validation) |
-| `testfiles/NN.lvt` + `.tlg` | 81 regression tests and their baselines, one pair per feature |
+| `testfiles/NN.lvt` + `.tlg` | 82 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
 | `scripts/extract-changes.lua` | a Lua port of ctex-kit's `scripts/extract-changes.py`: it turns the `\changes` entries of a `.dtx` into the markdown list of `CHANGELOG.md`.  It takes explicit file names, understands `\keys`, `\oarg` and `\marg`, writes UTF-8 with LF, collapses only ASCII whitespace, and names the forge repository of the release link with `--repo`.  It also exports `newest` and `announcement`, which `build.lua` calls to turn the newest section of that changelog into the CTAN announcement; `--newest <changelog>` prints that section, which is how the release workflow composes the GitHub release notes |
@@ -273,8 +273,12 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   `!`, `"`, `%`,
   `'`, `,`, `.`, `:`, `;`, and `?` are `latin-close`: a mark that ends an
   English phrase even inside CJK text, so it takes the zero-width boundary glue
-  of a mark and may not start a line, while its advance stays the Latin font's,
-  which no compression, no hang, and no `PunctWidth` touches.  Both groups are
+  of a mark and may not start a line beside CJK text, while its advance stays
+  the Latin font's, which no compression, no hang, and no `PunctWidth` touches.
+  The prohibition of either group applies only where the character on the other
+  side of the break is CJK, so a paragraph of Latin text keeps TeX's own line
+  breaking and `echo "Hello"` breaks as it does without the package
+  (`kinsoku01`).  Both groups are
   entries of `PUNCT_CLASS` outside `CJK_RANGES`; `HalfLeft` and `HalfRight` of
   `\LuaCJKDeclareCharClass` declare the brackets and `\LuaCJKDeclarePunctClass`
   declares either group, so `{none}` gives a mark its word spacing back.
@@ -573,15 +577,19 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   attribute: luaotfload shapes a line only once, but a glyph node can reach a
   new list through `\unhbox` and be seen again, and the record is what keeps
   its offset from being added twice.
-  The character itself goes into the `char` attribute in the same branch: a
-  font lookup may replace the glyph with one that has no code point of its own,
-  which luaotfload encodes as a private-use code point, and the spacing pass
-  reads the glyph after shaping.  `char_of` takes the recorded character back
-  for such a glyph and is the one way a pass reads a glyph's character, so a
-  substitution cannot hide the text from the classes, the punctuation tables,
-  or the prohibitions; a glyph the shaping pass gave a character of its own
-  keeps it, so the joined two-em dash and the composed kana are read as what
-  they are (`charclass01`).
+  The character itself goes into the `char` attribute in the same branch, and
+  every mark records it as well, whatever font it ends up in: a font lookup may
+  replace a glyph with one that has no code point of its own, and the Latin
+  font's own lookup turns the ASCII quotes into U+2018–U+201D and the
+  apostrophe into U+2019.  `char_of` takes the recorded character back for a
+  private-use glyph, so a substitution cannot hide the text from the classes,
+  the punctuation tables, or the prohibitions; `typed_char` reads the character
+  the shaping pass received, and `mark_of` and `is_cjk_node` take a mark's group
+  and its class from it, so an ASCII mark is the mark the document typed
+  however the font substituted it, while a CJK mark the document typed keeps
+  its group and its class.  A glyph the shaping pass gave a character of its own
+  is read as that character everywhere else, so the joined two-em dash and the
+  composed kana are what they are (`charclass01`, `latinpunct03`).
   What shaping leaves of a joiner, a variation selector, or a CJK character
   the font does not have is removed by `drop_orphans` before the spacing pass;
   it consults `missing_chars`, filled by `pre_shaping`, so the box a document
@@ -995,7 +1003,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite, the manual and the ctex integrations
-l3build check           # ~3 min, 81 tests, both test runs
+l3build check           # ~3 min, 82 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack

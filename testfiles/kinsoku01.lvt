@@ -264,6 +264,38 @@
   \endgroup
 }
 
+\TEST{an ASCII closing mark may start a line in Latin text}{
+  \setbox0=\hbox{\ttfamily echo "Hello"}
+  \probe
+}
+
+\TEST{an ASCII closing mark beside CJK keeps the prohibition}{
+  \setbox0=\hbox{字{\ttfamily "}字}
+  \probe
+}
+
+\TEST{a half-width bracket is no prohibition in Latin text}{
+  \setbox0=\hbox{\ttfamily a )}
+  \probe
+  \setbox0=\hbox{\ttfamily a ( b}
+  \probe
+}
+
+\TEST{a half-width bracket beside CJK keeps the prohibition}{
+  \setbox0=\hbox{字 )}
+  \probe
+  \setbox0=\hbox{( 字}
+  \probe
+}
+
+\TEST{the reported paragraph breaks after its word}{
+  \begingroup
+    \parindent=0pt \raggedright
+    \setbox0=\vbox{\hsize=4em \ttfamily echo "Hello"\par}
+    \linefirsts{0}
+  \endgroup
+}
+
 \END
 
 \end{document}
