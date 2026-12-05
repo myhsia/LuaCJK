@@ -153,12 +153,14 @@ jobs:
         run: bash scripts/ctex-subset.sh --skip-unpack
         shell: bash
 
-  # The whole ctex manual is the broadest document this package is asked to
-  # set.  It is one artifact judged once, so this job runs on Linux only, like
-  # the manual step of the l3build job; it fetches ctex-kit master itself (the
-  # commit is printed and cached under build/ctex-manual-src/<sha>), so the
-  # checkout is the repository, not ctex-kit.
-  ctex-manual:
+  # The external manuals are the broadest documents this package is asked to
+  # set: the ctex manual (a 199-page book with a code index and a change
+  # history) and the install-latex-guide-zh-cn manual (a ctexrep class with
+  # listings, tikz and menus).  They are one artifact judged once, so this job
+  # runs on Linux only, like the manual step of the l3build job; each target
+  # fetches its repository's master itself and prints the commit it resolved,
+  # so the checkout is this repository.
+  manuals:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -204,12 +206,17 @@ jobs:
           zhmakeindex >/dev/null 2>&1
       - name: Typeset the ctex manual with LuaCJK
         run: l3build ctex-manual
-      - name: Upload the ctex manual
+      - name: Typeset the install guide with LuaCJK
+        if: ${{ !cancelled() }}
+        run: l3build install-guide
+      - name: Upload the manuals
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: luacjk-ctex-manual
+          name: luacjk-manuals
           path: |
             build/ctex-manual/ctex.pdf
             build/ctex-manual/ctex.log
+            build/install-guide/install-latex-guide-zh-cn.pdf
+            build/install-guide/install-latex-guide-zh-cn.log
           if-no-files-found: ignore

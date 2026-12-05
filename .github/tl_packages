@@ -63,6 +63,13 @@ siunitx
 caption
 zref
 #
+# install-latex-guide-zh-cn (l3build install-guide): tikz is in pgf.
+pgf
+accsupp
+fontawesome7
+fancyqr
+menukeys
+#
 # Preamble / examples
 amsmath
 newunicodechar
