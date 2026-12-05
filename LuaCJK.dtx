@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.1.2 2026-11-30 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.1.3 2026-12-05 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -3355,6 +3355,7 @@ abc汉字abc
 %     \g_@@_settings_attr,   \c_@@_settings_attr_int,
 %     \g_@@_nobreak_attr,    \c_@@_nobreak_attr_int,
 %     \g_@@_attached_attr,   \c_@@_attached_attr_int,
+%     \g_@@_char_attr,       \c_@@_char_attr_int,
 %     \g_@@_explicit_space_attr,
 %                            \c_@@_explicit_space_attr_int,
 %     \g_@@_shift_attr,      \c_@@_shift_attr_int,
@@ -3365,7 +3366,8 @@ abc汉字abc
 % policies, whether the node was inserted by \pkg{LuaCJK}, the CJK math font,
 % whether the adjustments are suspended, whether a formula sets one opening or
 % closing delimiter, whether the character is one
-% that attaches to the character in front of it, whether a space is one
+% that attaches to the character in front of it, the character a CJK glyph
+% carried before the text was shaped, whether a space is one
 % the document wrote with |\ | or \tn{nobreakspace}, the \keys{Baseline}
 % offset of the family that sets the character in scaled points, and whether
 % that offset has been added to the glyph yet.
@@ -3375,6 +3377,7 @@ abc汉字abc
   {
     font,     cjk_space,  xecglue,   inserted,   math_font,
     disabled, punct_font, settings,  nobreak,    attached,
+    char,
     math_bracket,
     explicit_space,
     shift,    punct_shift,
@@ -6189,6 +6192,7 @@ abc汉字abc
     LuaCJK.attr_settings    =  \int_use:N   \c_@@_settings_attr_int ;
     LuaCJK.attr_disabled    =  \int_use:N   \c_@@_disabled_attr_int ;
     LuaCJK.attr_attached    =  \int_use:N   \c_@@_attached_attr_int ;
+    LuaCJK.attr_char        =  \int_use:N   \c_@@_char_attr_int ;
     LuaCJK.attr_explicit_space
                             =  \int_use:N   \c_@@_explicit_space_attr_int ;
     LuaCJK.attr_shift       =  \int_use:N   \c_@@_shift_attr_int ;
@@ -6368,7 +6372,7 @@ M.shaping = luatexbase.callbacktypes ~= nil
 for _, field in ipairs {
   "font",      "cjk_space",  "xecglue", "inserted",
   "math_font", "punct_font", "nobreak", "settings",
-  "attached",  "explicit_space",
+  "attached",  "explicit_space", "char",
 } do
   local key = "attr_" .. field
   M[key] = M[key] or nil
@@ -7458,6 +7462,9 @@ end
 % The joiner or selector is marked, because shaping may leave a space glyph
 % and a negative kern where the font had no use for the character, and
 % \texttt{drop_orphans} cannot recognize them afterwards.
+% The character is recorded in the \texttt{char} attribute beside the font,
+% because a font lookup may replace the glyph with one that carries no code
+% point of its own, and the spacing pass reads the glyph after shaping.
 % A CJK character that its CJK font does not have is remembered, because the
 % box \pkg{luaotfload} leaves for it is removed only where the package moved
 % the character into that font: a document with no CJK font at all still
@@ -7481,6 +7488,9 @@ local function pre_shaping (head)
         local target, kind = target_font(cur)
         if target and target > 0 then
           apply_shift(cur, kind, target)
+          if M.attr_char then
+            set_attribute(cur, M.attr_char, cur.char)
+          end
           if target ~= cur.font then
             if not has_char(target, cur.char) then
               missing_chars[target * 0x200000 + cur.char] = true
@@ -7646,6 +7656,40 @@ local function class_of_char (c, s, f)
   end
   return "LATIN"
 end
+
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[int]{char_of}
+% \changes{v0.1.3}{2026/12/05}{A glyph that a font feature substitutes keeps the
+%   class, the spacing, and the punctuation advance of the character it
+%   replaced: the character the shaping pass received is recorded on the node,
+%   so a substitution that leaves the glyph without a code point of its own no
+%   longer hides the text from the passes.}
+% The character a glyph stands for.
+% A font's own lookup may replace a character's glyph with one that has no code
+% point of its own, and \pkg{luaotfload} then encodes the glyph as a private-use
+% code point, which no character class and no punctuation table knows.  The
+% substitution happens in front of shaping, so \texttt{pre\_shaping} records the
+% character it was given in the \texttt{char} attribute, and a glyph the shaping
+% left without a character of its own takes that character back.
+% A glyph the shaping pass gave a character is read as that character: a joined
+% pair of dashes is the two-em dash the font made of it, and a base that a
+% combining mark composed with is the composed character.
+%    \begin{macrocode}
+local function char_of (n)
+  local c = n.char
+  if c < 0xF0000 or not M.attr_char then
+    return c
+  end
+  local recorded = has_attribute(n, M.attr_char)
+  if recorded and recorded > 0 then
+    return recorded
+  end
+  return c
+end
+
+M.char_of = char_of
 
 %    \end{macrocode}
 % \end{macro}
@@ -7821,7 +7865,7 @@ local function first_punct (list)
   local n   = list
   while n do
     if n.id == GLYPH then
-      return punct_class(n.char, settings_of(n), n.font), n, ink, true
+      return punct_class(char_of(n), settings_of(n), n.font), n, ink, true
     elseif n.id == HLIST or n.id == VLIST then
       local p, g, i, found = first_punct(n.head)
       if found then
@@ -7852,7 +7896,7 @@ local function last_punct (list)
   local found = false
   while n do
     if n.id == GLYPH then
-      punct = punct_class(n.char, settings_of(n), n.font)
+      punct = punct_class(char_of(n), settings_of(n), n.font)
       glyph = n
       ink   = false
       found = true
@@ -7912,7 +7956,7 @@ local function first_box_class (list)
   local n = list
   while n do
     if n.id == GLYPH then
-      return class_of_char(n.char, settings_of(n), n.font)
+      return class_of_char(char_of(n), settings_of(n), n.font)
     elseif n.id == HLIST or n.id == VLIST then
       local c = first_box_class(n.head)
       if c then
@@ -7935,7 +7979,7 @@ local function last_box_class (list)
   local last = nil
   while n do
     if n.id == GLYPH then
-      last = class_of_char(n.char, settings_of(n), n.font)
+      last = class_of_char(char_of(n), settings_of(n), n.font)
     elseif n.id == HLIST or n.id == VLIST then
       local c = last_box_class(n.head)
       if c then
@@ -7955,7 +7999,7 @@ end
 
 local function class_of_node (n)
   if n.id == GLYPH then
-    local c = class_of_char(n.char, settings_of(n), n.font)
+    local c = class_of_char(char_of(n), settings_of(n), n.font)
     return c, c
   elseif n.id == HLIST or n.id == VLIST then
     local first = first_box_class(n.head)
@@ -8228,12 +8272,12 @@ local function pair_kern (prev, cur, settings, style)
   if not (prev and cur and prev.id == GLYPH and cur.id == GLYPH) then
     return nil
   end
-  local before = punct_class(prev.char, settings, prev.font)
-  local after  = punct_class(cur.char, settings, cur.font)
+  local before = punct_class(char_of(prev), settings, prev.font)
+  local after  = punct_class(char_of(cur), settings, cur.font)
   if not before or not after or inert_mark(before) or inert_mark(after) then
     return nil
   end
-  local explicit = user_kern(prev.char, cur.char)
+  local explicit = user_kern(char_of(prev), char_of(cur))
   if explicit then
     local _, prev_rb = M.mark_blanks(prev)
     local cur_lb     = M.mark_blanks(cur)
@@ -8247,7 +8291,7 @@ local function pair_kern (prev, cur, settings, style)
   end
   local exempt = (style.keep_open_close
       and before == "open" and after == "close")
-    or (M.charsets.long[prev.char] and M.charsets.long[cur.char])
+    or (M.charsets.long[char_of(prev)] and M.charsets.long[char_of(cur)])
   if exempt or not prev.width or prev.width <= 0 then
     return nil
   end
@@ -8314,7 +8358,7 @@ local function edge_punct (n, at_end, settings)
     return nil
   end
   if n.id == GLYPH then
-    return punct_class(n.char, settings, n.font)
+    return punct_class(char_of(n), settings, n.font)
   elseif n.id == MATH then
     return math_bracket(n)
   elseif n.id == HLIST or n.id == VLIST then
@@ -8370,11 +8414,11 @@ function M.set_normal_spaced_chars (chars)
 end
 
 local function normal_spaced (n)
-  return n and n.id == GLYPH and M.normal_spaced[n.char] == true
+  return n and n.id == GLYPH and M.normal_spaced[char_of(n)] == true
 end
 
 local function long_punct (n)
-  return n and n.id == GLYPH and M.charsets.long[n.char] == true
+  return n and n.id == GLYPH and M.charsets.long[char_of(n)] == true
 end
 
 local PUNCT_BOUNDARY_GLUE = { width = 0, stretch = 0, shrink = 0 }
@@ -9068,7 +9112,8 @@ end
 %    \begin{macrocode}
 local function edge_mark (n, at_end)
   if n.id == GLYPH then
-    return punct_class(n.char, settings_of(n), n.font), n.char, n, false
+    local c = char_of(n)
+    return punct_class(c, settings_of(n), n.font), c, n, false
   elseif n.id == HLIST or n.id == VLIST then
     local mark, g, ink
     if at_end then
@@ -9077,7 +9122,7 @@ local function edge_mark (n, at_end)
       mark, g, ink = first_punct(n.head)
     end
     if g then
-      return mark, g.char, g, ink
+      return mark, char_of(g), g, ink
     end
     return nil, nil, nil, false
   end
@@ -9240,10 +9285,11 @@ local function ink_shift (class, delta)
 end
 
 local function fixed_width (cur, settings, style)
-  if inert_mark(punct_class(cur.char, settings, cur.font)) then
+  local c = char_of(cur)
+  if inert_mark(punct_class(c, settings, cur.font)) then
     return nil
   end
-  local target = user_width(cur.char)
+  local target = user_width(c)
   if not target and settings.punct_width then
     target = settings.punct_width
   end
@@ -9251,11 +9297,11 @@ local function fixed_width (cur, settings, style)
     return target, false
   end
   local ratio = style.fixed_ratio
-  if not ratio or M.charsets.long[cur.char] then
+  if not ratio or M.charsets.long[c] then
     return nil
   end
   local full = style.fixed_full and M.charsets.kaiming
-  if full and full[cur.char] then
+  if full and full[c] then
     return nil
   end
   local f    = font.getfont(cur.font)
@@ -9305,7 +9351,7 @@ local function fixed_advance (g, settings)
   if not ratio then
     return target
   end
-  return style_metrics(g, punct_class(g.char, settings, g.font), target)
+  return style_metrics(g, punct_class(char_of(g), settings, g.font), target)
 end
 
 local function fixed_done (n)
@@ -9323,7 +9369,7 @@ local function apply_fixed_widths (head)
     local settings = settings_of(cur)
     local style    = style_of(settings)
     local class    = cur.id == GLYPH
-      and punct_class(cur.char, settings, cur.font)
+      and punct_class(char_of(cur), settings, cur.font)
     if class and not disabled(cur) and not fixed_done(cur) then
       local target, ratio = fixed_width(cur, settings, style)
       if target then
@@ -10675,7 +10721,7 @@ local function trailing_cjk (list)
   for i = #items, 1, -1 do
     local item = items[i]
     if item.id == GLYPH then
-      if not is_cjk(item.char, settings_of(item), item.font) then
+      if not is_cjk(char_of(item), settings_of(item), item.font) then
         return count, glyph
       end
       count = count + 1
@@ -10709,7 +10755,7 @@ local function apply_check_single (head)
       local glyph
       if item.id == GLYPH then
         glyph = item
-        if is_cjk(item.char, settings_of(item), item.font) then
+        if is_cjk(char_of(item), settings_of(item), item.font) then
           n = 1
         end
       else
@@ -10744,7 +10790,7 @@ local function apply_check_single (head)
     local n     = 0
     local glyph
     if item.id == GLYPH then
-      if is_cjk(item.char, settings_of(item), item.font) then
+      if is_cjk(char_of(item), settings_of(item), item.font) then
         n, glyph = 1, item
       end
     elseif item.id == HLIST or item.id == VLIST then
@@ -10859,7 +10905,8 @@ local function hyphenate_runs (head, tail)
   local prev = nil
   local cur  = head
   while cur do
-    if cur.id == GLYPH and is_cjk(cur.char, settings_of(cur), cur.font) then
+    if cur.id == GLYPH
+       and is_cjk(char_of(cur), settings_of(cur), cur.font) then
       if run then
         lang.hyphenate(run, prev)
       end
@@ -11210,7 +11257,7 @@ local function segments (w, start, inset, skip_punct)
         nxt = nxt.next
       else
         local width = node_width(g)
-        if g.id == GLYPH and kind(g.char) then
+        if g.id == GLYPH and kind(LuaCJK.char_of(g)) then
           cuts[#cuts + 1] = { x, math.min(x + width, w) }
         end
         x = x + width
@@ -11523,13 +11570,14 @@ local function insert_dots (start, w, settings, dots, offset, low, high)
       nxt = nxt.next
     else
       local width = node_width(n)
-      if n.id == GLYPH and width > 0
-         and LuaCJK.is_cjk(n.char, LuaCJK.settings_of(n), n.font) then
+      local c     = n.id == GLYPH and LuaCJK.char_of(n)
+      if c and width > 0
+         and LuaCJK.is_cjk(c, LuaCJK.settings_of(n), n.font) then
         local centre = offset + x + width / 2
         local dotted = nxt and nxt.id == HLIST
                        and node.has_attribute(nxt, M.dot_attr) ~= nil
         if centre >= low and centre <= high and not dotted
-           and not (settings.skip and kind(n.char)) then
+           and not (settings.skip and kind(c)) then
           local dot = dot_box(n, dots)
           dot.next = nxt
           n.next   = dot

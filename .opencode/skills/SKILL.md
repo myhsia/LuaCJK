@@ -50,7 +50,11 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    come out as two glyphs while the precomposed `が` was one (`shaping01`).
    The price is that the CJK font's own features now apply: its ligatures
    (Noto Serif CJK and LXGW Neo ZhiSong join `——` into one two-em dash),
-   `locl`, and variation sequences.
+   `locl`, and variation sequences.  A lookup may replace the glyph with one
+   that has no code point of its own, which luaotfload encodes as a
+   private-use code point; the character is recorded in the `char` attribute
+   and `char_of` returns it for such a glyph, so a substitution changes the
+   glyph and not the class, the spacing, or the prohibitions (`charclass01`).
    The fallback list is resolved on the TeX side at each font selection, in
    the series, shape, and size in force, and is keyed by the identifier of
    the main font: a bold or a scaled main font has an identifier of its own,
@@ -342,7 +346,7 @@ overrules the rule (`cjkmath01`).
 
 ### Attributes
 
-Sixteen attributes carry the per-node state; all are read through
+Seventeen attributes carry the per-node state; all are read through
 `node.has_attribute`/`has_attribute`:
 
 | attribute | meaning |
@@ -362,6 +366,7 @@ Sixteen attributes carry the per-node state; all are read through
 | `nobreak` | identifier of the outermost break-prohibited span (`\LuaCJKnobreak`, and `1` for `\LuaCJKVerbAddon`): a break whose two sides carry the same value is forbidden, and so is a break at a glue or kern the document wrote inside a span; a mark a node inherits from the character in front of it is a decoration's record and not a prohibition |
 | `settings` | number of the option snapshot that applies to this node |
 | `attached` | the character is a joiner or a variation selector, so `drop_orphans` removes what shaping left of it |
+| `char` | the character a CJK glyph carried before the text was shaped, read back through `char_of` when shaping left the glyph with a private-use code point instead |
 | `LuaCJKfntef/settings` | number of the decoration settings entry |
 
 ### The settings snapshot
