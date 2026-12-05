@@ -79,6 +79,7 @@ adjustbox
 relsize
 kvoptions
 etoolbox
+libertine
 #
 # Preamble / examples
 amsmath
