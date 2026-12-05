@@ -5,6 +5,23 @@
 \setCJKmainfont{LXGWNeoZhiSong.ttf}
 \LuaCJKsetup{CJKglue = 10pt, CJKecglue = 5pt}
 
+% The widths of the glues in box 0, in scaled points, so a boundary is read
+% without the advance of the glyphs on its sides.  The face's hwid lookup
+% replaces a Latin letter with a half-width glyph that carries no code point,
+% which is what a font's locl lookup does to a CJK character.
+\def\showgluewidths{%
+  \directlua{
+    local out, n = {}, 0
+    for item in node.traverse(tex.box[0].head) do
+      if item.id == node.id("glue") then
+        n = n + 1
+        out[n] = tostring(item.width)
+      end
+    end
+    texio.write_nl("term and log", "GLUE " .. table.concat(out, " "))
+  }%
+}
+
 \begin{document}
 
 \START
@@ -18,6 +35,14 @@
   \LuaCJKDeclareCharClass{CJK}{"0078}
   \setbox0=\hbox{中x中}
   \TYPE{width: \the\wd0}
+}
+
+\TEST{a substituted glyph keeps the class of its character}{
+  \setbox0=\hbox{中x中}\showgluewidths
+  \begingroup
+    \addCJKfontfeatures{RawFeature = +hwid}
+    \setbox0=\hbox{中x中}\showgluewidths
+  \endgroup
 }
 
 \TEST{reset restores the class of the letter}{

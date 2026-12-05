@@ -59,7 +59,7 @@ Entry points:
 | --- | --- |
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
-| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.2`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua`, and a `ctex-manual` target that typesets the ctex manual with the engine (see Validation) |
+| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.3`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua`, and a `ctex-manual` target that typesets the ctex manual with the engine (see Validation) |
 | `testfiles/NN.lvt` + `.tlg` | 79 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
@@ -560,6 +560,15 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   attribute: luaotfload shapes a line only once, but a glyph node can reach a
   new list through `\unhbox` and be seen again, and the record is what keeps
   its offset from being added twice.
+  The character itself goes into the `char` attribute in the same branch: a
+  font lookup may replace the glyph with one that has no code point of its own,
+  which luaotfload encodes as a private-use code point, and the spacing pass
+  reads the glyph after shaping.  `char_of` takes the recorded character back
+  for such a glyph and is the one way a pass reads a glyph's character, so a
+  substitution cannot hide the text from the classes, the punctuation tables,
+  or the prohibitions; a glyph the shaping pass gave a character of its own
+  keeps it, so the joined two-em dash and the composed kana are read as what
+  they are (`charclass01`).
   What shaping leaves of a joiner, a variation selector, or a CJK character
   the font does not have is removed by `drop_orphans` before the spacing pass;
   it consults `missing_chars`, filled by `pre_shaping`, so the box a document
@@ -1048,7 +1057,7 @@ manual, not for releasing.
   new release edits that table and nothing else.
   `pkg` is `string.lower(module)`, the id the archive's top directory must
   carry, and `version` is the tag's version as written followed by the release
-  date, `v0.1.2 2026-11-30`: CTAN drops the leading `v` when it displays the
+  date, `v0.1.3 2026-12-05`: CTAN drops the leading `v` when it displays the
   record, and its maintainers ask that the date found in the package files be
   repeated there.  `date` is the one source of it, so `scripts/check-docs.sh`
   keeps the record and the `\changes` history in step.

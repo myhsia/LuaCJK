@@ -11,28 +11,40 @@ TEST 2: declaring the letter as CJK changes the glue
 width: 45.2002pt
 ============================================================
 ============================================================
-TEST 3: reset restores the class of the letter
+TEST 3: a substituted glyph keeps the class of its character
+============================================================
+GLUE 655360 655360
+Package fontspec Info: 
+(fontspec)             Font family 'LXGWNeoZhiSong.ttf(1)' created for font 'LXGWNeoZhiSong.ttf' with options [Script=CJK,RawFeature = +hwid].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[LXGWNeoZhiSong.ttf]:mode=node;script=hani;language=dflt;+hwid;"
+GLUE 655360 655360
+============================================================
+============================================================
+TEST 4: reset restores the class of the letter
 ============================================================
 width: 35.28pt
 ============================================================
 ============================================================
-TEST 4: the default compression of two full stops
+TEST 5: the default compression of two full stops
 ============================================================
 width: 65.0pt
 ============================================================
 ============================================================
-TEST 5: declaring the full stop as plain removes the compression
+TEST 6: declaring the full stop as plain removes the compression
 ============================================================
 width: 70.0pt
 ============================================================
 ============================================================
-TEST 6: a range is declared with the arrow syntax
+TEST 7: a range is declared with the arrow syntax
 ============================================================
 Missing character: There is no ① (U+2460) in font [lmroman10-regular]:+tlig;!
 width: 32.8pt
 ============================================================
 ============================================================
-TEST 7: an unknown class only warns
+TEST 8: an unknown class only warns
 ============================================================
 Package LuaCJK Warning: Unknown character class `NoSuchClass' is being ignored.
 survived
