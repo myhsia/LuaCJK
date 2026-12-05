@@ -1,0 +1,37 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: a quote in the roman font is Latin text
+============================================================
+NP glyph(4E2D) penalty(10000) glue(0) glyph(201D) glue(0) glyph(5B57)
+after CJK:
+NP glyph(5B57) penalty(10000) glue(0) glyph(201D) glue(0) glyph(4E2D)
+before CJK:
+============================================================
+============================================================
+TEST 2: the monospaced font reads the same
+============================================================
+Package LuaCJK Warning: Unknown CJK family `zhfs' is being ignored.
+NP glyph(4E2D) penalty(10000) glue(0) glyph(0022) glue(0) glyph(5B57)
+tt:
+============================================================
+============================================================
+TEST 3: a typed CJK quotation mark keeps the CJK glue
+============================================================
+NP glyph(4E2D) glue(65536) glyph(201C) penalty(10000) glue(65536) glyph(5B57)
+typed open:
+NP glyph(4E2D) penalty(10000) glue(65536) glyph(201D) glue(65536) glyph(5B57)
+typed close:
+============================================================
+============================================================
+TEST 4: the apostrophe the Latin font makes is Latin text
+============================================================
+NP glyph(0049) glyph(0074) glyph(2019) glyph(0073)
+apostrophe:
+============================================================
+============================================================
+TEST 5: a CJK mark after Latin digits stays CJK
+============================================================
+NP glyph(0039) glyph(0039) penalty(10000) glue(0) glyph(FF05)
+percent:
+============================================================
