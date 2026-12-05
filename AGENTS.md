@@ -60,7 +60,7 @@ Entry points:
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
 | `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.3`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua`, and a `ctex-manual` target that typesets the ctex manual with the engine (see Validation) |
-| `testfiles/NN.lvt` + `.tlg` | 79 regression tests and their baselines, one pair per feature |
+| `testfiles/NN.lvt` + `.tlg` | 80 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
 | `scripts/extract-changes.lua` | a Lua port of ctex-kit's `scripts/extract-changes.py`: it turns the `\changes` entries of a `.dtx` into the markdown list of `CHANGELOG.md`.  It takes explicit file names, understands `\keys`, `\oarg` and `\marg`, writes UTF-8 with LF, collapses only ASCII whitespace, and names the forge repository of the release link with `--repo`.  It also exports `newest` and `announcement`, which `build.lua` calls to turn the newest section of that changelog into the CTAN announcement; `--newest <changelog>` prints that section, which is how the release workflow composes the GitHub release notes |
@@ -441,6 +441,14 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   the mark for CJK text and set it in the CJK text font.  The walk therefore
   runs with `CJKmath` off as well, and an explicit
   `\LuaCJKDeclareCharClass{CJK}` still wins (`cjkmath01`).
+- **A `\mathchoice` is a `choice` node, and its four branches are math
+  lists.**  It is not a noad: `display`, `text`, `script`, and `scriptscript`
+  each hold the head of a math list rather than a `sub_mlist` noad, so a walk
+  that reads only a nucleus and the four script fields passes it by and the
+  branch `\TeX` selects keeps the math font.  Both the rewrite and the
+  search for the disabled warning therefore descend into the four branches,
+  which is what gives a character in the chosen branch its CJK family and its
+  style size (`cjkmath05`).
 - **`LoadLXGW` is the base font set, not a per-family default.**  It is on by
   default and acts at `\begin{document}` only when the document declared no CJK
   family at all, so a document that set a font of its own never gets an LXGW
@@ -981,7 +989,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite, the manual and the ctex integrations
-l3build check           # ~3 min, 79 tests, both test runs
+l3build check           # ~3 min, 80 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack

@@ -319,7 +319,10 @@ callback another package registers.
 character noads of a CJK character at a math family of its own; the family's
 three style fonts are filled from the CJK family at the text, script, and
 scriptscript size (0.7 and 0.5 of the text size), so a CJK character in a
-superscript or a fraction takes the size of that math style. The text size is
+superscript or a fraction takes the size of that math style. A
+`\mathchoice` is a `choice` node whose four branches are math lists of their
+own, so the walk reaches them as well and the branch `\TeX` selects takes its
+family and its style size (`cjkmath05`). The text size is
 `\glb@currsize`, not `\f@size`: `\text` sets `\f@size` to the script size for
 the branches of its `\mathchoice` that it discards, and a family built there
 would keep that size. The face is the one of the math version — `\bfdefault`
@@ -1064,7 +1067,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 79 tests, CI on every push
+l3build check                       # 80 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 bash scripts/check-docs.sh          # guides, and the two documentation languages
