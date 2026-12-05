@@ -1,3 +1,7 @@
+## [LuaCJK-v0.1.3](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.3)
+
+- A glyph that a font feature substitutes keeps the class, the spacing, and the punctuation advance of the character it replaced: the character the shaping pass received is recorded on the node, so a substitution that leaves the glyph without a code point of its own no longer hides the text from the passes.
+
 ## [LuaCJK-v0.1.2](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.2)
 
 - `\font@name` is restored after the font selections the package makes for its own use, so `unicode-math` loaded after `LuaCJK` keeps its default math font.
