@@ -106,6 +106,7 @@ load	LoadFandol|LoadLXGW
 fonts	CJKfontspec|newCJKfontfamily|fakebold|fakeslant|BoldFont|字体|加粗|addCJKfontfeatures|CharacterWidth|hwid|fontenc
 breaks	AllowBreakBetweenPuncts|kinsoku|nobreak|断行|换行|连字符|hyphen
 chars	DeclareCharClass|DeclarePunctClass|SubCJKBlock|CharClass|pifont|\bding\b
+ctex	ccwd
 spacing	CJKglue|CJKecglue|normalspacedchars|间距|空格|hfill|带子|~
 layout	CJKfilltwosides
 ctex	ctex-engine|engine = luacjk
