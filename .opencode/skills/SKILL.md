@@ -430,10 +430,11 @@ The two- and three-em dashes (`2E3A`, `2E3B`) are `dash` as well: a font that
 joins `——` hands the package one such glyph, and an unclassified one would take
 the CJK/Latin glue on both sides.  A test that needs the pair as two marks
 declares its font with `RawFeature = -ccmp`.
-A mark is listed only when `CJK_RANGES` holds it as well, so the small-form and
-vertical variants outside that table (`FE10`–`FE19`, `FE50`–`FE6A`,
-`16FE0`) keep no class; classing one is a `chars` change to both the range table
-and the listings table.  The ASCII brackets are the one exception: `(`, `[`, and
+A mark is listed only when `CJK_RANGES` holds it as well, so the vertical
+variants outside that table (`FE10`–`FE19`, `16FE0`) keep no class; the small
+form variants are classed like the fullwidth mark they are the small form of
+(`FE50` closing, `FE59` opening, `FE63` a dash), which is also why the block
+joins both this table and the listings table.  The ASCII brackets are the one exception: `(`, `[`, and
 `{` are `half-open` and `)`, `]`, and `}` are `half-close`, although they are
 Latin glyphs outside `CJK_RANGES`.  They keep their own advance (a compression
 style leaves them alone), do not hang, and take the CJK–Latin glue on the
@@ -820,11 +821,14 @@ characters are defined once through the `lccode` of two helper characters and
 stored in a token list and typeset later. `\lstinline` reads its argument with
 changed category codes, so the patch is limited to the block environments.
 
-The range list repeats `CJK_RANGES`, limited to the Basic Multilingual Plane,
-and `scripts/check-docs.sh` compares the two. The supplementary planes would
-triple the string pool of the run for ideographs a listing almost never holds:
-with them, one listing reaches 177 668 strings and 200 684 control sequences
-against 45 865 and 68 881. Both ends of a range belong to it — the loop tests
+The range list repeats `CJK_RANGES` whole, supplementary planes included, and
+`scripts/check-docs.sh` compares the two. The cost is an entry of the string
+pool per code point: one listing goes from 46 367 strings and 69 459 control
+sequences to 177 791 and 200 888, and the first listing spends about half a
+second on the definitions. That is paid because a character outside the table
+is typeset the moment `listings` reads it, next to the wrong text and one
+column wide, which is what an Extension-B ideograph did. Both ends of a range
+belong to it — the loop tests
 after the body, not before — because a mark that opens a range (U+FF01, or a
 curly quote in a range of its own) would otherwise stay outside the table:
 `listings` would typeset it at scan time, next to the wrong text and one column
