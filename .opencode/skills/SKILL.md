@@ -927,6 +927,17 @@ target fails when the driver grows a second `\xeCJKsetup` call, so the shim
 cannot silently swallow a real setting; a failure that would need the ctex
 sources or a wider shim is a decision for the user, not an automatic patch.
 
+`l3build install-guide` adds the install-latex-guide-zh-cn manual, which is a
+`ctexrep` class rather than a package user, so the engine is a **class**
+option (`\PassOptionsToClass{engine = luacjk}{ctexrep}`).  Its class hardcodes
+`fontset = founder`, whose commercial fonts are absent, and ctex applies the
+fontset while the class loads and then refuses a second one, so a
+`begindocument/before` hook cannot replace it; the run directory instead holds
+a two-line `ctex-fontset-founder.def` that inputs the lxgw fontset, which is
+the file kpathsea finds first.  The guide's sources are not edited, and the
+one duplicate PDF destination `page.1` is tolerated because plain LuaTeX
+emits it too.
+
 ### The manual's two languages
 
 The user part of the manual (the `documentation` environment) is written
@@ -1097,12 +1108,13 @@ l3build save <name>                 # only after inspecting why the baseline mov
 l3build check                       # 82 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
+l3build install-guide               # install-latex-guide-zh-cn, CI, Linux
 bash scripts/check-docs.sh          # guides, and the two documentation languages
 ```
 
 A change is verified here with the test it touches; the full suite, the manual,
-the `ctex` subset and the ctex manual are CI's, as the global `repo-rules` skill
-states.
+the `ctex` subset and both external manuals are CI's, as the global `repo-rules`
+skill states.
 
 When a change touches a pass, add a test that inspects nodes rather than
 guessing from widths alone: walk `tex.box[0].head` and report the glue, kern,

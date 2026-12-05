@@ -59,7 +59,7 @@ Entry points:
 | --- | --- |
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
-| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.3`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua`, and a `ctex-manual` target that typesets the ctex manual with the engine (see Validation) |
+| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.3`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua`, a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
 | `testfiles/NN.lvt` + `.tlg` | 82 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
@@ -1008,6 +1008,7 @@ l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack
 l3build ctex-manual     # ~4 min, the ctex manual with the engine, needs network
+l3build install-guide   # ~2 min, the install-latex-guide-zh-cn manual, needs network
 
 # release time only
 l3build tag             # syncs \GetIdInfo with build.lua's version and date
@@ -1029,10 +1030,14 @@ working tree: review and commit the README, the `\GetIdInfo` date and
 checkout needs the network. `l3build ctex-manual` fetches the six ctex sources
 from ctex-kit master, so it needs the network as well (or `CTEX_SRC=<dir>`); the
 commit it resolved is printed and cached under `build/ctex-manual-src/<sha>`,
-and nothing in `ctex-*.dtx` is ever written. `l3build changelog` needs no
-network and no interpreter other than `texlua`: the extractor is
-`scripts/extract-changes.lua`, and `bash scripts/check-extract-changes.sh`
-compares it with the six changelogs of ctex-kit.
+and nothing in `ctex-*.dtx` is ever written. `l3build install-guide` fetches
+the install-latex-guide-zh-cn repository at its master commit (or
+`GUIDE_SRC=<dir>`), caches it under `build/install-guide-src/<sha>` and copies
+its `.tex` files, so that guide's sources are never written either. `l3build
+changelog` needs no network and no interpreter other than `texlua`: the
+extractor is `scripts/extract-changes.lua`, and `bash
+scripts/check-extract-changes.sh` compares it with the six changelogs of
+ctex-kit.
 
 ## Release
 
@@ -1220,6 +1225,20 @@ with the same files.  A local `l3build ctan` is for debugging the manual only.
   `a296047`: 199 pages, 521 index entries, 41 change-history entries, four
   passes.  It is CI's Linux job; run it here only when a change to the engine
   interface is what is under test.
+- `l3build install-guide` must print `install-guide: N pages, … contents
+  entries (… master <sha>)` after the same four criteria (no `^!`, no undefined
+  reference, no missing character, no multiply defined label), and it tolerates
+  exactly one duplicate destination, `page.1`: LuaTeX's backend emits it for
+  this document, LuaTeX-ja reproduces it and XeLaTeX does not, so it is the
+  engine and not LuaCJK.  The document is a `ctexrep` class rather than a
+  package user, so the engine is selected with
+  `\PassOptionsToClass{engine = luacjk}{ctexrep}`; its hardcoded
+  `fontset = founder` (commercial Founder fonts) is replaced by a two-line
+  `ctex-fontset-founder.def` in the run directory that inputs the lxgw
+  fontset, and a `begindocument/before` hook cannot do it because ctex applies
+  the fontset while the class loads and refuses a second one.  The guide's own
+  sources are never edited.  Measured on 2026-12-05 at master `69f821ad`: 62
+  pages, 144 contents entries, three passes.  It is part of CI's Linux job.
 - The `ctex` baselines cannot be compared: they were produced with LuaTeX-ja
   and describe a different line-breaking implementation, so the subset script
   only compiles the files and checks for the fallback. `ctex01.lvt` covers
@@ -1274,25 +1293,27 @@ and a third runs on Ubuntu only:
   `multiply defined`, no `duplicate destination`;
 - `ctex-subset`: install TeX Live, then `l3build unpack`, then
   `bash scripts/ctex-subset.sh --skip-unpack`.
-- `ctex-manual`: install TeX Live and the same Noto CJK collections as the
+- `manuals`: install TeX Live and the same Noto CJK collections as the
   `l3build` job (the cache key is shared, so the fonts download once), install
   zhmakeindex `v1.2.1-rc4` from its release — the same binary ctex-kit's own doc
   job uses, so the Chinese index sorts alike; the target falls back to
-  `makeindex` — then `l3build ctex-manual`, which fetches ctex-kit master
-  itself and prints the commit it resolved.  The job uploads
-  `build/ctex-manual/ctex.pdf` and `.log` on every outcome.  It is Ubuntu only
-  for the same reason as the manual step: it is one artifact judged once, and
-  it needs the Noto CID fonts and zhmakeindex; its extra TeX Live packages are
-  the `ctex manual` block of `.github/tl_packages`.
+  `makeindex` — then `l3build ctex-manual` and `l3build install-guide`, each of
+  which fetches its repository's master itself and prints the commit it
+  resolved.  The job uploads `build/ctex-manual/ctex.pdf` and `.log` and
+  `build/install-guide/install-latex-guide-zh-cn.pdf` and `.log` on every
+  outcome.  It is Ubuntu only for the same reason as the manual step: it is one
+  artifact judged once, and it needs the Noto CID fonts and zhmakeindex; the
+  extra TeX Live packages are the `ctex manual` and `install-latex-guide-zh-cn`
+  blocks of `.github/tl_packages`.
 
 CI is the authority for the slow ones — the full suite, the manual, the `ctex`
-subset and the ctex manual — so a session pushes and reads that run rather than
-repeating them here; a local repeat is made only for the two reasons the global
-`repo-rules` skill states.
+subset and the external manuals — so a session pushes and reads that run rather
+than repeating them here; a local repeat is made only for the two reasons the
+global `repo-rules` skill states.
 
 All three jobs need ctex 2.6.6 or later in TeX Live: the package, the manual
-and the ctex manual select the backend with ctex's `engine` option, which 2.6.6
-adds. CI installs
+and both external manuals select the backend with ctex's `engine` option, which
+2.6.6 adds. CI installs
 TeX Live from the network, but the install action caches the tree under the TeX
 Live revision, and a cache saved before the release keeps 2.6.5; worse, a run
 whose mirror lags CTAN saves that old tree under the current key, so the next

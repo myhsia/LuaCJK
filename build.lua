@@ -177,9 +177,9 @@ local function ctex_manual_read(path)
   return content
 end
 
-local function ctex_manual_master()
-  local pipe = io.popen("git ls-remote https://github.com/" .. ctex_manual_repo
-    .. ".git refs/heads/" .. ctex_manual_branch .. " 2>/dev/null")
+local function manual_master(repo, branch)
+  local pipe = io.popen("git ls-remote https://github.com/" .. repo
+    .. ".git refs/heads/" .. branch .. " 2>/dev/null")
   if not pipe then return nil end
   local line = pipe:read("*l")
   pipe:close()
@@ -197,7 +197,7 @@ local function ctex_manual_source()
     print("ctex-manual: set CTEX_SRC on Windows; the fetch needs a POSIX shell")
     return nil
   end
-  local sha = ctex_manual_master()
+  local sha = manual_master(ctex_manual_repo, ctex_manual_branch)
   if not sha then
     print("ctex-manual: cannot resolve ctex-kit " .. ctex_manual_branch
       .. "; set CTEX_SRC to a ctex source directory")
@@ -211,7 +211,7 @@ local function ctex_manual_source()
       local url = "https://raw.githubusercontent.com/" .. ctex_manual_repo
         .. "/" .. sha .. "/ctex/" .. name
       print("ctex-manual: fetching " .. name)
-      if runcmd("curl -fsSL -o \"" .. target .. "\" \"" .. url .. "\"") ~= 0 then
+      if runcmd("curl -fsSL -o \"" .. target .. "\" \"" .. url .. "\"", ".") ~= 0 then
         print("ctex-manual: download failed: " .. url)
         return nil
       end
@@ -357,6 +357,180 @@ target_list["ctex-manual"] =
   {
     desc = "Typesets the ctex manual with the LuaCJK engine",
     func = ctex_manual
+  }
+
+--[==========================================================================[--
+    INSTALL GUIDE: the install-latex-guide-zh-cn manual with the engine
+--]==========================================================================]--
+-- A second external document, built from its own sources without editing
+-- them.  It is a ctexrep class, not a package user, so the engine option is
+-- a class option; and the class hardcodes `fontset = founder`, whose Founder
+-- fonts are commercial, so the run directory shadows that fontset file with
+-- the lxgw one.  A `begindocument/before` hook cannot do this: ctex applies
+-- the fontset while the class loads and then refuses a second one.
+local install_guide_repo   = "OsbertWang/install-latex-guide-zh-cn"
+local install_guide_branch = "master"
+local install_guide_name   = "install-latex-guide-zh-cn"
+local install_guide_srcdir = "build/install-guide-src"
+local install_guide_dir    = "build/install-guide"
+
+local function install_guide_source()
+  local explicit = os.getenv("GUIDE_SRC")
+  if explicit and explicit ~= "" then
+    return explicit, "GUIDE_SRC"
+  end
+  if os.type == "windows" then
+    print("install-guide: set GUIDE_SRC on Windows; the fetch needs a POSIX shell")
+    return nil
+  end
+  local sha = manual_master(install_guide_repo, install_guide_branch)
+  if not sha then
+    print("install-guide: cannot resolve " .. install_guide_repo .. " "
+      .. install_guide_branch .. "; set GUIDE_SRC to a source directory")
+    return nil
+  end
+  local dir = install_guide_srcdir .. "/" .. sha
+  if not (fileexists(dir .. "/" .. install_guide_name .. ".tex")
+          and fileexists(dir .. "/chapter/preface.tex")) then
+    mkdir(dir)
+    local tarball = dir .. "/source.tar.gz"
+    local url = "https://codeload.github.com/" .. install_guide_repo
+      .. "/tar.gz/" .. sha
+    print("install-guide: fetching " .. url)
+    if runcmd("curl -fsSL -o \"" .. tarball .. "\" \"" .. url .. "\"", ".") ~= 0 then
+      print("install-guide: download failed: " .. url)
+      return nil
+    end
+    if runcmd("tar -xzf \"" .. tarball .. "\" -C \"" .. dir
+              .. "\" --strip-components=1", ".") ~= 0 then
+      print("install-guide: extraction failed")
+      return nil
+    end
+    os.remove(tarball)
+  end
+  return dir, install_guide_branch .. " " .. sha
+end
+
+local function install_guide_snapshot(dir)
+  local parts = {}
+  for _, ext in ipairs{".aux", ".toc"} do
+    parts[#parts + 1] = ctex_manual_read(dir .. "/" .. install_guide_name .. ext) or ""
+  end
+  return table.concat(parts, "\0")
+end
+
+local function install_guide_verify(dir, how)
+  local log = ctex_manual_read(dir .. "/" .. install_guide_name .. ".log")
+  if not log then
+    print("install-guide: lualatex wrote no log")
+    return 1
+  end
+  local problems = 0
+  local function fail(message)
+    print("install-guide: " .. message)
+    problems = problems + 1
+  end
+  if not log:find("ctex-engine-luacjk.def", 1, true) then
+    fail("the LuaCJK engine file was not loaded")
+  end
+  if log:find("luatexja", 1, true) then
+    fail("LuaTeX-ja was loaded; the class option was lost")
+  end
+  local patterns = {
+    { "^!",                        "a TeX error" },
+    { "[Rr]eference .* undefined", "an undefined reference" },
+    { "Missing character",         "a missing character" },
+    { "multiply defined",          "a multiply defined label" }
+  }
+  for _, item in ipairs(patterns) do
+    for line in log:gmatch("[^\n]*") do
+      if line:find(item[1]) then
+        fail(item[2] .. ": " .. line)
+        break
+      end
+    end
+  end
+  -- LuaTeX's backend ignores a second `page.1` destination in this document;
+  -- LuaTeX-ja reproduces it and XeLaTeX does not, so it is the engine, not
+  -- LuaCJK.  At most one, and it must be that one.
+  local duplicates = 0
+  for line in log:gmatch("[^\n]*") do
+    if line:find("duplicate destination") then
+      duplicates = duplicates + 1
+      if not line:find("page%.1") then
+        fail("unexpected duplicate destination: " .. line)
+      end
+    end
+  end
+  if duplicates > 1 then
+    fail("more than one duplicate destination (" .. duplicates .. ")")
+  end
+  local pages = tonumber(log:match(
+    "Output written on install%-latex%-guide%-zh%-cn%.pdf %((%d+) pages"))
+  if not pages or pages < 50 then
+    fail("the PDF is missing or too short")
+  end
+  local toc = ctex_manual_read(dir .. "/" .. install_guide_name .. ".toc") or ""
+  local _, entries = toc:gsub("\\contentsline", "")
+  if entries < 10 then
+    fail("the table of contents is empty")
+  end
+  if problems > 0 then return 1 end
+  print("install-guide: " .. pages .. " pages, " .. entries
+    .. " contents entries (" .. how .. ")"
+    .. (duplicates == 1
+        and "; tolerated the LuaTeX duplicate destination page.1" or ""))
+  return 0
+end
+
+local function install_guide()
+  -- Every runcmd() resolves localdir with abspath() before running, and a
+  -- clean checkout has no build/local yet; create it before the first fetch.
+  mkdir(localdir)
+  local src, how = install_guide_source()
+  if not src then return 1 end
+  print("install-guide: " .. install_guide_repo .. " " .. how)
+  if not fileexists(unpackdir .. "/LuaCJK.sty") then
+    if unpack() ~= 0 then return 1 end
+  end
+  cleandir(install_guide_dir)
+  mkdir(install_guide_dir .. "/chapter")
+  if cp(install_guide_name .. ".tex", src, install_guide_dir) ~= 0 then return 1 end
+  if cp("*.tex", src .. "/chapter", install_guide_dir .. "/chapter") ~= 0 then
+    return 1
+  end
+  for _, glob in ipairs{"*.sty", "*.lua"} do
+    if cp(glob, unpackdir, install_guide_dir) ~= 0 then return 1 end
+  end
+  if cp("ctex-engine-luacjk.def", unpackdir, install_guide_dir) ~= 0 then return 1 end
+  -- The class hardcodes `fontset = founder` and the explicit option wins over
+  -- anything passed in, so the run directory's copy of that fontset file is
+  -- what the class reads.  The guide's own sources are untouched.
+  local shadow = assert(io.open(
+    install_guide_dir .. "/ctex-fontset-founder.def", "w"))
+  shadow:write("\\ProvidesExplFile{ctex-fontset-founder.def}{}{}{lxgw substitute}\n")
+  shadow:write("\\file_input:n { ctex-fontset-lxgw.def }\n")
+  shadow:close()
+  typesetcmds = "\\PassOptionsToClass{engine=luacjk}{ctexrep}"
+  local cmd = "lualatex -interaction=nonstopmode -halt-on-error"
+  local previous
+  for pass = 1, 4 do
+    if runcmd(cmd .. " \"" .. typesetcmds .. "\\input " .. install_guide_name
+              .. ".tex\"", install_guide_dir) ~= 0 then
+      print("install-guide: lualatex failed on pass " .. pass)
+      return 1
+    end
+    local current = install_guide_snapshot(install_guide_dir)
+    if pass > 2 and current == previous then break end
+    previous = current
+  end
+  return install_guide_verify(install_guide_dir, how)
+end
+
+target_list["install-guide"] =
+  {
+    desc = "Typesets the install-latex-guide-zh-cn manual with the LuaCJK engine",
+    func = install_guide
   }
 
 --[==========================================================================[--
