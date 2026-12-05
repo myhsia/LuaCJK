@@ -11490,25 +11490,87 @@ end
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}[int]{underline_attributes}
+% The numbers of the attributes \pkg{lua-ul} uses to mark the spans of a list.
+% It allocates one attribute per nesting depth, named \texttt{luaul1},
+% \texttt{luaul2}, and so on, and gives one value to one decoration type, so
+% two nodes that carry the same value at the same number belong to spans of
+% one type and therefore to calls with the same settings.
+%    \begin{macrocode}
+local function underline_attributes ()
+  local list, i = { }, 1
+  while luatexbase.attributes["luaul" .. i] do
+    list[i] = luatexbase.attributes["luaul" .. i]
+    i = i + 1
+  end
+  return list
+end
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[int]{hide_text}
+% \changes{v0.1.3}{2026/12/05}{\keys{hidden} covers a box of no advance at the
+%   end of the span, so the ink of an \cs{llap}, an \cs{rlap}, or a \cs{clap}
+%   inside the argument is hidden like the text around it, while an overlay
+%   after the argument keeps its ink.}
 % Take the ink out of a decorated span and keep its dimensions.
 % Every glyph becomes a kern of the same width, so the text still occupies the
 % same space and the line breaks of the paragraph are the ones TeX found
 % before the pass ran; one rule of no width carries the height and the depth,
 % because a kern has neither.  The span is the text the leaders pair covers,
 % so the walk stops at the width of that pair.
+% A node of no advance after that width still belongs to the call: \cs{llap},
+% \cs{rlap}, and \cs{clap} overlay the text without advancing it, so their ink
+% is covered by the hidden span as well.  Past the width the walk therefore
+% goes on over a node of no advance that carries the entry of the call or
+% continues the span \pkg{lua-ul} put on the last character, and stops at the
+% first node that does neither, which is the text after the argument.  Neither
+% test can take in text of a visible call: an entry names one setting of
+% \keys{hidden}, and \pkg{lua-ul} gives one value to one type.
 % A box of the span has its own dimensions, so \texttt{hide_list} takes its
 % ink out instead, and the box is left in the list where it stands.
 % The pair of an inner decoration is dropped whole: it cancels in width, and
 % the ink of that decoration goes with the text the span covers.
 %    \begin{macrocode}
-local function hide_text (start, w)
+local function hide_text (start, w, settings)
   local x, height, depth = 0, 0, 0
   local prev = nil
   local n    = start
-  while n and x < w do
-    local nxt = n.next
-    if nested_pair(n) then
+  local marks
+  local function take_marks ()
+    marks = { }
+    if not prev then
+      return
+    end
+    for _, number in ipairs(underline_attributes()) do
+      local value = node.has_attribute(prev, number)
+      if value and value ~= 0 then
+        marks[#marks + 1] = { number, value }
+      end
+    end
+  end
+  local function in_tail (node_)
+    if settings_at(node_) == settings then
+      return true
+    end
+    for _, mark in ipairs(marks or { }) do
+      if node.has_attribute(node_, mark[1]) ~= mark[2] then
+        return false
+      end
+    end
+    return marks and #marks > 0
+  end
+  while n do
+    local nxt   = n.next
+    local pair  = nested_pair(n)
+    local width = pair and 0 or node_width(n)
+    if x >= w and not marks then
+      take_marks()
+    end
+    if x >= w and (pair or width ~= 0 or not in_tail(n)) then
+      break
+    end
+    if pair then
       nxt = nxt.next
       if prev then
         prev.next = nxt
@@ -11516,7 +11578,6 @@ local function hide_text (start, w)
         start = nxt
       end
     else
-      local width = node_width(n)
       if n.id == GLYPH then
         height = math.max(height, n.height or 0)
         depth  = math.max(depth,  n.depth  or 0)
@@ -11680,7 +11741,7 @@ local function replace_pair (head, prev, leaders, settings, offset)
   local skip     = settings and settings.skip or false
   local parts = segments(w, neg.next, subtract, skip)
   if settings and settings.hidden then
-    neg.next = hide_text(neg.next, w)
+    neg.next = hide_text(neg.next, w, settings)
   end
   local rule, down = box_rule(leaders.leader)
   local block
@@ -11912,7 +11973,7 @@ local function adjust (head)
         end
         insert_dots(neg.next, w, settings, dots, 0)
         if settings.hidden then
-          neg.next = hide_text(neg.next, w)
+          neg.next = hide_text(neg.next, w, settings)
         end
         n    = neg
         nxt  = neg.next

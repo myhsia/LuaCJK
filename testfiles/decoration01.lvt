@@ -179,6 +179,19 @@
   \ink
 }
 
+\TEST{hidden takes the ink of an overlay out as well}{
+  \setbox0=\hbox{\CJKunderline[hidden]{中文\llap{字}}}
+  \TYPE{width: \the\wd0, height: \the\ht0, depth: \the\dp0}
+  \ink
+  \setbox0=\hbox{\CJKunderline{中文\llap{字}}}
+  \TYPE{width: \the\wd0, height: \the\ht0, depth: \the\dp0}
+  \ink
+  \setbox0=\hbox{\CJKunderline[hidden]{中文}\llap{字}}
+  \ink
+  \setbox0=\hbox{\CJKunderline[hidden]{中文\CJKsout[subtract]{字\llap{文}}}}
+  \ink
+}
+
 \TEST{drawn decorations do not add height or depth}{
   \setbox2=\hbox{中文}
   \TYPE{plain: \the\ht2, \the\dp2}

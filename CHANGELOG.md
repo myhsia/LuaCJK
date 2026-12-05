@@ -5,6 +5,7 @@
 - The small form variants take the class of the fullwidth mark they are the small form of: U+FE50 is closing, U+FE59 is opening, and U+FE63 is a dash.
 - A glyph that a font feature substitutes keeps the class, the spacing, and the punctuation advance of the character it replaced: the character the shaping pass received is recorded on the node, so a substitution that leaves the glyph without a code point of its own no longer hides the text from the passes.
 - A CJK character in any branch of a `\mathchoice` is set in the CJK math font, and one with `CJKmath` off raises the warning, so the character of the branch TeX selects is no longer looked up in the math font.
+- `hidden` covers a box of no advance at the end of the span, so the ink of an `\llap`, an `\rlap`, or a `\clap` inside the argument is hidden like the text around it, while an overlay after the argument keeps its ink.
 
 ## [LuaCJK-v0.1.2](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.2)
 
