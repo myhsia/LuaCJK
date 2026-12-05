@@ -195,6 +195,10 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   their block names, and let `cjkrange01` fix the result.  The table is a
   policy (shared punctuation is CJK, the combining Bopomofo marks are not),
   so the script reports only what a script-based classification would add.
+  A block whose script is Common is a policy addition of its own: the Small
+  Form Variants U+FE50–U+FE6B hold the small forms of the CJK punctuation
+  (U+FE50 is the small comma), so `check-charclass.lua` cannot report them and
+  the block is listed as one range.
   A code point can become CJK without the table: `\LuaCJKDeclareCharClass`
   names one, and a declared sub-block adds its ranges to the class, so
   `\LuaCJKDeclareSubCJKBlock` over a range the table does not list (U+2460 to

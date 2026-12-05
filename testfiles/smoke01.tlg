@@ -12,29 +12,37 @@ width: 10.0pt
 GLYPH 20013 LXGW Neo ZhiSong
 ============================================================
 ============================================================
-TEST 3: bold CJK font
+TEST 3: a small form variant takes the CJK font
+============================================================
+width: 30.0pt
+GLYPH 30002 LXGW Neo ZhiSong
+GLYPH 65104 LXGW Neo ZhiSong
+GLYPH 20057 LXGW Neo ZhiSong
+============================================================
+============================================================
+TEST 4: bold CJK font
 ============================================================
 LaTeX Font Info:    Font shape `TU/LXGWNeoZhiSong.ttf(1)/bx/n' in size <10> not available
 (Font)              Font shape `TU/LXGWNeoZhiSong.ttf(1)/b/n' tried instead on input line ....
 GLYPH 20013 LXGW ZhenKai Slab GB Regular
 ============================================================
 ============================================================
-TEST 4: CJK family font
+TEST 5: CJK family font
 ============================================================
 GLYPH 20013 LXGW Neo XiHei
 ============================================================
 ============================================================
-TEST 5: newCJKfontfamily
+TEST 6: newCJKfontfamily
 ============================================================
 GLYPH 20013 LXGW Neo XiHei
 ============================================================
 ============================================================
-TEST 6: CJKfontspec
+TEST 7: CJKfontspec
 ============================================================
 GLYPH 20013 LXGW WenKai GB Lite
 ============================================================
 ============================================================
-TEST 7: CJKfontspec options before the font name
+TEST 8: CJKfontspec options before the font name
 ============================================================
 Package fontspec Info: 
 (fontspec)             LXGWWenKaiGBLite-Regular scale = 2.
@@ -52,7 +60,7 @@ width: 20.0pt
 GLYPH 20013 LXGW WenKai GB Lite
 ============================================================
 ============================================================
-TEST 8: a bracket after the font name is text
+TEST 9: a bracket after the font name is text
 ============================================================
 width: 25.56pt
 GLYPH 91 LMRoman10-Regular
@@ -61,7 +69,7 @@ GLYPH 28857 LXGW WenKai GB Lite
 GLYPH 93 LMRoman10-Regular
 ============================================================
 ============================================================
-TEST 9: newCJKfontfamily options after the font name
+TEST 10: newCJKfontfamily options after the font name
 ============================================================
 Package fontspec Info: 
 (fontspec)             LXGWWenKaiGBLite-Regular scale = 2.
@@ -69,23 +77,23 @@ width: 20.0pt
 GLYPH 20013 LXGW WenKai GB Lite
 ============================================================
 ============================================================
-TEST 10: CJKspace false
+TEST 11: CJKspace false
 ============================================================
 with-space: 20.0pt
 without-space: 20.0pt
 ============================================================
 ============================================================
-TEST 11: CJKspace true
+TEST 12: CJKspace true
 ============================================================
 with-space: 23.33pt
 ============================================================
 ============================================================
-TEST 12: CJKglue
+TEST 13: CJKglue
 ============================================================
 width: 30.0pt
 ============================================================
 ============================================================
-TEST 13: CJKecglue
+TEST 14: CJKecglue
 ============================================================
 width: 22.5pt
 ============================================================
