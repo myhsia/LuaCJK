@@ -298,6 +298,9 @@ local function ctex_manual_verify(dir, how)
 end
 
 local function ctex_manual()
+  -- Every runcmd() resolves localdir with abspath() before running, and a
+  -- clean checkout has no build/local yet; create it before the first fetch.
+  mkdir(localdir)
   local src, how = ctex_manual_source()
   if not src then return 1 end
   print("ctex-manual: ctex-kit " .. how)
