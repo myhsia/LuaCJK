@@ -54,6 +54,15 @@ tex-gyre-math
 lm-math
 unicode-math
 #
+# ctex manual (l3build ctex-manual): what ctxdoc.cls loads beyond the list
+# above.  tabularx is in tools, fancyvrb-ex in fancyvrb, l3doc in l3kernel.
+multitoc
+makecell
+threeparttable
+siunitx
+caption
+zref
+#
 # Preamble / examples
 amsmath
 amsfonts

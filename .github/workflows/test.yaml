@@ -152,3 +152,64 @@ jobs:
       - name: Run ctex subset tests
         run: bash scripts/ctex-subset.sh --skip-unpack
         shell: bash
+
+  # The whole ctex manual is the broadest document this package is asked to
+  # set.  It is one artifact judged once, so this job runs on Linux only, like
+  # the manual step of the l3build job; it fetches ctex-kit master itself (the
+  # commit is printed and cached under build/ctex-manual-src/<sha>), so the
+  # checkout is the repository, not ctex-kit.
+  ctex-manual:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install TeX Live
+        uses: zauguin/install-texlive@v4
+        with:
+          package_file: .github/tl_packages
+      - name: Cache CJK fonts
+        id: font-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.font-cache
+          key: luacjk-fonts-${{ runner.os }}-${{ hashFiles('.github/font-urls.txt') }}-v1
+      - name: Install Noto fonts
+        run: |
+          # The same collections the manual step of the l3build job installs;
+          # the cache key is shared so the two jobs do not download twice.
+          FONT_CACHE="${{ github.workspace }}/.font-cache"
+          mkdir -p "$FONT_CACHE"
+          if [ ! -f "$FONT_CACHE/.done" ]; then
+            cd "$FONT_CACHE"
+            while IFS= read -r url || [ -n "$url" ]; do
+              url="$(printf '%s' "$url" | tr -d '\r')"
+              case "$url" in ''|'#'*) continue ;; esac
+              curl -LO "$url"
+            done < "${{ github.workspace }}/.github/font-urls.txt"
+            for f in *OTC.zip; do unzip -ojd . "$f" "*.ttc"; done
+            rm -f *.zip
+            touch .done
+            cd - >/dev/null
+          fi
+          cp "$FONT_CACHE"/*.ttc /usr/share/fonts/truetype/
+          fc-cache -f
+      - name: Install zhmakeindex
+        run: |
+          # ctex-kit's own doc job installs the same binary, so the Chinese
+          # code index sorts alike.  The script falls back to makeindex when
+          # it is absent, so this is a quality match, not a build requirement.
+          version=v1.2.1-rc4
+          url="https://github.com/Liam0205/zhmakeindex/releases/download/${version}/zhmakeindex_${version#v}_linux_amd64.tar.gz"
+          curl -fsSL "$url" | tar xz -C /usr/local/bin zhmakeindex
+          zhmakeindex >/dev/null 2>&1
+      - name: Typeset the ctex manual with LuaCJK
+        run: l3build ctex-manual
+      - name: Upload the ctex manual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: luacjk-ctex-manual
+          path: |
+            build/ctex-manual/ctex.pdf
+            build/ctex-manual/ctex.log
+          if-no-files-found: ignore
