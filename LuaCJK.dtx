@@ -8741,6 +8741,35 @@ end
 
 %    \end{macrocode}
 % \end{macro}
+% \begin{macro}[int]{moved_space}
+% Whether the glue behind an italic-correction kern is a source space.
+% A space is narrower than the em of the text on either side of it, because it
+% is a fraction of the font's space parameter, while a skip the document writes
+% is measured in ems: \tn{quad} is one em and \tn{qquad} two.  A glue with no
+% advance, or one that carries a stretch or shrink order, is a skip as well:
+% \tn{hfill} and \tn{hfil} follow the italic correction of the same command and
+% must not take the fill of the line with them.
+% The em comes from the glyphs on the two sides, whichever is the smaller, and
+% a box or a formula on one side leaves the glyph on the other to answer.
+%    \begin{macrocode}
+local function moved_space (glue, kern)
+  if glue.width <= 0 or glue.stretch_order ~= 0 or glue.shrink_order ~= 0 then
+    return false
+  end
+  local em = nil
+  for _, n in ipairs { kern.prev, glue.next } do
+    if n and n.id == GLYPH then
+      local f = font.getfont(n.font)
+      if f and f.size and (not em or f.size < em) then
+        em = f.size
+      end
+    end
+  end
+  return em ~= nil and glue.width < em
+end
+
+%    \end{macrocode}
+% \end{macro}
 % \begin{macro}[int]{restore_source_spaces}
 % \changes{v0.0.2}{2026/11/12}{The space in front of \cs{textbf} and its
 %   siblings is still the inter-character glue: \LaTeX\ moves a space across
@@ -8749,6 +8778,10 @@ end
 % \changes{v0.0.3}{2026/11/19}{\cs{hfill} after \cs{textbf} keeps its fill:
 %   only a glue of normal order counts as a source space, so the fill of the
 %   line is no longer turned into the inter-character glue.}
+% \changes{v0.1.3}{2026/12/05}{A \cs{quad}, a \cs{qquad} or an \cs{hspace}
+%   after \cs{textbf} keeps its width: only a glue narrower than the em of the
+%   text around it is a source space, so a wider skip is no longer turned into
+%   the inter-character glue.}
 % Give a source space that a text font command moved across the italic
 % correction its subtype back.
 % \cs{textbf} and the other text font commands save the skip in front of them,
@@ -8756,21 +8789,17 @@ end
 % the glue keeps the dimensions of the space but not its subtype.
 % The move is the only way a normal glue comes to follow an italic-correction
 % kern, and the subtype is the one thing the spacing pass reads, so putting the
-% subtype back is enough; a typeface whose interword space is rigid therefore
-% needs no special case, at the price of retiming a skip that the document
-% wrote in that very place.
-% A space never has a stretch or shrink order, so a glue that has one was not
-% a space at all: \tn{hfill} and \tn{hfil} follow the italic correction of the
-% same command and keep their own subtype, or the fill of the line would become
-% the inter-character glue.
+% subtype back is enough when the glue is a space: \tn{moved_space} tells the
+% two apart by the em, and a skip of an em or more keeps its width and stands
+% between the two characters as the boundary the document asked for.
 %    \begin{macrocode}
 local function restore_source_spaces (head)
   local prev = nil
   local cur  = head
   while cur do
     if cur.id == GLUE and cur.subtype ~= SPACESKIP
-       and cur.stretch_order == 0 and cur.shrink_order == 0
-       and prev and prev.id == KERN and prev.subtype == ITALICCORR then
+       and prev and prev.id == KERN and prev.subtype == ITALICCORR
+       and moved_space(cur, prev) then
       cur.subtype = SPACESKIP
     end
     prev = cur

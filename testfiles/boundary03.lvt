@@ -89,6 +89,13 @@
 \newbox\movedspacebox
 \setbox\movedspacebox=\hbox{中 \textbf{中}}
 
+% A skip the document writes is not a source space, even behind the italic
+% correction of the same command: \quad is one em and \qquad two.
+\newbox\movedqquadbox
+\newbox\movedquadbox
+\setbox\movedqquadbox=\hbox{\textbf{中}\qquad 中}
+\setbox\movedquadbox=\hbox{中\quad\textbf{中}}
+
 \newbox\explicitspacebox
 \newbox\nobreakspacebox
 \newbox\latinspacebox
@@ -136,6 +143,16 @@
 \TEST{a moved space is still the inter-character glue}{
   \report{\number\movedspacebox}
   \TYPE{with space: \the\wd\movedspacebox}
+}
+
+\TEST{a quad after a text font command keeps its width}{
+  \report{\number\movedqquadbox}
+  \TYPE{qquad: \the\wd\movedqquadbox}
+}
+
+\TEST{a quad before a text font command keeps its width}{
+  \report{\number\movedquadbox}
+  \TYPE{quad: \the\wd\movedquadbox}
 }
 
 \TEST{an explicit space between CJK characters keeps its advance}{

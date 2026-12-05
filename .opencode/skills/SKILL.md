@@ -133,10 +133,13 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    save the skip in front of them, `\unskip` it, apply the italic correction and
    reinsert it with `\hskip`, so the glue keeps the dimensions of the space but
    carries the subtype of a skip the document wrote (`boundary03`).  Only a glue
-   of normal order is read that way — a space never has a stretch or shrink
-   order — so an `\hfill` or `\hfil` that stands after the same italic
-   correction keeps its own subtype instead of becoming the inter-character
-   glue and taking the fill of the line with it (`boundary01`).
+   of normal order is read that way, and only one narrower than the em of the
+   text on either side of it: a space never has a stretch or shrink order, and
+   it is a fraction of the font's space parameter, while a skip the document
+   writes is measured in ems.  An `\hfill` or `\hfil` that stands after the same
+   italic correction therefore keeps its own subtype instead of becoming the
+   inter-character glue and taking the fill of the line with it (`boundary01`),
+   and a `\quad`, a `\qquad` or an `\hspace` keeps its width (`boundary03`).
    A box is an atom, and the class at its edge is the class of the text
    nearest that edge: a kern, a spacing glue, or a rule inside the box does
    not hide that text, so the boundary glue is added by the class of the text
