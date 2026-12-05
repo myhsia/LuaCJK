@@ -112,6 +112,20 @@
   \glyphnames{0}
 }
 
+\TEST{ccwd counts the CJKglue of ctex}{
+  \begingroup
+  \LuaCJKsetup{CJKglue = 1em}
+  \CTEXsetfont
+  \selectfont
+  \TYPE{ccwd: \the\ccwd}
+  \TYPE{cwd: \the\cwd}
+  \setbox0=\hbox{字字}
+  \TYPE{two characters: \the\wd0}
+  \setbox0=\hbox{\hspace{\ccwd}字}
+  \TYPE{one character and ccwd: \the\wd0}
+  \endgroup
+}
+
 \END
 
 \end{document}
