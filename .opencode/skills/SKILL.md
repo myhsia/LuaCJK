@@ -821,11 +821,14 @@ characters are defined once through the `lccode` of two helper characters and
 stored in a token list and typeset later. `\lstinline` reads its argument with
 changed category codes, so the patch is limited to the block environments.
 
-The range list repeats `CJK_RANGES`, limited to the Basic Multilingual Plane,
-and `scripts/check-docs.sh` compares the two. The supplementary planes would
-triple the string pool of the run for ideographs a listing almost never holds:
-with them, one listing reaches 177 668 strings and 200 684 control sequences
-against 45 865 and 68 881. Both ends of a range belong to it — the loop tests
+The range list repeats `CJK_RANGES` whole, supplementary planes included, and
+`scripts/check-docs.sh` compares the two. The cost is an entry of the string
+pool per code point: one listing goes from 46 367 strings and 69 459 control
+sequences to 177 791 and 200 888, and the first listing spends about half a
+second on the definitions. That is paid because a character outside the table
+is typeset the moment `listings` reads it, next to the wrong text and one
+column wide, which is what an Extension-B ideograph did. Both ends of a range
+belong to it — the loop tests
 after the body, not before — because a mark that opens a range (U+FF01, or a
 curly quote in a range of its own) would otherwise stay outside the table:
 `listings` would typeset it at scan time, next to the wrong text and one column

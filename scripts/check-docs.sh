@@ -328,12 +328,12 @@ lua_table=$(awk '
       v[n] = toupper(substr(s, RSTART + 2, RLENGTH - 2))
       s = substr(s, RSTART + RLENGTH)
     }
-    if (n == 2 && length(v[1]) <= 4) print v[1] "-" v[2]
+    if (n == 2) print v[1] "-" v[2]
   }' "$dtx" | sort -u)
 tex_table=$(sed -n 's/^ *#1{"\([0-9A-F]*\)}{"\([0-9A-F]*\)}.*/\1-\2/p' \
               "$dtx" | sort -u)
 [ "$lua_table" = "$tex_table" ] ||
-  report "the listings character table is not the BMP of CJK_RANGES" \
+  report "the listings character table is not CJK_RANGES" \
          "CJK_RANGES: $(printf '%s' "$lua_table" | tr '\n' ' ')" \
          "listings:   $(printf '%s' "$tex_table" | tr '\n' ' ')"
 

@@ -1,5 +1,6 @@
 ## [LuaCJK-v0.1.3](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.3)
 
+- The character table of `LuaCJK-listings` repeats the CJK ranges over the supplementary planes as well, so an ideograph of Extension B inside an `lstlisting` block keeps its place and counts as two columns.
 - The small form variants U+FE50 to U+FE6B are CJK characters, so the small comma U+FE50 is set in the CJK font instead of leaving a missing character in the Latin font.
 - The small form variants take the class of the fullwidth mark they are the small form of: U+FE50 is closing, U+FE59 is opening, and U+FE63 is a dash.
 - A base and its combining mark record no character: an attribute list on either of them stops `luaotfload` from composing them in a font whose composition is the shaper's, as in Yinshui Song.
