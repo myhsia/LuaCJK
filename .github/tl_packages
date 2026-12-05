@@ -65,6 +65,7 @@ zref
 #
 # Preamble / examples
 amsmath
+newunicodechar
 amsfonts
 booktabs
 colortbl
