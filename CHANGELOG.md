@@ -1,3 +1,7 @@
+## [LuaCJK-v0.1.4](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.4)
+
+- A box that holds nothing has no class whatever its dimensions, so `\phantom` keeps the advance of its argument without taking glue on either side: it no longer spaces the text around it, and a line no longer breaks at it.
+
 ## [LuaCJK-v0.1.3](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.3)
 
 - The character table of `LuaCJK-listings` repeats the CJK ranges over the supplementary planes as well, so an ideograph of Extension B inside an `lstlisting` block keeps its place and counts as two columns.

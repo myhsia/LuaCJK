@@ -51,6 +51,21 @@
 }
 \def\report#1{\directlua{reportkinds(\number#1)}}
 
+% The number of lines of a vertical box.
+\directlua{
+  function reportlines (n)
+    local cur, count = tex.box[n].head, 0
+    while cur do
+      if cur.id == node.id("hlist") then
+        count = count + 1
+      end
+      cur = cur.next
+    end
+    texio.write_nl("term and log", "LINES: " .. count)
+  end
+}
+\def\lines#1{\directlua{reportlines(\number#1)}}
+
 % Allocated rather than numbered: box 10 is \tn{voidb@x}, and \tn{leavevmode}
 % unpacks that register into the list.
 \newbox\hfillboldbox
@@ -171,6 +186,21 @@
   \TYPE{with CJK: \the\wd0}
   \TYPE{box alone: \the\wd2}
   \TYPE{glue: \the\dimexpr\wd0-\wd2-2em\relax}
+}
+
+\TEST{a box that holds nothing keeps its advance without glue}{
+  \setbox0=\hbox{中\phantom{文}文}
+  \setbox2=\hbox{中\phantom{文}}
+  \setbox4=\hbox{中\hphantom{文}文}
+  \TYPE{with CJK: \the\wd0}
+  \TYPE{box alone: \the\wd2}
+  \TYPE{phantom:  \the\dimexpr\wd0-\wd2-1em\relax}
+  \TYPE{hphantom: \the\dimexpr\wd4-\wd2-1em\relax}
+}
+
+\TEST{a box that holds nothing offers no break}{
+  \setbox6=\vbox{\hsize=7.5em \noindent 中中\phantom{中}中中\par}
+  \lines6
 }
 
 \TEST{a numberline filling glue takes no glue}{
