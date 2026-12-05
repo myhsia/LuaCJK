@@ -150,6 +150,9 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    filling glue is the exception: the text does not reach the edge of a box it
    stretches, so `\numberline`'s `\hfil` leaves the edge without a class and a
    Chinese TOC title stays aligned with its English counterpart.  A box that
+   holds nothing has no class whatever its dimensions: `\phantom` is `\null`
+   given the size of its argument, so it keeps that advance, takes no glue on
+   either side, and offers no break there (`boundary01`).  A box that
    holds no text but has ink is a Latin atom, so `\mbox{\vrule}` takes the
    glue on both sides; a box that occupies no advance is passed over, so
    `\rlap`, `\llap` and `\clap` overlay the run instead of splitting it

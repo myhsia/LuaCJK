@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.1.3 2026-12-05 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.1.4 2026-12-06 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -914,6 +914,8 @@ $ 天地玄黄 $ and 天地玄黄
 % 段落行的行首有一个记录段落设置的标记，它同样不遮住行首的字，
 % 所以 \cs{parbox} 的左边缘按其中第一行文字计；
 % 行末是 \cs{parfillskip}，文字到不了右边缘，那里不加胶。
+% 不装任何内容的盒子没有类别，无论它有多大：
+% |\phantom| 生成的盒子保留参数的进距，但两侧都不加胶。
 % 只有墨迹、没有文字的盒子按西文材料计，两侧都加胶。
 %
 % \begin{environment}{CJKfilltwosides}
@@ -2402,8 +2404,10 @@ $ 天地玄黄 $ and 天地玄黄
 % settings, which is passed over in the same way, so the first character of a
 % \cs{parbox} reaches the left edge, while \cs{parfillskip} ends the line and
 % leaves the right edge without text.
-% A box that holds no text and has ink is Latin material, so a rule box takes
-% the glue on both sides.
+% A box that holds nothing has no class, whatever its size: the box that
+% |\phantom| builds keeps the advance of its argument without taking glue on
+% either side. A box that holds no text and has ink is Latin material, so a
+% rule box takes the glue on both sides.
 %
 % \begin{environment}{CJKfilltwosides}
 %   Set the lines in a \env{minipage} whose lines are justified
@@ -7878,14 +7882,20 @@ M.is_cjk_node = is_cjk_node
 %   read past its \texttt{local\_par} marker: \tn{parbox} takes the
 %   \keys{CJKecglue} at the edge its first character reaches, while its last
 %   edge stays empty, because \tn{parfillskip} does not let the text reach it.}
+% \changes{v0.1.4}{2026/12/06}{A box that holds nothing has no class whatever
+%   its dimensions, so \tn{phantom} keeps the advance of its argument without
+%   taking glue on either side: it no longer spaces the text around it, and a
+%   line no longer breaks at it.}
 % Return the class at both edges of a node. A box carries the class of the text
 % nearest its edge, so a kern, a spacing glue, or a rule between the last
 % character and the edge does not hide it; a filling glue does, since the text
 % does not reach the edge of a box it stretches, and that is what keeps
 % \cs{numberline}'s \cs{hfil} from spacing a CJK title away from the English
-% ones. A box that holds no text and has ink of its own is a Latin atom,
-% because an object box is not CJK material; a box of no size is transparent,
-% and formulas count as Latin. A vertical box is read the same way, whichever
+% ones. A box that holds nothing is transparent whatever its dimensions, as a
+% box of no size is: \tn{phantom} keeps the advance of its argument and takes
+% no glue. A box that holds no text but carries content and ink of its
+% own is a Latin atom, because an object box is not CJK material; formulas
+% count as Latin. A vertical box is read the same way, whichever
 % of its edges faces the text: an underline is a vertical box whose last node
 % is the rule, and the text it lies under is what the edge holds.
 % A box the edge reaches is read in turn, and when it has no class itself the
@@ -8172,7 +8182,7 @@ local function class_of_node (n)
   elseif n.id == HLIST or n.id == VLIST then
     local first = first_box_class(n.head)
     local last  = last_box_class(n.head)
-    if not first and not last
+    if not first and not last and n.head
        and (n.height ~= 0 or n.depth ~= 0) and not has_text(n.head) then
       return "LATIN", "LATIN"
     end

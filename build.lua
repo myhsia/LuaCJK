@@ -7,8 +7,8 @@
 --]==========================================================================]--
 module              = "LuaCJK"
 local pkg           = string.lower(module)
-version             = "v0.1.3"
-date                = "2026-12-05"
+version             = "v0.1.4"
+date                = "2026-12-06"
 maintainer          = "Mingyu Xia"
 uploader            = "Mingyu Xia"
 maintainid          = "myhsia"
