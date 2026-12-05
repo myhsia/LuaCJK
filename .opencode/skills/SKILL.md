@@ -430,10 +430,11 @@ The two- and three-em dashes (`2E3A`, `2E3B`) are `dash` as well: a font that
 joins `——` hands the package one such glyph, and an unclassified one would take
 the CJK/Latin glue on both sides.  A test that needs the pair as two marks
 declares its font with `RawFeature = -ccmp`.
-A mark is listed only when `CJK_RANGES` holds it as well, so the small-form and
-vertical variants outside that table (`FE10`–`FE19`, `FE50`–`FE6A`,
-`16FE0`) keep no class; classing one is a `chars` change to both the range table
-and the listings table.  The ASCII brackets are the one exception: `(`, `[`, and
+A mark is listed only when `CJK_RANGES` holds it as well, so the vertical
+variants outside that table (`FE10`–`FE19`, `16FE0`) keep no class; the small
+form variants are classed like the fullwidth mark they are the small form of
+(`FE50` closing, `FE59` opening, `FE63` a dash), which is also why the block
+joins both this table and the listings table.  The ASCII brackets are the one exception: `(`, `[`, and
 `{` are `half-open` and `)`, `]`, and `}` are `half-close`, although they are
 Latin glyphs outside `CJK_RANGES`.  They keep their own advance (a compression
 style leaves them alone), do not hang, and take the CJK–Latin glue on the

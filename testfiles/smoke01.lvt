@@ -44,6 +44,12 @@
   \showglyphfont
 }
 
+\TEST{a small form variant takes the CJK font}{
+  \setbox0=\hbox{甲﹐乙}
+  \TYPE{width: \the\wd0}
+  \showglyphfont
+}
+
 \TEST{bold CJK font}{
   \setbox0=\hbox{\bfseries 中}
   \showglyphfont

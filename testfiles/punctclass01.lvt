@@ -69,16 +69,19 @@
 }
 
 \TEST{the compatibility forms}{
-  \punctblocks{FE30-FE50}
+  \punctblocks{FE30-FE4F}
+}
+
+\TEST{the small form variants take the class of their fullwidth mark}{
+  \punctblocks{FE50-FE6B}
 }
 
 \TEST{the fullwidth and halfwidth forms}{
   \punctblocks{FF00-FF66, FFE0-FFE6}
 }
 
-\TEST{the small and vertical variants outside the CJK table keep no class}{
+\TEST{the vertical variants outside the CJK table keep no class}{
   \punctof{0x16FE0, 0xFE10, 0xFE15, 0xFE17, 0xFE19}
-  \punctof{0xFE50, 0xFE52, 0xFE54, 0xFE69, 0xFE6A}
 }
 
 \END
