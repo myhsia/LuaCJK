@@ -63,12 +63,22 @@ siunitx
 caption
 zref
 #
-# install-latex-guide-zh-cn (l3build install-guide): tikz is in pgf.
+# install-latex-guide-zh-cn (l3build install-guide): tikz is in pgf;
+# fancyqr needs pict2e and qrcode (qrcode needs xkeyval), and menukeys needs
+# xstring, adjustbox, relsize, kvoptions and etoolbox.
 pgf
 accsupp
 fontawesome7
 fancyqr
 menukeys
+pict2e
+qrcode
+xkeyval
+xstring
+adjustbox
+relsize
+kvoptions
+etoolbox
 #
 # Preamble / examples
 amsmath
