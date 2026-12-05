@@ -2,6 +2,7 @@
 
 - The character table of `LuaCJK-listings` repeats the CJK ranges over the supplementary planes as well, so an ideograph of Extension B inside an `lstlisting` block keeps its place and counts as two columns.
 - A character that the document makes active itself, such as a mapping that `newunicodechar` declares, keeps its own meaning after an `lstlisting` block: the block sets the character from its own table and the document's definition is back when it ends, instead of being replaced for the rest of the document.
+- The `\ccwd` that `ctex` keeps counts `CJKglue`: the engine file adds the natural width of the glue to the character width, so setting the key widens `\ccwd`, which is again the distance between the centres of two adjacent CJK characters, while `\cwd` stays the character width.
 - The small form variants U+FE50 to U+FE6B are CJK characters, so the small comma U+FE50 is set in the CJK font instead of leaving a missing character in the Latin font.
 - The small form variants take the class of the fullwidth mark they are the small form of: U+FE50 is closing, U+FE59 is opening, and U+FE63 is a dash.
 - A glyph that a font feature substitutes keeps the class, the spacing, and the punctuation advance of the character it replaced: the character the shaping pass received is recorded on the node, so a substitution that leaves the glyph without a code point of its own no longer hides the text from the passes.

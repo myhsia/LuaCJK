@@ -883,6 +883,9 @@ ships `ctex-engine-luacjk.def` and the document selects it with
 the two glues so it can tell whether the document changed them; the engine file
 keeps the copies in step and sets the `*_touched` flags, otherwise the next
 `\selectfont` would restore the default and undo the user's `kanjiskip`.
+`\ccwd` is the character width plus the natural width of that CJK glue, so a
+document that sets `CJKglue` widens it as it does under `xeCJK`, while `\cwd`
+keeps the character width alone.
 The file also refuses `CJKfntef`, which `ctex`'s own LuaTeX backend bans
 because it loads the legacy `CJK` package over the family interface: the check
 runs when the engine file is read (`ver@CJKfntef.sty`) and again on the

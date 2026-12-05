@@ -284,6 +284,11 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %   own meaning after an \env{lstlisting} block: the block sets the character
 %   from its own table and the document's definition is back when it ends,
 %   instead of being replaced for the rest of the document.}
+% \changes{v0.1.3}{2026/12/05}{The \tn{ccwd} that \pkg{ctex} keeps counts
+%   \keys{CJKglue}: the engine file adds the natural width of the glue to the
+%   character width, so setting the key widens \tn{ccwd}, which is again the
+%   distance between the centres of two adjacent CJK characters, while
+%   \tn{cwd} stays the character width.}
 % \changes{v0.0.1}{2026/11/05}{Ship \file{ctex-engine-luacjk.def} as the
 %   \LuaTeX\ backend for \pkg{ctex}, selected with the option |engine =
 %   luacjk|; like \pkg{ctex}'s own backend it refuses \pkg{CJKfntef} and
@@ -13791,6 +13796,12 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 %    \end{macrocode}
 %
 % The interface that the \pkg{ctex} kernel and its classes rely on.
+% \pkg{ctex} keeps the width of a CJK character in \tn{ccwd} as the distance
+% between the centres of two adjacent characters,
+% so the natural width of the inter-character glue belongs to it,
+% and a document that sets \keys{CJKglue} widens \tn{ccwd} as it does under
+% \pkg{xeCJK}.
+% The em unit and \tn{cwd} are the character alone, without that glue.
 %    \begin{macrocode}
 %<*ctex>
 \cs_new_protected:Npn \ctex_add_to_selectfont:n #1
@@ -13801,12 +13812,12 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 \cs_new_eq:NN \CTEX@endallalchar \prg_do_nothing:
 \clist_map_inline:nn { \ccwd, \cht, \cdp, \cwd } { \dim_new:N #1 }
 \cs_new_protected:Npn \ctex_update_ccwd:
-  { \dim_set:Nn \ccwd { \f@size \p@ } }
+  { \skip_set:Nn \ccwd { \f@size \p@ + \l_@@_ccglue_skip } }
 \cs_new_protected:Npn \ctex_update_em_unit:
   { \dim_set:Nn \ccwd { \f@size \p@ } }
 \cs_new_protected:Npn \ctex_update_kanjisize:
   {
-    \dim_set:Nn \cwd { \ccwd }
+    \dim_set:Nn \cwd { \f@size \p@ }
     \dim_set:Nn \cht { \f@size \p@ }
     \dim_set:Nn \cdp { \c_zero_dim }
   }
