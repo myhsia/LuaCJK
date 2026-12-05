@@ -1,0 +1,69 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{LuaCJK}
+\usepackage{listings}
+\usepackage{newunicodechar}
+\setCJKmainfont{LXGWNeoZhiSong.ttf}
+\lstset{basicstyle=\ttfamily, columns=fixed}
+
+\newunicodechar{〇}{零}
+\newunicodechar{。}{.}
+
+\makeatletter
+\def\termorder#1{%
+  \directlua{
+    local function walk (n, out)
+      while n do
+        if n.id == node.id("glyph") then
+          out = out .. "," .. n.char
+        elseif n.id == node.id("hlist") or n.id == node.id("vlist") then
+          out = walk(n.head, out)
+        end
+        n = n.next
+      end
+      return out
+    end
+    local line = tex.box[#1].head
+    local index = 0
+    while line do
+      if line.id == node.id("hlist") then
+        local chars = walk(line.head, "")
+        if chars ~= "" then
+          index = index + 1
+          texio.write_nl("term and log", "LINE " .. index .. chars)
+        end
+      end
+      line = line.next
+    end
+  }%
+}
+\makeatother
+
+\begin{document}
+
+\setbox0=\vbox{\begin{lstlisting}
+二〇二六。
+\end{lstlisting}}
+
+\newbox\afterbox
+\setbox\afterbox=\vbox{二〇二六。}
+
+\START
+
+\TEST{newunicodechar is loaded together with LuaCJK-listings}{
+  \csname ver@newunicodechar.sty\endcsname
+  \TYPE{loaded}
+}
+
+\TEST{a block listing sets the character the document typed}{
+  \termorder{0}
+}
+
+\TEST{a newunicodechar mapping is back after a listing}{
+  \termorder{\number\afterbox}
+}
+
+\END
+
+\end{document}

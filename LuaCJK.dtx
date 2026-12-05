@@ -279,6 +279,11 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %   repeats the CJK ranges over the supplementary planes as well, so an
 %   ideograph of Extension B inside an \env{lstlisting} block keeps its place
 %   and counts as two columns.}
+% \changes{v0.1.3}{2026/12/05}{A character that the document makes active
+%   itself, such as a mapping that \pkg{newunicodechar} declares, keeps its
+%   own meaning after an \env{lstlisting} block: the block sets the character
+%   from its own table and the document's definition is back when it ends,
+%   instead of being replaced for the rest of the document.}
 % \changes{v0.0.1}{2026/11/05}{Ship \file{ctex-engine-luacjk.def} as the
 %   \LuaTeX\ backend for \pkg{ctex}, selected with the option |engine =
 %   luacjk|; like \pkg{ctex}'s own backend it refuses \pkg{CJKfntef} and
@@ -13487,8 +13492,14 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 % active while the character table of a listing is built. The active
 % character is defined through the \tn{lccode} of two helper characters: the
 % token in the body keeps category code 12, so it can be stored in the token
-% list of \pkg{listings} and typeset later. The definitions are made once;
-% each listing only sets the category codes again in its own group.
+% list of \pkg{listings} and typeset later. A character the document leaves
+% at category code 12 is defined once and for all: the definition is inert
+% outside a listing, and each listing only sets the category codes again in
+% its own group. A character the document has made active itself, as
+% \pkg{newunicodechar} does, would lose that meaning to a global definition,
+% so the first listing records it and every listing defines it in the group
+% that holds its category codes: the listing sets the character it was given,
+% and the document gets its own definition back when the listing ends.
 % A character outside the table is typeset the moment \pkg{listings} reads it,
 % which puts it next to the wrong text and counts it as one column.
 %
@@ -13618,19 +13629,36 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
   \ifx\@empty#2\@empty\else
     \expandafter\LuaCJK@listings@emit#2\@nil
   \fi}
+\let\LuaCJK@listings@activecodes\relax
 \def\LuaCJK@listings@define#1#2{%
   \@tempcnta=#1\relax
   \loop
-    \lccode`\~=\@tempcnta
-    \lccode`\/=\@tempcnta
-    \lowercase{\gdef~{\LuaCJK@listings@process/}}%
+    \ifnum\catcode\@tempcnta=\active
+      \ifx\LuaCJK@listings@activecodes\relax
+        \xdef\LuaCJK@listings@activecodes{\the\@tempcnta}%
+      \else
+        \xdef\LuaCJK@listings@activecodes
+          {\LuaCJK@listings@activecodes,\the\@tempcnta}%
+      \fi
+    \else
+      \lccode`\~=\@tempcnta
+      \lccode`\/=\@tempcnta
+      \lowercase{\gdef~{\LuaCJK@listings@process/}}%
+    \fi
     \ifnum\@tempcnta<#2\relax
     \advance\@tempcnta\@ne
   \repeat}
+\def\LuaCJK@listings@defineactive#1,{%
+  \ifx\relax#1\relax\else
+    \lccode`\~=#1\relax
+    \lccode`\/=#1\relax
+    \lowercase{\def~{\LuaCJK@listings@process/}}%
+    \expandafter\LuaCJK@listings@defineactive
+  \fi}
 \def\LuaCJK@listings@definepunct#1{%
   \lccode`\~=#1\relax
   \lccode`\/=#1\relax
-  \lowercase{\gdef~{\LuaCJK@listings@processpunct/}}}
+  \lowercase{\def~{\LuaCJK@listings@processpunct/}}}
 \def\LuaCJK@listings@catcodes#1#2{%
   \@tempcnta=#1\relax
   \loop
@@ -13684,6 +13712,7 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
     \LuaCJK@listings@ranges\LuaCJK@listings@define
     \global\LuaCJK@listings@definedtrue
   \fi
+  \expandafter\LuaCJK@listings@defineactive\LuaCJK@listings@activecodes,\relax,%
   \LuaCJK@listings@ranges\LuaCJK@listings@catcodes
   \LuaCJK@listings@punctuation}
 %    \end{macrocode}
