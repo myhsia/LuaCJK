@@ -148,6 +148,215 @@ target_list.changelog =
   }
 
 --[==========================================================================[--
+    CTEX MANUAL: the ctex manual typeset by the LuaCJK engine
+--]==========================================================================]--
+-- The ctex manual is the broadest document this package can be asked to set:
+-- prose, tables, examples, a code index and a change history, written without
+-- LuaCJK in mind.  The six source files are fetched from ctex-kit master and
+-- only read; the engine is selected through the same `engine` option a
+-- document uses.  The one xeCJK command the driver runs,
+-- `\xeCJKsetup{PoZheHaoLigature}`, has no LuaCJK counterpart (the faces join
+-- the two em dashes themselves), so the shim ignores it.  A failure caused by
+-- the LuaCJK/xeCJK difference is a decision point, and the ctex sources are
+-- never patched.
+local ctex_manual_repo   = "CTeX-org/ctex-kit"
+local ctex_manual_branch = "master"
+local ctex_manual_files  = {
+  "ctex.dtx", "ctex-kernel.dtx", "ctex-engine.dtx",
+  "ctex-auxpkg.dtx", "ctex-scheme.dtx", "ctex-fontset.dtx"
+}
+local ctex_manual_srcdir = "build/ctex-manual-src"
+local ctex_manual_dir    = "build/ctex-manual"
+
+-- A missing file is data here: the first pass has no .aux, .glo or .idx yet.
+local function ctex_manual_read(path)
+  local handle = io.open(path, "rb")
+  if not handle then return nil end
+  local content = handle:read("*a")
+  handle:close()
+  return content
+end
+
+local function ctex_manual_master()
+  local pipe = io.popen("git ls-remote https://github.com/" .. ctex_manual_repo
+    .. ".git refs/heads/" .. ctex_manual_branch .. " 2>/dev/null")
+  if not pipe then return nil end
+  local line = pipe:read("*l")
+  pipe:close()
+  return line and line:match("^(%x+)") or nil
+end
+
+-- The branch is resolved once per run, so the six files belong to one commit
+-- even when master moves between two downloads, and the commit is printed.
+local function ctex_manual_source()
+  local explicit = os.getenv("CTEX_SRC")
+  if explicit and explicit ~= "" then
+    return explicit, "CTEX_SRC"
+  end
+  if os.type == "windows" then
+    print("ctex-manual: set CTEX_SRC on Windows; the fetch needs a POSIX shell")
+    return nil
+  end
+  local sha = ctex_manual_master()
+  if not sha then
+    print("ctex-manual: cannot resolve ctex-kit " .. ctex_manual_branch
+      .. "; set CTEX_SRC to a ctex source directory")
+    return nil
+  end
+  local dir = ctex_manual_srcdir .. "/" .. sha
+  mkdir(dir)
+  for _, name in ipairs(ctex_manual_files) do
+    local target = dir .. "/" .. name
+    if not fileexists(target) then
+      local url = "https://raw.githubusercontent.com/" .. ctex_manual_repo
+        .. "/" .. sha .. "/ctex/" .. name
+      print("ctex-manual: fetching " .. name)
+      if runcmd("curl -fsSL -o \"" .. target .. "\" \"" .. url .. "\"") ~= 0 then
+        print("ctex-manual: download failed: " .. url)
+        return nil
+      end
+    end
+  end
+  return dir, ctex_manual_branch .. " " .. sha
+end
+
+-- The shim is only honest while the driver uses exactly this one xeCJK key.
+local function ctex_manual_driver_ok(dir)
+  local content = ctex_manual_read(dir .. "/ctex.dtx")
+  local driver = content and content:match("%%<%*driver%>(.-)%%</driver>")
+  if not driver then
+    print("ctex-manual: ctex.dtx carries no driver block")
+    return false
+  end
+  local _, calls = driver:gsub("\\xeCJKsetup", "")
+  if calls ~= 1 or not driver:find("\\xeCJKsetup%s*{PoZheHaoLigature}") then
+    print("ctex-manual: the driver's \\xeCJKsetup call changed; "
+      .. "review the shim before running")
+    return false
+  end
+  return true
+end
+
+local function ctex_manual_snapshot(dir)
+  local parts = {}
+  for _, ext in ipairs{".aux", ".glo", ".idx"} do
+    parts[#parts + 1] = ctex_manual_read(dir .. "/ctex" .. ext) or ""
+  end
+  return table.concat(parts, "\0")
+end
+
+local function ctex_manual_verify(dir, how)
+  local log = ctex_manual_read(dir .. "/ctex.log")
+  if not log then
+    print("ctex-manual: lualatex wrote no ctex.log")
+    return 1
+  end
+  local problems = 0
+  local function fail(message)
+    print("ctex-manual: " .. message)
+    problems = problems + 1
+  end
+  if not log:find("ctex-engine-luacjk.def", 1, true) then
+    fail("the LuaCJK engine file was not loaded")
+  end
+  if log:find("luatexja", 1, true) then
+    fail("LuaTeX-ja was loaded; the engine option was lost")
+  end
+  local patterns = {
+    { "^!",                        "a TeX error" },
+    { "[Rr]eference .* undefined", "an undefined reference" },
+    { "Missing character",         "a missing character" },
+    { "multiply defined",          "a multiply defined label" },
+    { "duplicate destination",     "a duplicate destination" },
+    { "No file ctex%.ind",         "the code index was not read" },
+    { "No file ctex%.gls",         "the change history was not read" }
+  }
+  for _, item in ipairs(patterns) do
+    for line in log:gmatch("[^\n]*") do
+      if line:find(item[1]) then
+        fail(item[2] .. ": " .. line)
+        break
+      end
+    end
+  end
+  local pages = tonumber(log:match("Output written on ctex%.pdf %((%d+) pages"))
+  if not pages or pages < 100 then
+    fail("ctex.pdf is missing or too short")
+  end
+  local ind = ctex_manual_read(dir .. "/ctex.ind") or ""
+  local gls = ctex_manual_read(dir .. "/ctex.gls") or ""
+  local _, ind_items = ind:gsub("\\item", "")
+  local _, gls_items = gls:gsub("\\item", "")
+  if ind_items == 0 or gls_items == 0 then
+    fail("the code index or the change history is empty")
+  end
+  if problems > 0 then return 1 end
+  print("ctex-manual: " .. pages .. " pages, " .. ind_items
+    .. " index entries, " .. gls_items .. " change-history entries ("
+    .. how .. ")")
+  return 0
+end
+
+local function ctex_manual()
+  local src, how = ctex_manual_source()
+  if not src then return 1 end
+  print("ctex-manual: ctex-kit " .. how)
+  if not ctex_manual_driver_ok(src) then return 1 end
+  if not fileexists(unpackdir .. "/LuaCJK.sty") then
+    if unpack() ~= 0 then return 1 end
+  end
+  cleandir(ctex_manual_dir)
+  mkdir(ctex_manual_dir)
+  for _, name in ipairs(ctex_manual_files) do
+    if cp(name, src, ctex_manual_dir) ~= 0 then return 1 end
+  end
+  for _, glob in ipairs{"*.sty", "*.lua"} do
+    if cp(glob, unpackdir, ctex_manual_dir) ~= 0 then return 1 end
+  end
+  if cp("ctex-engine-luacjk.def", unpackdir, ctex_manual_dir) ~= 0 then return 1 end
+  -- The manual is not ours, so the engine and the fontset are chosen from
+  -- outside it.  lxgw is explicit because the automatic fontset of ctex is
+  -- the host's (macOS here, ubuntu in CI), and this repository ships lxgw.
+  typesetcmds = "\\PassOptionsToPackage{engine=luacjk, fontset=lxgw}{ctex}"
+             .. "\\def\\xeCJKsetup#1{}"
+  makeindexexe = "makeindex"
+  if os.type ~= "windows"
+     and runcmd("command -v zhmakeindex > /dev/null 2>&1") == 0 then
+    makeindexexe = "zhmakeindex"
+  end
+  makeindexopts = "-q"
+  print("ctex-manual: indexing with " .. makeindexexe)
+  local cmd = "lualatex -interaction=nonstopmode -halt-on-error"
+  local previous
+  for pass = 1, 5 do
+    if pass > 1 then
+      if makeindex("ctex", ctex_manual_dir, ".glo", ".gls", ".glg",
+                   "gglo.ist") ~= 0
+         or makeindex("ctex", ctex_manual_dir, ".idx", ".ind", ".ilg",
+                      "gind.ist") ~= 0 then
+        print("ctex-manual: the indexer failed on pass " .. pass)
+        return 1
+      end
+    end
+    if runcmd(cmd .. " \"" .. typesetcmds .. "\\input ctex.dtx\"",
+              ctex_manual_dir) ~= 0 then
+      print("ctex-manual: lualatex failed on pass " .. pass)
+      return 1
+    end
+    local current = ctex_manual_snapshot(ctex_manual_dir)
+    if pass > 2 and current == previous then break end
+    previous = current
+  end
+  return ctex_manual_verify(ctex_manual_dir, how)
+end
+
+target_list["ctex-manual"] =
+  {
+    desc = "Typesets the ctex manual with the LuaCJK engine",
+    func = ctex_manual
+  }
+
+--[==========================================================================[--
     UPLOAD: the CTAN form, one entry per field
 --]==========================================================================]--
 local function slurp(path)

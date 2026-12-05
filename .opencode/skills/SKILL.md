@@ -878,6 +878,16 @@ cannot pass it that way, because the `ctex` test tree brings its own
 settings apply. `ctex02.lvt` covers the `CJKfntef` refusal by overriding
 `\msg_critical:nn` and ending the run.
 
+The ctex manual is the widest exercise of that interface: `l3build
+ctex-manual` typesets the six sources of ctex-kit master with the engine
+selected from outside the document, and never edits them.  The file already
+maps `\ltjsetparameter` (unknown keys are ignored), so the only shim is
+`\def\xeCJKsetup#1{}`: the driver's single call sets `PoZheHaoLigature`, which
+LuaCJK does not need because the faces join the two em dashes themselves.  The
+target fails when the driver grows a second `\xeCJKsetup` call, so the shim
+cannot silently swallow a real setting; a failure that would need the ctex
+sources or a wider shim is a decision for the user, not an automatic patch.
+
 ### The manual's two languages
 
 The user part of the manual (the `documentation` environment) is written
@@ -1047,11 +1057,13 @@ l3build check <name>                # the local loop; must print "All checks pas
 l3build save <name>                 # only after inspecting why the baseline moved
 l3build check                       # 79 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
+l3build ctex-manual                 # the whole ctex manual, CI, Linux
 bash scripts/check-docs.sh          # guides, and the two documentation languages
 ```
 
-A change is verified here with the test it touches; the full suite, the manual
-and the `ctex` subset are CI's, as the global `repo-rules` skill states.
+A change is verified here with the test it touches; the full suite, the manual,
+the `ctex` subset and the ctex manual are CI's, as the global `repo-rules` skill
+states.
 
 When a change touches a pass, add a test that inspects nodes rather than
 guessing from widths alone: walk `tex.box[0].head` and report the glue, kern,
