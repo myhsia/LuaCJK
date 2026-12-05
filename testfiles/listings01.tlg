@@ -29,18 +29,24 @@ ORDER 20013,65281,25991
 CONTENT 2359320
 ============================================================
 ============================================================
-TEST 6: a run of CJK characters breaks between characters with breaklines
+TEST 6: a supplementary ideograph stays in the run
+============================================================
+LINE 1,30002,134071,20057
+CONTENT 2359320
+============================================================
+============================================================
+TEST 7: a run of CJK characters breaks between characters with breaklines
 ============================================================
 LINE 1,35,26816,26597,29992,25143,36755
 LINE 2,20837,30340,25968,25454
 ============================================================
 ============================================================
-TEST 7: a word block keeps the number that follows it with fullflexible
+TEST 8: a word block keeps the number that follows it with fullflexible
 ============================================================
 ORDER 120,49,61,49,50
 ============================================================
 ============================================================
-TEST 8: lstinline is left alone
+TEST 9: lstinline is left alone
 ============================================================
 LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <7> on input line ....

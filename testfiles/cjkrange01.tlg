@@ -9,22 +9,27 @@ CJ 16FE2=true 16FF0=true 1AFF0=true 1B000=true 1B132=true
 CJ 1B150=true 1B155=true 1B164=true 1F200=true 20000=true 30000=true
 ============================================================
 ============================================================
-TEST 2: Latin, an unassigned gap, and a combining mark are not
+TEST 2: the compatibility forms and the small forms are CJK
+============================================================
+CJ FE10=false FE19=false FE30=true FE50=true FE51=true FE6B=true
+============================================================
+============================================================
+TEST 3: Latin, an unassigned gap, and a combining mark are not
 ============================================================
 CJ 0041=false 1B170=false 2060=false 1F600=false 02EA=false 02EB=false
 ============================================================
 ============================================================
-TEST 3: the punctuation the two scripts share is CJK
+TEST 4: the punctuation the two scripts share is CJK
 ============================================================
 CJ 00B7=true 2015=true 2025=true 2027=true 22EF=true
 ============================================================
 ============================================================
-TEST 4: LatinPunct turns the shared punctuation into Latin
+TEST 5: LatinPunct turns the shared punctuation into Latin
 ============================================================
 LP 8212=true 8213=true 8943=false 183=false 8216=false 8229=false 8230=false 8231=false
 ============================================================
 ============================================================
-TEST 5: a declared class wins over the table
+TEST 6: a declared class wins over the table
 ============================================================
 CJ A960=false A97C=true
 CJ A960=true A97C=true

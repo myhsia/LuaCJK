@@ -107,6 +107,11 @@ aaab
 中！文
 \end{lstlisting}}
 
+\newbox\suppbox
+\setbox\suppbox=\vbox{\begin{lstlisting}
+甲𠮷乙
+\end{lstlisting}}
+
 \newbox\breakbox
 \setbox\breakbox=\vbox{\begin{lstlisting}[breaklines,linewidth=8em]
 # 检查用户输入的数据
@@ -141,6 +146,11 @@ x1 = 12
 \TEST{a CJK range includes its first code point}{
   \listingorder{8}
   \listingcontent{8}
+}
+
+\TEST{a supplementary ideograph stays in the run}{
+  \listinglines{\number\suppbox}
+  \listingcontent{\number\suppbox}
 }
 
 \TEST{a run of CJK characters breaks between characters with breaklines}{

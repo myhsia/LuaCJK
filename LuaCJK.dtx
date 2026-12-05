@@ -275,6 +275,10 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %   characters inside an \env{lstlisting} block is set one character at a time,
 %   so a line breaks between two of them; the run is still one token, so
 %   \texttt{emph} and \texttt{keywords} still highlight the whole word.}
+% \changes{v0.1.3}{2026/12/05}{The character table of \pkg{LuaCJK-listings}
+%   repeats the CJK ranges over the supplementary planes as well, so an
+%   ideograph of Extension B inside an \env{lstlisting} block keeps its place
+%   and counts as two columns.}
 % \changes{v0.0.1}{2026/11/05}{Ship \file{ctex-engine-luacjk.def} as the
 %   \LuaTeX\ backend for \pkg{ctex}, selected with the option |engine =
 %   luacjk|; like \pkg{ctex}'s own backend it refuses \pkg{CJKfntef} and
@@ -6601,6 +6605,9 @@ end
 % \changes{v0.0.4}{2026/11/22}{With \keys{LatinPunct} on, the midline ellipsis
 %   U+22EF stays in the Latin font like the other shared marks that key
 %   lists.}
+% \changes{v0.1.3}{2026/12/05}{The small form variants U+FE50 to U+FE6B are
+%   CJK characters, so the small comma U+FE50 is set in the CJK font instead
+%   of leaving a missing character in the Latin font.}
 % Test whether a character is treated as CJK.
 % The table is the set of code points this package sets with the CJK class.
 % It is a policy rather than a Unicode property: the punctuation that CJK
@@ -6609,7 +6616,11 @@ end
 % U+22EF, and the hyphenation point U+2027) is listed here even though its
 % script is Common, and the combining Bopomofo tone marks U+02EA and U+02EB
 % are left out on purpose, because they attach to the preceding letter and a
-% glue between the two would break the attachment.
+% glue between the two would break the attachment.  The small form variants
+% U+FE50 to U+FE6B are the other addition of that kind: the block holds the
+% small forms of the CJK punctuation (U+FE50 is the small comma), its script is
+% Common, so the comparison with \file{Scripts.txt} does not report it, and the
+% block is listed as one range.
 % The table is not the whole class: \cs{LuaCJKDeclareCharClass} declares a code
 % point CJK or default, and a declared sub-block adds its ranges to the class,
 % which is what lets a block outside the built-in ranges reach the font its
@@ -6655,6 +6666,7 @@ local CJK_RANGES = {
   { 0xD7CB,  0xD7FB },  -- Hangul Jamo Extended-B
   { 0xF900,  0xFAFF },  -- compatibility ideographs
   { 0xFE30,  0xFE4F },  -- compatibility forms
+  { 0xFE50,  0xFE6B },  -- small form variants
   { 0xFF00,  0xFFEF },  -- fullwidth forms
   { 0x16FE2, 0x16FE3 }, -- Old Chinese hook and iteration marks
   { 0x16FF0, 0x16FF6 }, -- Han, Vietnamese alternate reading marks
@@ -6799,15 +6811,21 @@ M.is_attached = is_attached
 %   zero-width boundary glue beside a CJK character and may not start a line,
 %   and it keeps the advance the Latin font gave it, which no compression
 %   style, no hang, and no \keys{PunctWidth} touches.}
+% \changes{v0.1.3}{2026/12/05}{The small form variants take the class of the
+%   fullwidth mark they are the small form of: U+FE50 is closing, U+FE59 is
+%   opening, and U+FE63 is a dash.}
 % The punctuation \pkg{LuaCJK} knows about, grouped as opening, closing,
 % middle, dash, ellipsis, and the Latin closing marks.
 % The group decides compression, line-breaking prohibitions, and hanging.
-% The groups are the lists of \pkg{xeCJK}: its \texttt{OP} and \texttt{PR} are
-% opening, its \texttt{CL}, \texttt{PO}, \texttt{EX}, and \texttt{IS} are
+% The groups follow the lists of \pkg{xeCJK}: its \texttt{OP} and \texttt{PR}
+% are opening, its \texttt{CL}, \texttt{PO}, \texttt{EX}, and \texttt{IS} are
 % closing, its hyphens are dashes, and its \texttt{NS} is read as closing or
 % middle.
+% The small form variants take the class of the fullwidth mark they are the
+% small form of, which is why the small ideographic comma U+FE51 and the small
+% hyphen-minus U+FE63 are classed although the lists of \pkg{xeCJK} omit them.
 % A mark is listed here only when the CJK table holds it as well, so the
-% small-form and vertical variants outside that table keep no class.
+% vertical variants outside that table keep no class.
 % The ASCII brackets are the exception, because they are set in the Latin font
 % and cannot be compressed or hung: \texttt{half-open} and \texttt{half-close}
 % are their own groups, which only the prohibitions and the spacing read.
@@ -6836,7 +6854,9 @@ local PUNCT_CLASS = {
   [0xFE39] = "open",     [0xFE3B] = "open",
   [0xFE3D] = "open",     [0xFE3F] = "open",
   [0xFE41] = "open",     [0xFE43] = "open",
-  [0xFE47] = "open",     [0xFF04] = "open",
+  [0xFE47] = "open",     [0xFE59] = "open",
+  [0xFE5B] = "open",     [0xFE5D] = "open",
+  [0xFE69] = "open",     [0xFF04] = "open",
   [0xFF08] = "open",     [0xFF3B] = "open",
   [0xFF5B] = "open",     [0xFF5F] = "open",
   [0xFF62] = "open",     [0xFFE1] = "open",
@@ -6853,21 +6873,26 @@ local PUNCT_CLASS = {
   [0xFE3C] = "close",    [0xFE3E] = "close",
   [0xFE40] = "close",    [0xFE42] = "close",
   [0xFE44] = "close",    [0xFE48] = "close",
-  [0xFF01] = "close",    [0xFF05] = "close",
-  [0xFF09] = "close",    [0xFF0C] = "close",
-  [0xFF0E] = "close",    [0xFF1A] = "close",
-  [0xFF1B] = "close",    [0xFF1F] = "close",
-  [0xFF3D] = "close",    [0xFF5D] = "close",
-  [0xFF60] = "close",    [0xFF61] = "close",
-  [0xFF63] = "close",    [0xFF64] = "close",
-  [0xFFE0] = "close",
+  [0xFE50] = "close",    [0xFE51] = "close",
+  [0xFE52] = "close",    [0xFE54] = "close",
+  [0xFE55] = "close",    [0xFE56] = "close",
+  [0xFE57] = "close",    [0xFE5A] = "close",
+  [0xFE5C] = "close",    [0xFE5E] = "close",
+  [0xFE6A] = "close",    [0xFF01] = "close",
+  [0xFF05] = "close",    [0xFF09] = "close",
+  [0xFF0C] = "close",    [0xFF0E] = "close",
+  [0xFF1A] = "close",    [0xFF1B] = "close",
+  [0xFF1F] = "close",    [0xFF3D] = "close",
+  [0xFF5D] = "close",    [0xFF60] = "close",
+  [0xFF61] = "close",    [0xFF63] = "close",
+  [0xFF64] = "close",    [0xFFE0] = "close",
   [0x00B7] = "middle",   [0x2027] = "middle",
   [0x30FB] = "middle",   [0xFF65] = "middle",
   [0x2013] = "dash",     [0x2014] = "dash",
   [0x2015] = "dash",     [0x2E3A] = "dash",
   [0x2E3B] = "dash",     [0x301C] = "dash",
-  [0x30A0] = "dash",     [0xFF0D] = "dash",
-  [0xFF5E] = "dash",
+  [0x30A0] = "dash",     [0xFE63] = "dash",
+  [0xFF0D] = "dash",     [0xFF5E] = "dash",
   [0x2025] = "ellipsis", [0x2026] = "ellipsis", [0x22EF] = "ellipsis",
 }
 
@@ -13404,12 +13429,16 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 % is built, \pkg{listings} has made every printable ASCII character active, so
 % a digit printed with the current table would not be a number.
 %
-% The ranges are those of \cs{LuaCJK.is_cjk}, limited to the Basic
-% Multilingual Plane: each definition costs an entry of the string pool, and
-% the supplementary planes would triple it for ideographs a listing almost
-% never holds. A range includes its first and its last code point, since a
-% mark that opens a range would otherwise return to the character handling
-% above.
+% The ranges are those of \cs{LuaCJK.is_cjk}, supplementary planes included.
+% Each definition costs an entry of the string pool: the table takes a listing
+% from 46 367 strings and 69 459 control sequences to 177 791 and 200 888, and
+% the first listing spends about half a second on the definitions.  The cost
+% is paid because a character outside the table comes back to \pkg{listings}'
+% own character handling, which typesets it the moment it reads it: it lands
+% next to the wrong text and counts as one column, which is what an ideograph
+% of Extension B did.  A range includes its first and its last code point,
+% since a mark that opens a range would otherwise return to the character
+% handling above.
 %    \begin{macrocode}
 %<*listings>
 \RequirePackage { LuaCJK, listings }
@@ -13531,7 +13560,20 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
   #1{"D7CB}{"D7FB}%
   #1{"F900}{"FAFF}%
   #1{"FE30}{"FE4F}%
-  #1{"FF00}{"FFEF}}
+  #1{"FE50}{"FE6B}%
+  #1{"FF00}{"FFEF}%
+  #1{"16FE2}{"16FE3}%
+  #1{"16FF0}{"16FF6}%
+  #1{"1AFF0}{"1AFF3}%
+  #1{"1AFF5}{"1AFFB}%
+  #1{"1AFFD}{"1AFFE}%
+  #1{"1B000}{"1B128}%
+  #1{"1B132}{"1B132}%
+  #1{"1B150}{"1B152}%
+  #1{"1B155}{"1B155}%
+  #1{"1B164}{"1B168}%
+  #1{"1F200}{"1F200}%
+  #1{"20000}{"3FFFF}}
 \def\LuaCJK@listings@punctuate#1,{%
   \ifx\relax#1\relax\else
     \LuaCJK@listings@definepunct{#1}%
