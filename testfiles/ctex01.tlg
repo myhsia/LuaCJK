@@ -38,3 +38,11 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <5> on input line ....
 GLYPHS 20013:LXGW Neo ZhiSong
 ============================================================
+============================================================
+TEST 7: ccwd counts the CJKglue of ctex
+============================================================
+ccwd: 21.07874pt
+cwd: 10.53937pt
+two characters: 31.6181pt
+one character and ccwd: 31.6181pt
+============================================================
