@@ -745,6 +745,12 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   nested decoration, so an outer `\CJKunderdot` found no character to dot and a
   `\CJKunderline[hidden]` hid nothing; `hide_text` drops the pair whole, because
   the ink of the inner decoration is covered by the hidden span.
+  A hidden span also covers the nodes of no advance at its end, which the width
+  of the pair cannot count: past that width the walk goes on over a node that
+  carries the call's settings entry or continues the `lua-ul` span of the last
+  character, so the ink of an `\llap`, an `\rlap`, or a `\clap` inside the
+  argument is hidden like the text around it, while an overlay after the
+  argument keeps its ink.
 - **A drawn decoration stays out of the line metrics.**  The wave and the
   xout slash are built at use time in
   `\l_@@_fntef_pattern_box`, which is then set to zero height and depth.
