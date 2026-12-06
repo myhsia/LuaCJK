@@ -4,6 +4,7 @@
 - An explicit `\ ` or `\nobreakspace` that begins a paragraph starts it with the space, and inside a formula it keeps the space.
 - `\LuaCJKnobreak` forbids the break at a penalty inside its argument, so an inline formula there no longer breaks after a binary operator or a relation.
 - A box that holds nothing has no class whatever its dimensions, so `\phantom` keeps the advance of its argument without taking glue on either side: it no longer spaces the text around it, and a line no longer breaks at it.
+- A CJK character in the degree of a radical, such as the index of `\sqrt[三]{8}`, is set in the CJK math font, and one with `CJKmath` off raises the warning.
 - The double rule keeps both of its lines under `hidden`: the two lines are one call, so hiding the text does not take the second line with it.
 
 ## [LuaCJK-v0.1.3](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.3)
