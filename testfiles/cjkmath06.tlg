@@ -1,0 +1,30 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: a single character in the degree of a radical
+============================================================
+GLYPH 4E09 LXGW WenKai GB Lite 327680
+============================================================
+============================================================
+TEST 2: a longer degree sets every character
+============================================================
+GLYPH 4E2D LXGW WenKai GB Lite 327680; 6587 LXGW WenKai GB Lite 327680
+============================================================
+============================================================
+TEST 3: a degree inside a fraction
+============================================================
+GLYPH 4E09 LXGW WenKai GB Lite 327680
+============================================================
+============================================================
+TEST 4: a Latin degree keeps the math font
+============================================================
+GLYPH none
+============================================================
+============================================================
+TEST 5: CJKmath off warns about a degree
+============================================================
+Package LuaCJK Warning: CJK character in math mode, but CJKmath is not enabled.
+(LuaCJK)                Use \LuaCJKsetup{CJKmath = true} to typeset it with the CJK font.
+Missing character: There is no 三 (U+4E09) in font "name:TeX Gyre Pagella Math:mode=base;script=math;language=dflt;mathfontdimen=xetex;+ssty=1;"!
+GLYPH none
+============================================================

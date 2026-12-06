@@ -1,0 +1,92 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Pagella Math}
+\usepackage{LuaCJK}
+\setCJKmainfont{LXGWNeoZhiSong.ttf}
+\setCJKmathfont{LXGWWenKaiGBLite-Regular.ttf}
+\LuaCJKsetup{CJKmath = true}
+
+% A radical keeps its degree in a field of its own, which \Uroot fills: the
+% index of \sqrt[三]{8} is a math character there, and a longer degree is a
+% sub list of noads.  Report every CJK glyph of box 0 by code point, face and
+% size, so that the degree is told from the radicand and its scriptscript
+% size is pinned; a box without a CJK glyph says so, which is what the Latin
+% degree and the switched-off case expect.
+\def\probe{%
+  \directlua{
+    local digits = "0123456789ABCDEF"
+    local function hex (n)
+      local out, count = {}, 0
+      repeat
+        count = count + 1
+        local d = math.fmod(n, 16) + 1
+        out[count] = digits:sub(d, d)
+        n = math.floor(n / 16)
+      until n == 0
+      local s = ""
+      for i = count, 1, -1 do s = s .. out[i] end
+      while string.len(s) < 4 do s = "0" .. s end
+      return s
+    end
+    local out, count = {}, 0
+    local function walk (l)
+      local n = l
+      while n do
+        if n.id == node.id("glyph") and n.char >= 0x2E80
+           and n.char < 0xA000 then
+          local f = font.getfont(n.font)
+          count = count + 1
+          out[count] = hex(n.char) .. " " ..
+            tostring(f and (f.fullname or f.name) or "?") .. " " ..
+            tostring(f and f.size or 0)
+        elseif n.id == node.id("hlist") or n.id == node.id("vlist") then
+          walk(n.head)
+        end
+        n = n.next
+      end
+    end
+    walk(tex.box[0].head)
+    texio.write_nl("term and log", "GLYPH " ..
+      (count > 0 and table.concat(out, "; ") or "none"))
+  }%
+}
+
+\begin{document}
+
+\START
+
+\TEST{a single character in the degree of a radical}{
+  \setbox0=\hbox{$\sqrt[三]{8}$}
+  \probe
+}
+
+\TEST{a longer degree sets every character}{
+  \setbox0=\hbox{$\sqrt[中文]{8}$}
+  \probe
+}
+
+\TEST{a degree inside a fraction}{
+  \setbox0=\hbox{$\frac{\sqrt[三]{8}}{2}$}
+  \probe
+}
+
+\TEST{a Latin degree keeps the math font}{
+  \setbox0=\hbox{$\sqrt[3]{8}$}
+  \probe
+}
+
+\TEST{CJKmath off warns about a degree}{
+  \begingroup
+    \LuaCJKsetup{CJKmath = false}
+    \setbox0=\hbox{$\sqrt[三]{8}$}
+    \probe
+  \endgroup
+}
+
+\END
+
+\end{document}
