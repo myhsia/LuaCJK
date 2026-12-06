@@ -112,6 +112,15 @@
   \probe
 }
 
+\TEST{LuaCJKdisable keeps the CJK font in a formula}{
+  \begingroup
+    \LuaCJKsetup{CJKmath = true}
+    \LuaCJKdisable
+    \setbox0=\hbox{$x_{甲}$}
+    \probe
+  \endgroup
+}
+
 \END
 
 \end{document}
