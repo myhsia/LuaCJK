@@ -643,8 +643,11 @@ Lua-ul inserts the pair of an inner decoration inside the span of the outer one,
 and the leaders glue and the glue that gives its width back cancel, so
 `segments`, `insert_dots`, and `hide_text` step over both nodes at once.  A walk
 that counted the leaders glue alone ended at the first nested decoration, so an
-outer `\CJKunderdot` found no character to dot; `hide_text` drops the pair whole,
-because the ink of the inner decoration is covered by the hidden span.
+outer `\CJKunderdot` found no character to dot; `hide_text` drops a nested pair
+whole when it belongs to another call, because the ink of that decoration is
+covered by the hidden span, and keeps one that carries the same settings entry:
+the two lines of a double rule share the entry of their one call, and both are
+the ink `hidden` keeps.
 
 A hidden span also covers the nodes of no advance at its end, which the width of
 the pair cannot count: past that width the walk goes on over a node that carries

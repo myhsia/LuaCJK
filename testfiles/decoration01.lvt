@@ -192,6 +192,19 @@
   \ink
 }
 
+\TEST{hidden keeps both lines of the double rule}{
+  \setbox0=\hbox{\CJKunderdblline[hidden]{中文}}
+  \TYPE{hidden: \the\wd0, \the\ht0, \the\dp0}
+  \nodes
+  \ink
+  \setbox0=\hbox{\CJKunderdblline{中文}}
+  \TYPE{visible: \the\wd0, \the\ht0, \the\dp0}
+  \nodes
+  \ink
+  \setbox0=\hbox{\CJKunderdblline[hidden]{中文}中文}
+  \nodes
+}
+
 \TEST{drawn decorations do not add height or depth}{
   \setbox2=\hbox{中文}
   \TYPE{plain: \the\ht2, \the\dp2}
