@@ -2,6 +2,7 @@
 
 - A font's `LetterSpace` no longer indents a line: the kern that letterspacing adds stands in front of the `CJKglue` it follows, so a break at the glue discards it with the glue and the first character of a line sits at the edge.
 - An explicit `\ ` or `\nobreakspace` that begins a paragraph starts it with the space, and inside a formula it keeps the space.
+- A CJK character in a formula keeps the CJK math font while the adjustments are suspended: suspension stops the adjustments and not the font selection, so a subscript in the `mathescape` of an `lstlisting` block is set instead of dropping out of it.
 - `\LuaCJKnobreak` forbids the break at a penalty inside its argument, so an inline formula there no longer breaks after a binary operator or a relation.
 - A box that holds nothing has no class whatever its dimensions, so `\phantom` keeps the advance of its argument without taking glue on either side: it no longer spaces the text around it, and a line no longer breaks at it.
 - A CJK character in the degree of a radical, such as the index of `\sqrt[三]{8}`, is set in the CJK math font, and one with `CJKmath` off raises the warning.
