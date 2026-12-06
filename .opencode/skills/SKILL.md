@@ -636,9 +636,13 @@ glue of width *w* followed by a glue of width *-w* that gives the space back.
 and shorter leaders whose widths, stretches, and shrinks still add up to *w*,
 *st*, and *sh*: the text therefore does not move while the rule is inset
 (`subtract`) or left out over punctuation (`skip`), and the line spaces as it
-would with no decoration.  The stretch of the pair mirrors the text under it,
-so each piece takes its share in proportion to its width and the last piece
-takes the remainder.  A `kern` node has no `width` field in LuaTeX, so every
+would with no decoration.  The stretch and the shrink of a piece are the sums
+of the text under it, one per order, so a `\hfill` inside the span stretches
+the rule with the text; a share by width is right only where every glue
+stretches alike.  A glue of no width stands at the boundary in front of a
+character and is counted once, by the interval that ends where it stands,
+unless it stands at the end of the span.  The last piece of the pair's order
+takes the rounding residue.  A `kern` node has no `width` field in LuaTeX, so every
 interval is measured through `node_width`, which reads `kern` for a kern.
 The settings of one call live in `LuaCJKfntef.settings`, keyed by a string the
 TeX side builds from those settings, so two decorations in one paragraph keep
@@ -794,11 +798,18 @@ resolved by `luaul_apply_color:` — so the TeX side reads the value of
 
 `subtract` keeps its meaning as a distance from each end: a character whose
 centre falls in the inset part gets no dot, so half an em removes nothing from
-a span of whole characters and a whole em removes its first and its last.  The
+a span of whole characters and a whole em removes its first and its last.  A
+bare `subtract` is the half em a call asks for with no length, and the pass
+keeps it inside the span — at most a quarter of it on either side — so a line
+that holds one character still draws a rule of half its width and two
+neighbouring commands do not run together; a length is taken as written, and
+the two forms keep separate settings entries.  The
 two bounds are those of the span and they travel into a box unchanged, so a
 character inside an `\mbox` is measured from the edge of the span rather than
 from the edge of its box.
-`skip` leaves the punctuation undotted, and `hidden` still runs after the dots
+`skip` leaves the punctuation undotted — a character is read with the font of
+its glyph, so a symbol a legacy font encodes as a punctuation slot, such as the
+arrow of a formula, stays in — and `hidden` still runs after the dots
 are written, so a hidden span keeps them while its glyphs become kerns.
 
 ### A group of decorations shares one band
