@@ -54,3 +54,13 @@ GLYPH 51 LMRoman10-Regular
 GLYPH 52 LMRoman10-Regular
 GLYPH 66 LMRoman10-Regular
 ============================================================
+============================================================
+TEST 10: LuaCJKdisable keeps the CJK font in a formula
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+GLYPH 120 cmmi10
+GLYPH 30002 LXGW Neo ZhiSong
+============================================================

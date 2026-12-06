@@ -1343,9 +1343,8 @@ a’a\quad 不亦说乎！
 % \begin{function}{\LuaCJKdisable, \LuaCJKenable}
 %   \tn{LuaCJKdisable} 停止排版调整：不再插入 \keys{CJKglue}
 %   或 \keys{CJKecglue}，标点不再压缩，
-%   不再添加断行禁则，标点不再悬挂，
-%   数学模式里的 CJK 字符也不再处理。
-%   CJK 字符仍然用 CJK 字体排出，所以文字依然可读。
+%   不再添加断行禁则，标点不再悬挂。
+%   CJK 字符仍然用 CJK 字体排出，数学模式里也是如此，所以文字依然可读。
 %   这个开关只作用于当前分组；\tn{LuaCJKenable} 重新打开这些调整。
 % \end{function}
 %
@@ -1430,6 +1429,8 @@ abc汉字abc
 % 于是会跑到周围拉丁文字的前面。配套的 \pkg{LuaCJK-listings} 修正了这一点：
 % 它把 CJK 字符加入 \pkg{listings} 的字符表，所以它们留在原处，
 % 把每个字符算作两列，并在列表内部关掉间距调整。
+% 由 \texttt{mathescape} 交给 \TeX\ 的公式不属于列表：
+% 其中的 CJK 字符与列表之外一样排出，所以下标使用 CJK 数学字体。
 % 一串 CJK 字符对 \texttt{emph} 与 \texttt{keywords} 选项来说是一个词，
 % 所以可以给一个 CJK 变量名着色；
 % 拉丁字母、数字和 CJK 标点都会结束这个词。
@@ -2870,10 +2871,11 @@ a’a\quad 不亦说乎！
 % \begin{function}{\LuaCJKdisable, \LuaCJKenable}
 %   \tn{LuaCJKdisable} stops the typographic adjustments: no \keys{CJKglue}
 %   or \keys{CJKecglue} is inserted, punctuation is not compressed,
-%   no line-breaking prohibitions are added, punctuation is not hung, and
-%   CJK characters in math mode are left alone. CJK characters are still
-%   typeset in the CJK font, so text stays readable. The switch is local
-%   to the current group; \tn{LuaCJKenable} turns the adjustments back on.
+%   no line-breaking prohibitions are added, and punctuation is not hung.
+%   CJK characters are still typeset in the CJK font, in a formula as in the
+%   text, so text stays readable.
+%   The switch is local to the current group;
+%   \tn{LuaCJKenable} turns the adjustments back on.
 % \end{function}
 %
 % This is the hook verbatim-like environments use,
@@ -2966,6 +2968,9 @@ abc汉字abc
 % this: it adds the CJK characters to the character table of \pkg{listings},
 % so they stay in place, counts each of them as two columns,
 % and turns the spacing adjustments off inside the listing.
+% A formula that \texttt{mathescape} hands to \TeX\ is not listing material:
+% a CJK character in it is set as it is outside the block,
+% so a subscript takes the CJK math font.
 % A run of CJK characters is one word for the \texttt{emph} and
 % \texttt{keywords} options, so a CJK variable name can be highlighted;
 % a Latin character, a digit, or a CJK mark ends the word.
@@ -4467,6 +4472,10 @@ abc汉字abc
 % \changes{v0.1.1}{2026/11/26}{\cs{LuaCJKdisable} and \cs{LuaCJKenable} end the
 %   value of the attribute they set, so a digit that follows either command
 %   stays in the text instead of joining the value.}
+% \changes{v0.1.4}{2026/12/06}{A CJK character in a formula keeps the CJK math
+%   font while the adjustments are suspended: suspension stops the adjustments
+%   and not the font selection, so a subscript in the \texttt{mathescape} of an
+%   \env{lstlisting} block is set instead of dropping out of it.}
 % Set the node attribute that makes the Lua callbacks skip
 % the adjustments. The attribute follows the \TeX\ grouping.
 % The value ends with \tn{scan_stop}: \TeX\ reads a number until a token
@@ -9977,6 +9986,11 @@ end
 % The family number comes from the attribute \TeX\ set for the current group,
 % which is why \cs{setCJKmathfont} keeps its meaning inside a group: the
 % family of the node changes, not a global font.
+% The suspension of \cs{LuaCJKdisable} takes the adjustments away and not the
+% font, as its documentation says, so the walk does not read that attribute:
+% a formula that a suspended run holds still takes the CJK math family, which
+% is what sets the subscript of a \texttt{mathescape} formula inside a
+% \pkg{listings} block instead of dropping it.
 % A character that is CJK in text but not in math, which is a mark the package
 % shares with Latin scripts, keeps its family, and the text font attribute is
 % dropped from it all the same, whatever \keys{CJKmath} says: the glyph
@@ -10016,9 +10030,6 @@ local function rewrite_field (s, noad, on, family)
 end
 
 local function rewrite_noad (noad, enabled, family)
-  if disabled(noad) then
-    return
-  end
   local on = enabled or settings_of(noad).cjk_math
   if noad.id == CHOICE then
     for _, field in ipairs(CHOICE_FIELDS) do
