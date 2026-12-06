@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.1.4 2026-12-06 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.1.4 2026-12-07 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -1493,8 +1493,9 @@ abc汉字abc
 %   |format = red|；它只影响横线，不影响文字。
 %   \item[\keys{color}]\val{color name}: \texttt{format} 的另一个名字。
 %   \item[\keys{subtract}]\val{length}: 在横线两端各去掉的长度，
-%   初始关闭；\texttt{true} 表示半字宽，
-%   这样相邻的两个命令不会连在一起。
+%   初始关闭；\texttt{true} 表示半字宽，但每端最多去掉这一段的四分之一，
+%   所以只有一个字的行仍有横线，而相邻的两个命令不会连在一起；
+%   写出的长度按原样去掉。
 %   \item[\keys{skip}]\val{\TFF}: 把标点排除在横线之外。
 %   \item[\keys{hidden}]\val{\TFF}: 隐藏文字而保留横线，
 %   横线取隐藏文字的宽度、高度与深度；
@@ -3044,8 +3045,10 @@ abc汉字abc
 %   example |format = red|; it affects the rule only, not the text.
 %   \item[\keys{color}]\val{color name}: another name for \texttt{format}.
 %   \item[\keys{subtract}]\val{length}: taken off the rule at both ends,
-%   off by default; \texttt{true} means half an em, so two neighbouring
-%   commands do not run together.
+%   off by default; \texttt{true} means half an em, but at most a quarter of
+%   the span on either side, so a line that holds one character still draws a
+%   rule while two neighbouring commands do not run together. A length is
+%   taken as written.
 %   \item[\keys{skip}]\val{\TFF}: leaves the punctuation out of the rule.
 %   \item[\keys{hidden}]\val{\TFF}: hides the text and keeps the rule,
 %   with the width, height, and depth of the hidden text; the text still breaks
@@ -11546,9 +11549,14 @@ end
 % innermost decoration and the pairs read the attribute of their own type.
 % \meta{commute} is the \keys{commute} mode of the call: with \texttt{false}
 % the pass places the ink this decoration covers below its own.
+% \meta{auto} says whether \meta{subtract} is the half em that a bare
+% \keys{subtract} asks for rather than a length the document wrote: the first
+% is a share of the span and is kept inside it, the second is taken as written.
+% The flag is part of \meta{key}, so the two forms keep two entries and the
+% type of a rule does not move from one to the other.
 %    \begin{macrocode}
 function M.new_settings (key, subtract, skip, hidden, dots, size, top, color,
-                         commute)
+                         commute, auto)
   local id = M.settings_by_key[key]
   if not id then
     id        = M.next_id
@@ -11560,7 +11568,7 @@ function M.new_settings (key, subtract, skip, hidden, dots, size, top, color,
     end
     M.settings[id]         = { subtract = subtract, skip = skip,
                                hidden = hidden, dots = dots,
-                               commute = commute }
+                               commute = commute, auto = auto }
     M.settings_by_key[key] = id
   end
   if M.attr then
@@ -11571,12 +11579,20 @@ end
 % \end{macro}
 %
 % \begin{macro}[int]{kind}
+% \changes{v0.1.4}{2026/12/06}{The \keys{skip} of a decoration reads a
+%   character with the font of its glyph, so a symbol that a legacy font
+%   encodes as a punctuation slot keeps its rule: the arrow of a formula is
+%   slot 0x21 of its math font and is no exclamation mark.}
 % The punctuation group of a character, as the core module classifies it.
+% The font travels with the character, because a code point below U+0100 in a
+% legacy font is a slot and not a character: the arrow of a formula is slot
+% 0x21 of \texttt{cmsy10}, which the table alone would read as an exclamation
+% mark and cut out of the rule.
 %    \begin{macrocode}
-local function kind (c)
+local function kind (c, f)
   local class = LuaCJK.punct_class
   if class then
-    return class(c)
+    return class(c, nil, f)
   end
   return nil
 end
@@ -11684,14 +11700,73 @@ end
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}[int]{piece_dims}
+% The stretch and shrink that the text from \meta{from} to \meta{to} asks for,
+% one sum per order, so the caller can give a piece of the rule the order its
+% own text uses.  Only a glue carries either dimension.  \meta{w} is the width
+% of the span, which tells the interval that ends where the span does from one
+% that ends at a cut.
+% A glue of no width stands at the boundary in front of a character and carries
+% the whole dimension of that boundary: an interval counts it where it ends,
+% so the piece before a cut keeps the boundary it owns, while the boundary at
+% the end of the span belongs to the text after the span and is left out.
+%    \begin{macrocode}
+local function piece_dims (start, from, to, w)
+  local st, sh = { 0, 0, 0, 0 }, { 0, 0, 0, 0 }
+  local x = 0
+  local g = start
+  while g and x <= to do
+    local nxt = g.next
+    if nested_pair(g) then
+      nxt = nxt.next
+    else
+      local width = node_width(g)
+      if g.id == GLUE then
+        local frac = 0
+        if width == 0 then
+          frac = (x >= from and (x < to or to < w)) and 1 or 0
+        else
+          local lo, hi = math.max(x, from), math.min(x + width, to)
+          if hi > lo then
+            frac = (hi - lo) / width
+          end
+        end
+        if frac > 0 then
+          local so, sho = g.stretch_order or 0, g.shrink_order or 0
+          st[so + 1] = st[so + 1] + (g.stretch or 0) * frac
+          sh[sho + 1] = sh[sho + 1] + (g.shrink or 0) * frac
+        end
+      end
+      x = x + width
+    end
+    g = nxt
+  end
+  return st, sh
+end
+
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[int]{segments}
 % The intervals of a span of width \meta{w} that the decoration may cover:
 % the first and the last \meta{inset} are taken off, and with
 % \meta{skip-punct} every punctuation mark inside is cut out as well.
 % A cut is clamped to the span,
-% so a mark that straddles the end keeps the part that fits.
+% so a mark that straddles the end keeps the part that fits, and a mark is
+% read with the font of its glyph, so a slot of a legacy font is not one.
+%
+% Every interval carries the stretch and the shrink of the text it covers, in
+% the order that text asks for, so a piece of the rule is set exactly like the
+% text under it.  A share by width is not that: a \tn{hfill} holds all the
+% stretch at the fill order, and a share spread it over the other pieces, which
+% drew the rules wider than their text and left the text beside them bare.
+%
+% With \meta{auto} the inset is the share of the span that a bare
+% \keys{subtract} names, so it is kept inside the span: at most a quarter on
+% either side, and a line that holds a single character still draws a rule of
+% half its width.
 %    \begin{macrocode}
-local function segments (w, start, inset, skip_punct)
+local function segments (w, start, inset, skip_punct, auto)
   local cuts = {}
   if skip_punct then
     local x = 0
@@ -11702,7 +11777,7 @@ local function segments (w, start, inset, skip_punct)
         nxt = nxt.next
       else
         local width = node_width(g)
-        if g.id == GLYPH and kind(LuaCJK.char_of(g)) then
+        if g.id == GLYPH and kind(LuaCJK.char_of(g), g.font) then
           cuts[#cuts + 1] = { x, math.min(x + width, w) }
         end
         x = x + width
@@ -11710,17 +11785,32 @@ local function segments (w, start, inset, skip_punct)
       g = nxt
     end
   end
+  if auto then
+    inset = math.min(inset, math.floor(w / 4 + 0.5))
+  end
   local result = {}
   local low    = math.min(inset, w)
   local high   = math.max(w - inset, low)
+  local function add (from, to)
+    if to > from then
+      local st, sh = piece_dims(start, from, to, w)
+      local so, sho = 0, 0
+      for order = 0, 3 do
+        if st[order + 1] ~= 0 then so = order end
+        if sh[order + 1] ~= 0 then sho = order end
+      end
+      result[#result + 1] =
+        { from, to, st[so + 1], so, sh[sho + 1], sho }
+    end
+  end
   for _, cut in ipairs(cuts) do
     if cut[1] > low then
-      result[#result + 1] = { low, math.min(cut[1], high) }
+      add(low, math.min(cut[1], high))
     end
     low = math.max(low, cut[2])
   end
   if low < high then
-    result[#result + 1] = { low, high }
+    add(low, high)
   end
   return result
 end
@@ -12066,7 +12156,9 @@ end
 % span that \keys{subtract} leaves, and \keys{skip} leaves the punctuation
 % marks undotted; the two bounds are measured on the span and travel into a
 % box unchanged, because the centre is measured from the start of the span
-% and not from the start of the box. A character that already carries a dot
+% and not from the start of the box.  A bare \keys{subtract} is kept inside
+% the span here as it is in \texttt{segments}, so a dot and the rule around it
+% share their bounds.  A character that already carries a dot
 % behind it is passed over, because the pass also runs when a box is packed a
 % second time.  A decoration nested in the span adds no width of its own, so
 % the walk steps over its pair and goes on with the characters below it.
@@ -12075,6 +12167,9 @@ local function insert_dots (start, w, settings, dots, offset, low, high)
   offset = offset or 0
   if not low then
     local subtract = settings.subtract or 0
+    if settings.auto then
+      subtract = math.min(subtract, math.floor(w / 4 + 0.5))
+    end
     low  = math.min(subtract, w)
     high = math.max(w - subtract, low)
   end
@@ -12092,7 +12187,7 @@ local function insert_dots (start, w, settings, dots, offset, low, high)
         local dotted = nxt and nxt.id == HLIST
                        and node.has_attribute(nxt, M.dot_attr) ~= nil
         if centre >= low and centre <= high and not dotted
-           and not (settings.skip and kind(c)) then
+           and not (settings.skip and kind(c, n.font)) then
           local dot = dot_box(n, dots)
           dot.next = nxt
           n.next   = dot
@@ -12111,13 +12206,19 @@ end
 % \end{macro}
 %
 % \begin{macro}[int]{replace_pair}
+% \changes{v0.1.4}{2026/12/06}{The pieces of a rule take the stretch and the
+%   shrink of the text they cover, so a \tn{hfill} inside a decorated span
+%   stretches the rule with the text instead of moving the rule pieces away
+%   from it.}
 % Replace the leaders glue of one decoration.
 % The replacement covers the same span, with the same natural width,
 % stretch, and shrink, in the same orders: the pieces are leaders of the
-% intervals that \texttt{segments} allows, with their share of the dimensions
-% of the pair, and kerns where a mark is cut out or the span is shortened.
-% The last piece takes the remainder, so the sums are exact, and the negative
-% glue that follows the leaders is kept as the tail.
+% intervals that \texttt{segments} allows, each with the dimensions its own
+% text asks for, and kerns where a mark is cut out or the span is shortened.
+% The last piece that carries the order of the pair takes the remainder, so the
+% sums are exact, and a rule follows a \tn{hfill} that stretches inside the
+% span instead of moving away from the text it covers.  The negative glue that
+% follows the leaders is kept as the tail.
 %
 % A pair whose leader box reduces to one solid rule gets a leader box of zero
 % width instead: \TeX\ fills such a rule to the whole width of the glue, so the
@@ -12133,7 +12234,8 @@ local function replace_pair (head, prev, leaders, settings, offset)
   local neg   = leaders.next
   local subtract = settings and settings.subtract or 0
   local skip     = settings and settings.skip or false
-  local parts = segments(w, neg.next, subtract, skip)
+  local parts = segments(w, neg.next, subtract, skip,
+                        settings and settings.auto or false)
   if settings and settings.hidden then
     neg.next = hide_text(neg.next, w, settings)
   end
@@ -12173,19 +12275,25 @@ local function replace_pair (head, prev, leaders, settings, offset)
       cursor = to
     end
   end
-  for i, part in ipairs(covered) do
+  local stretch_order = leaders.stretch_order or 0
+  local shrink_order  = leaders.shrink_order or 0
+  local absorb_st, absorb_sh
+  for _, part in ipairs(covered) do
     gap(part[1])
-    local piece    = node.copy(leaders)
-    piece.width    = part[2] - part[1]
-    piece.next     = nil
-    if i < #covered then
-      piece.stretch  = math.floor(stretch * piece.width / w + 0.5)
-      piece.shrink   = math.floor(shrink  * piece.width / w + 0.5)
-      given_st = given_st + piece.stretch
-      given_sh = given_sh + piece.shrink
-    else
-      piece.stretch  = stretch - given_st
-      piece.shrink   = shrink - given_sh
+    local piece         = node.copy(leaders)
+    piece.width         = part[2] - part[1]
+    piece.next          = nil
+    piece.stretch       = math.floor(part[3] + 0.5)
+    piece.stretch_order = part[4]
+    piece.shrink        = math.floor(part[5] + 0.5)
+    piece.shrink_order  = part[6]
+    if piece.stretch_order == stretch_order then
+      given_st  = given_st + piece.stretch
+      absorb_st = piece
+    end
+    if piece.shrink_order == shrink_order then
+      given_sh  = given_sh + piece.shrink
+      absorb_sh = piece
     end
     if block then
       piece.leader = node.copy(block)
@@ -12203,6 +12311,12 @@ local function replace_pair (head, prev, leaders, settings, offset)
     end
     append(piece)
     cursor = part[2]
+  end
+  if absorb_st then
+    absorb_st.stretch = absorb_st.stretch + stretch - given_st
+  end
+  if absorb_sh then
+    absorb_sh.shrink = absorb_sh.shrink + shrink - given_sh
   end
   gap(w)
   if #covered == 0 then
@@ -12718,6 +12832,7 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 %     \l_@@_fntef_textformat_tl, \l_@@_fntef_settings_key_tl,
 %     \l_@@_fntef_top_dim,       \l_@@_fntef_bottom_dim,
 %     \l_@@_fntef_top_given_bool, \l_@@_fntef_bottom_given_bool,
+%     \l_@@_fntef_subtract_auto_bool,
 %     \l_@@_fntef_color_key_tl,  \l_@@_fntef_silent_bool,
 %     \l_@@_fntef_color_ops_tl,  \g_@@_fntef_color_ops_tl,
 %     \l_@@_fntef_dots_bool,     \l_@@_fntef_dots_js_tl,
@@ -12727,7 +12842,9 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 % The requested geometry, the format of the text,
 % the color that an underline type is cached by,
 % the color operations of a drawn pattern,
-% and the name of the settings entry of the call.
+% and the name of the settings entry of the call,
+% and whether the inset of \keys{subtract} is the share that a bare key asks for
+% rather than a length the document wrote.
 % The emphasis dots add whether the ink is a dot per CJK character rather
 % than a pattern, the side and the position of one dot, and the color
 % attribute of the dots when \keys{format} is given.
@@ -12737,6 +12854,7 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 \tl_new:N \l_@@_fntef_textformat_tl
 \tl_new:N \l_@@_fntef_format_tl
 \dim_new:N \l_@@_fntef_subtract_dim
+\bool_new:N \l_@@_fntef_subtract_auto_bool
 \tl_new:N \l_@@_fntef_skip_tl
 \tl_new:N \l_@@_fntef_skip_js_tl
 \tl_new:N \l_@@_fntef_hidden_js_tl
@@ -12884,6 +13002,8 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
         \tl_set:Ne \l_@@_fntef_settings_key_tl
           {
             \dim_to_decimal_in_sp:n { \l_@@_fntef_subtract_dim } /
+            \bool_if:NTF \l_@@_fntef_subtract_auto_bool
+              { auto } { given } /
             \l_@@_fntef_skip_js_tl / \l_@@_fntef_hidden_js_tl /
             \l_@@_fntef_dots_js_tl /
             \dim_to_decimal_in_sp:n { \l_@@_fntef_dots_size_dim } /
@@ -12902,7 +13022,9 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
                 \dim_to_decimal_in_sp:n { \l_@@_fntef_dots_size_dim } ,
                 \dim_to_decimal_in_sp:n { \l_@@_fntef_dots_top_dim } ,
                 \int_use:N \g_@@_fntef_dots_color_int ,
-                \bool_if:NTF \l_@@_fntef_commute_bool { true } { false } )
+                \bool_if:NTF \l_@@_fntef_commute_bool { true } { false } ,
+                \bool_if:NTF \l_@@_fntef_subtract_auto_bool
+                  { true } { false } )
           }
       }
   }
@@ -13097,6 +13219,10 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 %   accepts \keys{subtract} (inset at both ends) and \keys{skip} (leave out
 %   the punctuation). \cs{CJKsout} strikes at \texttt{height = 0.3em}, through
 %   the middle of a CJK glyph; \texttt{0.5ex} gives the Latin position.}
+% \changes{v0.1.4}{2026/12/06}{A bare \keys{subtract} keeps at most a quarter
+%   of the decorated span on either side, so the rule keeps at least half of
+%   it and a line that holds one character is still underlined; a length is
+%   taken as written.}
 % The settings that the decoration pass reads.
 % They are pushed on every call, so a command without options starts
 % from the defaults instead of inheriting the previous call.
@@ -13105,8 +13231,12 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
   {
     subtract  .code:n             =
       {
+        \bool_set_false:N \l_@@_fntef_subtract_auto_bool
         \str_if_eq:nnTF {#1} { true }
-          { \dim_set:Nn \l_@@_fntef_subtract_dim { .5em } }
+          {
+            \bool_set_true:N \l_@@_fntef_subtract_auto_bool
+            \dim_set:Nn \l_@@_fntef_subtract_dim { .5em }
+          }
           {
             \str_if_eq:nnTF {#1} { false }
               { \dim_zero:N \l_@@_fntef_subtract_dim }
@@ -13157,6 +13287,7 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 \cs_new_protected:Npn \@@_fntef_reset_decoration:
   {
     \dim_zero:N \l_@@_fntef_subtract_dim
+    \bool_set_false:N \l_@@_fntef_subtract_auto_bool
     \tl_set:Nn \l_@@_fntef_skip_tl { 0 }
     \bool_set_true:N \l_@@_fntef_silent_bool
     \bool_set_false:N \l_@@_fntef_hidden_bool

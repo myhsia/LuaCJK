@@ -68,15 +68,55 @@ TEST 4: a fully inset span draws no rule
 l. ...}
 ============================================================
 ============================================================
-TEST 5: skip leaves out the punctuation
+TEST 5: an auto inset keeps half the span of one character
+============================================================
+> \box...=
+\hbox(8.12012+2.39996)x10.0, direction TLT
+.\kern2.5 (font)
+.\leaders 5.0
+..\rule(-1.99997+2.39996)x0.4
+.\kern2.5 (font)
+.\glue -10.0
+.\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 中
+! OK.
+<argument> ... [subtract = true]{中}} \showbox 0 
+l. ...}
+============================================================
+============================================================
+TEST 6: an auto inset and a given length of one size stay apart
+============================================================
+> \box...=
+\hbox(8.12012+2.39996)x10.0, direction TLT
+.\kern2.5 (font)
+.\leaders 5.0
+..\rule(-1.99997+2.39996)x0.4
+.\kern2.5 (font)
+.\glue -10.0
+.\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 中
+! OK.
+<argument> ... [subtract = true]{中}} \showbox 0 
+                                                  \setbox 0=\hbox {\CJKunder...
+l. ...}
+> \box...=
+\hbox(8.12012+0.71777)x10.0, direction TLT
+.\kern10.0 (font)
+.\glue 0.0
+.\glue -10.0
+.\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 中
+! OK.
+<argument> ...e [subtract = 5pt]{中}} \showbox 0 
+l. ...}
+============================================================
+============================================================
+TEST 7: skip leaves out the punctuation
 ============================================================
 width: 30.0pt
 > \box...=
 \hbox(8.2666+2.39996)x30.0, direction TLT
-.\leaders 10.0 plus 0.64001
+.\leaders 10.0 plus 0.96002
 ..\rule(-1.99997+2.39996)x0.4
 .\kern10.0 (font)
-.\leaders 10.0 plus 1.28003
+.\leaders 10.0 plus 0.96002
 ..\rule(-1.99997+2.39996)x0.4
 .\glue -30.0 plus -1.92004
 .\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 中
@@ -90,15 +130,79 @@ width: 30.0pt
 l. ...}
 ============================================================
 ============================================================
-TEST 6: skip and subtract can be combined
+TEST 8: skip reads a math symbol by the font of its glyph
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+> \box...=
+\hbox(8.32031+2.39996)x54.47523, direction TLT
+.\leaders 54.47523 plus 8.18246 minus 1.111
+..\rule(-1.99997+2.39996)x0.4
+.\glue -54.47523 plus -8.18246 minus -1.111
+.\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 你
+.\glue 0.0 plus 0.96002
+.\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 好
+.\glue 3.33298 plus 1.66702 minus 1.111
+.\mathon
+.\OML/cmm/m/it/10 A
+.\glue(\thickmuskip) 2.77771 plus 2.77771
+.\OMS/cmsy/m/n/10 !
+.\glue(\thickmuskip) 2.77771 plus 2.77771
+.\OML/cmm/m/it/10 B
+.\kern0.50172 (italic)
+.\mathoff
+! OK.
+<argument> ... [skip]{你好$A\to B$}} \showbox 0 
+l. ...}
+============================================================
+============================================================
+TEST 9: a fill inside the span stretches the rule with it
+============================================================
+> \box...=
+\vbox(8.13477+2.39996)x200.0, direction TLT
+.\hbox(8.13477+2.39996)x200.0, glue set 160.0fill, direction TLT
+..\glue 0.0
+..\glue 0.0
+..\localpar
+...\localinterlinepenalty=0
+...\localbrokenpenalty=0
+...\localleftbox=null
+...\localrightbox=null
+..\hbox(0.0+0.0)x0.0, direction TLT
+..\leaders 20.0 plus 1.0fill
+...\rule(-1.99997+2.39996)x0.4
+..\kern10.0 (font)
+..\leaders 10.0
+...\rule(-1.99997+2.39996)x0.4
+..\glue -40.0 plus -1.0fill
+..\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 甲
+..\glue 0.0 plus 1.0fill
+..\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 乙
+..\penalty 10000
+..\glue 0.0 plus 0.96002
+..\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 ，
+..\rule(0.0+0.0)x-7.7002
+..\glue 7.7002 plus 0.96002
+..\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 丙
+..\penalty 10000
+..\glue(\parfillskip) 0.0 plus 1.0fil
+..\glue(\rightskip) 0.0
+! OK.
+<argument> ...\hfill 乙，丙}\par } \showbox 0 
+l. ...}
+============================================================
+============================================================
+TEST 10: skip and subtract can be combined
 ============================================================
 > \box...=
 \hbox(8.2666+2.39996)x30.0, direction TLT
 .\kern2.0 (font)
-.\leaders 8.0 plus 0.51201
+.\leaders 8.0 plus 0.96002
 ..\rule(-1.99997+2.39996)x0.4
 .\kern10.0 (font)
-.\leaders 8.0 plus 1.40804
+.\leaders 8.0 plus 0.96002
 ..\rule(-1.99997+2.39996)x0.4
 .\kern2.0 (font)
 .\glue -30.0 plus -1.92004
@@ -113,7 +217,7 @@ TEST 6: skip and subtract can be combined
 l. ...}
 ============================================================
 ============================================================
-TEST 7: the next command starts from the defaults
+TEST 11: the next command starts from the defaults
 ============================================================
 > \box...=
 \hbox(8.2666+2.39996)x20.0, direction TLT
@@ -128,55 +232,51 @@ TEST 7: the next command starts from the defaults
 l. ...}
 ============================================================
 ============================================================
-TEST 8: underdblline takes subtract
+TEST 12: underdblline takes subtract
 ============================================================
 Lua-only attribute luaul2 = ...
 width: 20.0pt
 NODES kern:327680 leaders:655360 kern:327680 glue:-1310720 kern:327680 leaders:655360 kern:327680 glue:-1310720 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 9: underwave takes subtract and skip
+TEST 13: underwave takes subtract and skip
 ============================================================
 width: 30.0pt
 NODES kern:327680 leaders:327680 kern:655360 leaders:327680 kern:327680 glue:-1966080 glyph glue:0 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 10: xout takes subtract
+TEST 14: xout takes subtract
 ============================================================
 width: 20.0pt
 NODES kern:327680 leaders:655360 kern:327680 glue:-1310720 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 11: underdot takes subtract
+TEST 15: underdot takes subtract
 ============================================================
 width: 20.0pt
 NODES leaders:1310720 glue:-1310720 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 12: underdot without options keeps the whole span
+TEST 16: underdot without options keeps the whole span
 ============================================================
 NODES leaders:1310720 glue:-1310720 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 13: hidden keeps the dimensions and drops the text
+TEST 17: hidden keeps the dimensions and drops the text
 ============================================================
 width: 20.0pt, height: 8.2666pt, depth: 2.39996pt
 NODES leaders:1310720 glue:-1310720 kern:655360 glue:0 kern:655360
 ============================================================
 ============================================================
-TEST 14: hidden takes the ink of a formula out and keeps its dimensions
+TEST 18: hidden takes the ink of a formula out and keeps its dimensions
 ============================================================
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <7> on input line ....
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <5> on input line ....
 width: 6.38612pt, height: 8.44843pt, depth: 3.44841pt
 INK glyph 0 rule 0
 width: 6.38612pt, height: 8.44843pt, depth: 3.44841pt
 INK glyph 2 rule 1
 ============================================================
 ============================================================
-TEST 15: hidden takes the ink of an overlay out as well
+TEST 19: hidden takes the ink of an overlay out as well
 ============================================================
 width: 20.0pt, height: 8.35938pt, depth: 2.39996pt
 INK glyph 0 rule 0
@@ -186,7 +286,7 @@ INK glyph 1 rule 0
 INK glyph 0 rule 0
 ============================================================
 ============================================================
-TEST 16: hidden keeps both lines of the double rule
+TEST 20: hidden keeps both lines of the double rule
 ============================================================
 hidden: 20.0pt, 8.2666pt, 3.89996pt
 NODES leaders:1310720 glue:-1310720 leaders:1310720 glue:-1310720 kern:655360 glue:0 kern:655360
@@ -197,7 +297,7 @@ INK glyph 2 rule 0
 NODES leaders:1310720 glue:-1310720 leaders:1310720 glue:-1310720 kern:655360 glue:0 kern:655360 glue:0 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 17: drawn decorations do not add height or depth
+TEST 21: drawn decorations do not add height or depth
 ============================================================
 plain: 8.2666pt, 0.71777pt
 dots: 8.2666pt, 0.71777pt
@@ -205,75 +305,75 @@ wave: 8.2666pt, 0.71777pt
 slash: 8.2666pt, 0.71777pt
 ============================================================
 ============================================================
-TEST 18: each decoration keeps its own settings
+TEST 22: each decoration keeps its own settings
 ============================================================
 NODES kern:327680 leaders:655360 kern:327680 glue:-1310720 glyph glue:0 glyph glue:218430 glyph glue:218430 leaders:655360 glue:-655360 glyph
 ============================================================
 ============================================================
-TEST 19: a decoration after a plain one keeps its own settings
+TEST 23: a decoration after a plain one keeps its own settings
 ============================================================
 NODES leaders:655360 glue:-655360 glyph glue:218430 glyph glue:218430 kern:327680 leaders:655360 kern:327680 glue:-1310720 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 20: a nested decoration does not cut the inset short
+TEST 24: a nested decoration does not cut the inset short
 ============================================================
 NODES kern:655360 leaders:655360 kern:655360 glue:-1966080 leaders:1966080 glue:-1966080 glyph glue:0 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 21: commuting decorations share one ink height
+TEST 25: commuting decorations share one ink height
 ============================================================
 INKPOS rule -131070/157284 box 0/0/0
 INKPOS box 0/0/0 rule -131070/157284
 ============================================================
 ============================================================
-TEST 22: commute = false puts the ink a decoration covers below its own
+TEST 26: commute = false puts the ink a decoration covers below its own
 ============================================================
 INKPOS rule -131070/157284 box 0/0/0
 INKPOS box 0/0/0 rule -183576/209790
 ============================================================
 ============================================================
-TEST 23: commute = false stacks two rules of one kind
+TEST 27: commute = false stacks two rules of one kind
 ============================================================
 INKPOS rule -131070/157284 rule -157284/183498
 ============================================================
 ============================================================
-TEST 24: commute = false packs a group into the band its inks make
+TEST 28: commute = false packs a group into the band its inks make
 ============================================================
 INKPOS rule -170470/196684 box 0/0/0
 ============================================================
 ============================================================
-TEST 25: the commute key is local to its group
+TEST 29: the commute key is local to its group
 ============================================================
 INKPOS rule -131070/157284 box 0/0/0
 INKPOS rule -131070/157284 box 0/0/0
 INKPOS rule -131070/157284 box 0/0/0
 ============================================================
 ============================================================
-TEST 26: a decoration ends at the last character it covers
+TEST 30: a decoration ends at the last character it covers
 ============================================================
 argument: 21.8pt
 NODES glyph glue:218430 leaders:1428685 glue:-1428685 glyph glyph glyph glue:218430 glyph
 ============================================================
 ============================================================
-TEST 27: the boundary inside a decoration keeps it whole
+TEST 31: the boundary inside a decoration keeps it whole
 ============================================================
 argument: 34.16595pt
 NODES glyph glue:0 leaders:2239100 glue:-2239100 glyph glue:218430 glyph glue:218430 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 28: a wave ends at the last character it covers
+TEST 32: a wave ends at the last character it covers
 ============================================================
 argument: 21.8pt
 NODES glyph glue:218430 leaders:1428685 glue:-1428685 glyph glyph glyph glue:218430 glyph
 ============================================================
 ============================================================
-TEST 29: settings do not leak to another decoration
+TEST 33: settings do not leak to another decoration
 ============================================================
 span: 20.0pt
 LEADERS 1310720
 ============================================================
 ============================================================
-TEST 30: a decoration keeps the width, stretch, and shrink of its text
+TEST 34: a decoration keeps the width, stretch, and shrink of its text
 ============================================================
 DIM w=3276800 st=262144 sh=0
 DIM w=3276800 st=262144 sh=0
@@ -282,13 +382,13 @@ DIM w=3276800 st=262144 sh=0
 DIM w=3276800 st=262144 sh=0
 ============================================================
 ============================================================
-TEST 31: a kern inside the text moves the cut of skip
+TEST 35: a kern inside the text moves the cut of skip
 ============================================================
 NODES leaders:1310720 kern:655360 leaders:655360 glue:-2621440 glyph kern:655360 glue:0 glyph glue:0 glyph
 NODES leaders:1310720 kern:655360 leaders:655360 glue:-2621440 glyph glue:655360 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 32: a pattern built from em units is rebuilt per font size
+TEST 36: a pattern built from em units is rebuilt per font size
 ============================================================
 > \box...=
 \hbox(8.12012+1.99997)x10.0, direction TLT
@@ -321,7 +421,7 @@ l. ...}
 l. ...}
 ============================================================
 ============================================================
-TEST 33: a rule sized in em keeps its thickness when the size changes
+TEST 37: a rule sized in em keeps its thickness when the size changes
 ============================================================
 > \box...=
 \hbox(8.12012+0.71777)x10.0, direction TLT
@@ -344,7 +444,7 @@ l. ...}
 l. ...}
 ============================================================
 ============================================================
-TEST 34: a drawn pattern is repeated with leaders
+TEST 38: a drawn pattern is repeated with leaders
 ============================================================
 > \box...=
 \hbox(8.28125+0.71777)x40.0, direction TLT
@@ -422,7 +522,7 @@ l. ...}
 l. ...}
 ============================================================
 ============================================================
-TEST 35: a decoration is divided into whole patterns when its width is final
+TEST 39: a decoration is divided into whole patterns when its width is final
 ============================================================
 > \box...=
 \vbox(8.28125+0.71777)x41.0, direction TLT
@@ -573,13 +673,13 @@ TEST 35: a decoration is divided into whole patterns when its width is final
 l. ...}
 ============================================================
 ============================================================
-TEST 36: the copies of a drawn pattern start where its span starts
+TEST 40: the copies of a drawn pattern start where its span starts
 ============================================================
 copies 8, width 674474
 the span starts -1 sp from the first copy
 ============================================================
 ============================================================
-TEST 37: the copies of a symbol start where its span starts
+TEST 41: the copies of a symbol start where its span starts
 ============================================================
 copies 3, width 655360
 the span starts 0 sp from the first copy
