@@ -765,7 +765,7 @@ English 中文字体
 %   \item[\keys{CJKmath}]\val{\TFF}: 是否允许在数学模式里直接输入 CJK 字符。
 %   打开时，这样的字符用它自己的一个数学字族的 CJK 字体排出，
 %   而不是到数学字体里去找，
-%   所以上标或分数里的字符会取那个数学样式的尺寸。
+%   所以上标、分数或根式的指数里的字符会取那个数学样式的尺寸。
 %   可以用 |\LuaCJKsetup{CJKmath = true}| 打开它，也可以用宏包选项
 %   |CJKmath = true|。
 %   此时字符取数学版本（见 \tn{mathversion}）的字体：
@@ -810,7 +810,8 @@ English 中文字体
 %<*example>
 % \fi
 \begin{codemo}
-$ 天地玄黄 $ and 天地玄黄
+$ 天地玄黄 $ and 天地玄黄\par
+$\sqrt[三]{8}$
 \end{codemo}
 % \iffalse
 %</example>
@@ -2233,7 +2234,8 @@ English 中文字体
 %   directly in math mode.
 %   When it is on, such a character is set in the CJK font of a math family
 %   of its own instead of being looked up in the math font, so a character in
-%   a superscript or a fraction takes the size of that math style.
+%   a superscript, a fraction, or the degree of a radical takes the size of
+%   that math style.
 %   Enable it with |\LuaCJKsetup{CJKmath = true}| or with the package option
 %   |CJKmath = true|.
 %   Such a character takes the font of the math version, as \tn{mathversion}
@@ -2285,7 +2287,8 @@ English 中文字体
 %<*example>
 % \fi
 \begin{codemo}
-$ 天地玄黄 $ and 天地玄黄
+$ 天地玄黄 $ and 天地玄黄\par
+$\sqrt[三]{8}$
 \end{codemo}
 % \iffalse
 %</example>
@@ -9960,9 +9963,15 @@ end
 % \end{macro}
 %
 % \begin{macro}[int]{rewrite_noad}
+% \changes{v0.1.4}{2026/12/06}{A CJK character in the degree of a radical,
+%   such as the index of \cs{sqrt}|[三]{8}|, is set in the CJK math font, and
+%   one with \keys{CJKmath} off raises the warning.}
 % Point the nucleus of one noad at the math family of its CJK family, or at
 % the first fallback family that has the character, and recurse into the sub
 % lists of its numerator, denominator, superscript, and subscript.
+% A radical keeps its degree in a field of its own, which \tn{Uroot} fills:
+% the single character of |\sqrt[三]{8}| is a math character there, and a
+% longer degree is a sub list, so that field is walked as well.
 % A \tn{mathchoice} is not a noad: its four branches are math lists of their
 % own, so they are walked in place of a nucleus.
 % The family number comes from the attribute \TeX\ set for the current group,
@@ -10020,7 +10029,7 @@ local function rewrite_noad (noad, enabled, family)
     return
   end
   rewrite_field(noad.nucleus, noad, on, family)
-  for _, field in ipairs({ "num", "denom", "sup", "sub" }) do
+  for _, field in ipairs({ "num", "denom", "sup", "sub", "degree" }) do
     rewrite_field(noad[field], noad, on, family)
   end
 end
@@ -10052,9 +10061,9 @@ M.warned_cjk_math = M.warned_cjk_math or false
 % Warn once when a CJK character appears in math mode while the feature
 % is off.
 % \begin{macro}[int]{find_cjk_math}
-% Search a math list, including its sub lists and the four branches of a
-% \tn{mathchoice}, for a character that would be moved to a CJK family, which
-% is what \cs{is_cjk_math} answers.
+% Search a math list, including its sub lists, the four branches of a
+% \tn{mathchoice}, and the degree of a radical, for a character that would be
+% moved to a CJK family, which is what \cs{is_cjk_math} answers.
 %    \begin{macrocode}
 local function find_cjk_math (head)
   local cur = head
@@ -10075,10 +10084,15 @@ local function find_cjk_math (head)
         end
       end
     end
-    for _, field in ipairs({ "num", "denom", "sup", "sub" }) do
+    for _, field in ipairs({ "num", "denom", "sup", "sub", "degree" }) do
       local sub = cur[field]
-      if sub and sub.id == SUB_MLIST and find_cjk_math(sub.head) then
-        return true
+      if sub then
+        if (sub.id == MATH_CHAR or sub.id == MATH_TEXT_CHAR)
+           and is_cjk_math(sub.char, settings_of(cur)) then
+          return true
+        elseif sub.id == SUB_MLIST and find_cjk_math(sub.head) then
+          return true
+        end
       end
     end
     cur = cur.next
