@@ -11579,7 +11579,7 @@ end
 % \end{macro}
 %
 % \begin{macro}[int]{kind}
-% \changes{v0.1.4}{2026/12/07}{The \keys{skip} of a decoration reads a
+% \changes{v0.1.4}{2026/12/06}{The \keys{skip} of a decoration reads a
 %   character with the font of its glyph, so a symbol that a legacy font
 %   encodes as a punctuation slot keeps its rule: the arrow of a formula is
 %   slot 0x21 of its math font and is no exclamation mark.}
@@ -12206,7 +12206,7 @@ end
 % \end{macro}
 %
 % \begin{macro}[int]{replace_pair}
-% \changes{v0.1.4}{2026/12/07}{The pieces of a rule take the stretch and the
+% \changes{v0.1.4}{2026/12/06}{The pieces of a rule take the stretch and the
 %   shrink of the text they cover, so a \tn{hfill} inside a decorated span
 %   stretches the rule with the text instead of moving the rule pieces away
 %   from it.}
@@ -13219,7 +13219,7 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 %   accepts \keys{subtract} (inset at both ends) and \keys{skip} (leave out
 %   the punctuation). \cs{CJKsout} strikes at \texttt{height = 0.3em}, through
 %   the middle of a CJK glyph; \texttt{0.5ex} gives the Latin position.}
-% \changes{v0.1.4}{2026/12/07}{A bare \keys{subtract} keeps at most a quarter
+% \changes{v0.1.4}{2026/12/06}{A bare \keys{subtract} keeps at most a quarter
 %   of the decorated span on either side, so the rule keeps at least half of
 %   it and a line that holds one character is still underlined; a length is
 %   taken as written.}
