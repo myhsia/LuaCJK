@@ -747,6 +747,25 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   rule-based decoration must keep the whole invariant.  A piece whose leader
   box holds nothing but one rule gets a rule of zero width, which `\leaders`
   fills to the width of the glue.
+- **A piece of a rule takes the stretch and the shrink of the text it
+  covers.**  `lua-ul` books the whole span's dimensions on the leaders glue,
+  and a share by width (`stretch * piece_width / w`) is right only where every
+  glue of the span stretches alike: a `\hfill` holds all of the stretch at the
+  fill order, so the share put half of it into a piece of ordinary text and
+  drew that piece's rule into the blank while the text beside it stayed bare
+  (`decoration01`, the `\hfill` test).  `piece_dims` sums the dimensions of
+  the nodes of one interval per order, and a piece carries the order its own
+  text asks for, so \TeX\ sets it with the ratio that text gets.  A glue of no
+  width is the boundary in front of a character and is counted once, by the
+  interval that ends where it stands, unless it stands at the end of the span,
+  where it belongs to the text after the span.  The last piece of the pair's
+  order takes the rounding residue.
+- **`skip` reads a character with the font of its glyph.**  A code point below
+  U+0100 in a legacy font is a slot, not a character: the arrow of a formula
+  is slot 0x21 of `cmsy10`, and a classification by the code point alone reads
+  it as an exclamation mark and cuts it out of the rule (`decoration01`, the
+  math test).  `kind` passes the font on to `LuaCJK.punct_class`, which asks
+  `is_slot`; every caller that has a glyph has to do the same.
 - **A decoration's underline type keeps the color, the font size, and the
   settings entry it was built with.**  `luacolor` colors a rule by attribute,
   and `lua-ul` puts the attributes of the built box on every leader it inserts,
