@@ -769,8 +769,10 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   that measure a span (`segments`, `insert_dots`, `hide_text`) step over the two
   nodes at once.  Counting the leaders glue alone ended the walk at the first
   nested decoration, so an outer `\CJKunderdot` found no character to dot and a
-  `\CJKunderline[hidden]` hid nothing; `hide_text` drops the pair whole, because
-  the ink of the inner decoration is covered by the hidden span.
+  `\CJKunderline[hidden]` hid nothing; `hide_text` drops a nested pair whole when
+  it belongs to another call, whose ink the hidden span covers, and keeps one
+  that carries the same settings entry — the second line of a double rule — so
+  `\CJKunderdblline[hidden]` keeps both of its lines.
   A hidden span also covers the nodes of no advance at its end, which the width
   of the pair cannot count: past that width the walk goes on over a node that
   carries the call's settings entry or continues the `lua-ul` span of the last
