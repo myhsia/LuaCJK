@@ -103,6 +103,18 @@
 \setbox\nobreakspacebox=\hbox{中~中}
 \setbox\latinspacebox=\hbox{a\ b}
 
+% An explicit space at the start of a paragraph, and one in a formula: the
+% control space is a spacer there, while a space token is ignored.
+\newbox\startspacebox
+\newbox\startspacevbox
+\newbox\startspacelinebox
+\newbox\mathspacebox
+\newbox\mathnobreakbox
+\setbox\startspacebox=\vbox{\hsize=90pt \noindent 中中中中。\par \ 中中}
+\setbox\startspacevbox=\vbox{\unvbox\startspacebox \global\setbox\startspacelinebox=\lastbox}
+\setbox\mathspacebox=\hbox{$\mathsurround=0pt a\ b$}
+\setbox\mathnobreakbox=\hbox{$a~b$}
+
 % The color change puts a whatsit between the space and the character.
 \newbox\tildelatinbox
 \newbox\colortildelatinbox
@@ -165,6 +177,18 @@
 \TEST{an explicit space between Latin characters is unchanged}{
   \report{\number\latinspacebox}
   \TYPE{latin: \the\wd\latinspacebox}
+}
+
+\TEST{an explicit space begins a paragraph with its advance}{
+  \report{\number\startspacelinebox}
+  \TYPE{line: \the\wd\startspacelinebox}
+}
+
+\TEST{an explicit space keeps its advance in a formula}{
+  \report{\number\mathspacebox}
+  \report{\number\mathnobreakbox}
+  \TYPE{explicit: \the\wd\mathspacebox}
+  \TYPE{nobreakspace: \the\wd\mathnobreakbox}
 }
 
 \TEST{a color change does not hide an explicit space}{
