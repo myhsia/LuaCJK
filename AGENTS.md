@@ -60,7 +60,7 @@ Entry points:
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
 | `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.4`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua`, a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
-| `testfiles/NN.lvt` + `.tlg` | 82 regression tests and their baselines, one pair per feature |
+| `testfiles/NN.lvt` + `.tlg` | 83 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
 | `scripts/extract-changes.lua` | a Lua port of ctex-kit's `scripts/extract-changes.py`: it turns the `\changes` entries of a `.dtx` into the markdown list of `CHANGELOG.md`.  It takes explicit file names, understands `\keys`, `\oarg` and `\marg`, writes UTF-8 with LF, collapses only ASCII whitespace, and names the forge repository of the release link with `--repo`.  It also exports `newest` and `announcement`, which `build.lua` calls to turn the newest section of that changelog into the CTAN announcement; `--newest <changelog>` prints that section, which is how the release workflow composes the GitHub release notes |
@@ -633,6 +633,18 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   record, and `apply_kinsoku`, `apply_check_single`, and `apply_fixed_widths`
   each read it.  Without the check a fixed-width style gives a mark a second
   compensating kern in a table cell or a parbox, which squeezes the text.
+- **The letterspacing callback is installed late, so a second pass orders its
+  kern.**  \keys{LetterSpace} and \texttt{KernFactor} are \pkg{luaotfload} font
+  features, and \pkg{luaotfload} installs its \texttt{pre\_linebreak\_filter}
+  callback when the first letterspaced font is *defined*, which is after
+  \pkg{LuaCJK} installed its own pass; its kern node therefore stands behind the
+  \keys{CJKglue}.  \TeX\ keeps a kern that follows the glue of a break, so the
+  next line began with the letterspacing and was indented, while \pkg{xeCJK}
+  sets no such node.  `letterspace_order` moves a kern of a letterspaced font in
+  front of the glue it follows, and `place_letterspace` re-appends that pass at
+  |\begin{document}| and at the end of every font declaration, so it runs after
+  \pkg{luaotfload}'s callback; a \cs{CJKfontspec} in the middle of the document
+  reaches the same hook (`letterspace01`).
 - **A hang is bracketed at a glue break, and the boundaries without a glue are
   bracketed by hand.**  `hang_bounds` adds the hang to the glue a line breaks
   at, which covers every wrapped line; the first line of a paragraph and a line
@@ -1006,7 +1018,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite, the manual and the ctex integrations
-l3build check           # ~3 min, 82 tests, both test runs
+l3build check           # ~3 min, 83 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack
