@@ -576,7 +576,12 @@ reader here; `fontloader` would be exact too, but `to_table` costs a second and
 a hundred megabytes on a CJK collection.  `hang01` pins the pair and the fit,
 `boundw01` the amount, and `punct01` the compressed style.
 
-Suspension stops at the edge of the material.  `Verb` keeps the interior alone —
+Suspension stops at the edge of the material, and it stops the adjustments, not
+the font.  `pre_shaping` and the math pass read the character whatever the
+`disabled` attribute holds, so a suspended run still takes the CJK font; that is
+what lets `LuaCJK-listings` suspend a whole listing from `OutputBox` and still
+have the formula of a `mathescape` escape set, subscript included (`listings04`).
+`Verb` keeps the interior alone —
 no compression, no hang, no inter-character glue — but the boundary between the
 run and the text around it takes what the two classes give, through the same
 `boundary_spec` the ordinary boundary uses: a `\verb` beside a CJK character is
@@ -1129,7 +1134,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 85 tests, CI on every push
+l3build check                       # 86 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 l3build install-guide               # install-latex-guide-zh-cn, CI, Linux
@@ -1151,6 +1156,7 @@ decorations and the paragraph `CJKfilltwosides` joins), `settingsscope01`
 `nobreak04` (a prohibiting penalty and the boundary glue),
 `nobreak05` (a penalty inside the span, the math break the report read),
 `listings01` (glyph order and columns inside a listing), `listings02`
-(the colour of every character around a token boundary), `ctex01`, the class test that
+(the colour of every character around a token boundary), `listings04` (a CJK
+character in a `mathescape` formula), `ctex01`, the class test that
 shows the engine file is reached through `engine = luacjk`, and `ctex02`,
 which traps the `CJKfntef` refusal by overriding `\msg_critical:nn`.
