@@ -279,7 +279,11 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    The break points it reads are the glue the package inserted and the source
    spaces; a glue the document wrote is read as well when it carries the
    `nobreak` attribute, which is how a `\quad` or an `\hspace` inside
-   `\LuaCJKnobreak` keeps its place on the line (`nobreak03`).
+   `\LuaCJKnobreak` keeps its place on the line (`nobreak03`).  A penalty is a
+   break point of its own: a formula in the span carries one after each binary
+   operator and each relation, so a marked penalty there is raised to `10000`
+   on the node itself, since inserting another penalty in front of it cannot
+   cancel a priced one (`nobreak05`).
    A break is forbidden when the material on both sides of it lies in one span,
    or when a node the document wrote carries the mark; the identifier of a span
    is its own, so two `\LuaCJKnobreak` arguments beside each other keep the break
@@ -386,7 +390,7 @@ Seventeen attributes carry the per-node state; all are read through
 | `xecglue` | whether the CJK/Latin glue is suppressed at this space |
 | `inserted` | marks the nodes LuaCJK created, so they are not examined twice |
 | `disabled` | `\LuaCJKdisable` state |
-| `nobreak` | identifier of the outermost break-prohibited span (`\LuaCJKnobreak`, and `1` for `\LuaCJKVerbAddon`): a break whose two sides carry the same value is forbidden, and so is a break at a glue or kern the document wrote inside a span; a mark a node inherits from the character in front of it is a decoration's record and not a prohibition |
+| `nobreak` | identifier of the outermost break-prohibited span (`\LuaCJKnobreak`, and `1` for `\LuaCJKVerbAddon`): a break whose two sides carry the same value is forbidden, and so is a break at a glue, kern, or penalty the document wrote inside a span; a mark a node inherits from the character in front of it is a decoration's record and not a prohibition |
 | `settings` | number of the option snapshot that applies to this node |
 | `attached` | the character is a joiner or a variation selector, so `drop_orphans` removes what shaping left of it |
 | `char` | the character a glyph carried before the text was shaped: read back through `char_of` when shaping left the glyph with a private-use code point, and through `typed_char` for every mark, so a mark is the group and the class the document typed |
@@ -1119,7 +1123,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 83 tests, CI on every push
+l3build check                       # 84 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 l3build install-guide               # install-latex-guide-zh-cn, CI, Linux
@@ -1139,6 +1143,7 @@ decorations and the paragraph `CJKfilltwosides` joins), `settingsscope01`
 (a group that closes before `\par`), `nobreak01`/`nobreak02` (penalties),
 `nobreak03` (the penalty field of a discretionary),
 `nobreak04` (a prohibiting penalty and the boundary glue),
+`nobreak05` (a penalty inside the span, the math break the report read),
 `listings01` (glyph order and columns inside a listing), `listings02`
 (the colour of every character around a token boundary), `ctex01`, the class test that
 shows the engine file is reached through `engine = luacjk`, and `ctex02`,
