@@ -1,0 +1,99 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{LuaCJK}
+\setCJKmainfont{LXGWNeoZhiSong.ttf}
+
+\directlua{
+  local HLIST, VLIST, PENALTY = node.id("hlist"), node.id("vlist"),
+    node.id("penalty")
+  local function collect (n, pens)
+    while n do
+      if n.id == PENALTY then
+        table.insert(pens, tostring(n.penalty))
+      elseif n.id == HLIST or n.id == VLIST then
+        collect(n.head, pens)
+      end
+      n = n.next
+    end
+  end
+  report = function (b, tag)
+    local lines, l = 0, b.head
+    while l do
+      if l.id == HLIST then
+        lines = lines + 1
+      end
+      l = l.next
+    end
+    local pens = {}
+    collect(b.head, pens)
+    texio.write_nl("term and log",
+      tag .. " LINES " .. lines .. " PENALTIES " .. table.concat(pens, ","))
+  end
+}
+
+\def\reportbox#1{\directlua{report(tex.box[0], "#1")}}
+\def\narrow#1#2{\setbox0=\vbox{\hsize=#1 \raggedright #2\par}}
+
+\begin{document}
+
+\START
+
+\TEST{a formula breaks after a binary operator}{
+  \narrow{1.5em}{$a+b$}
+  \reportbox{binary}
+}
+
+\TEST{LuaCJKnobreak forbids that break}{
+  \narrow{1.5em}{\LuaCJKnobreak{$a+b$}}
+  \reportbox{binary-marked}
+}
+
+\TEST{a formula breaks after a relation}{
+  \narrow{1.5em}{$a=b$}
+  \reportbox{relation}
+}
+
+\TEST{LuaCJKnobreak forbids that break as well}{
+  \narrow{1.5em}{\LuaCJKnobreak{$a=b$}}
+  \reportbox{relation-marked}
+}
+
+\TEST{a penalty the argument writes is a break of its own}{
+  \narrow{3em}{aaaaaa\penalty50 bbbbbb}
+  \reportbox{written}
+}
+
+\TEST{LuaCJKnobreak forbids that one too}{
+  \narrow{3em}{\LuaCJKnobreak{aaaaaa\penalty50 bbbbbb}}
+  \reportbox{written-marked}
+}
+
+\TEST{a penalty behind the argument keeps its price}{
+  \narrow{3em}{\LuaCJKnobreak{aaaaaa}\penalty50 bbbbbb}
+  \reportbox{behind}
+}
+
+\TEST{a forced break inside the argument is a break of its own}{
+  \narrow{2em}{aaaa\break bbbb}
+  \reportbox{forced}
+}
+
+\TEST{LuaCJKnobreak forbids that one as well}{
+  \narrow{2em}{\LuaCJKnobreak{aaaa\break bbbb}}
+  \reportbox{forced-marked}
+}
+
+\TEST{the formula of the report keeps its place in the sentence}{
+  \narrow{3em}{总计$a+b$}
+  \reportbox{mwe-plain}
+}
+
+\TEST{LuaCJKnobreak keeps it there}{
+  \narrow{3em}{\LuaCJKnobreak{总计$a+b$}}
+  \reportbox{mwe}
+}
+
+\END
+
+\end{document}
