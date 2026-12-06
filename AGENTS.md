@@ -399,8 +399,11 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   writes with `\ ` or `~` and a space from the source reach the spacing pass as
   the same `spaceskip` glue with the same dimensions, so no node comparison can
   tell them apart; `\ ` and `\nobreakspace` therefore set the
-  `explicit_space` attribute around the space token, and `handle_source_space`
-  leaves a marked glue as it stands.  Both are protected, which is what keeps
+  `explicit_space` attribute around the control space, and `handle_source_space`
+  leaves a marked glue as it stands.  The space is not written as a space
+  token, which TeX ignores in vertical and math mode; the control space is a
+  spacer, so `\ ` also begins a paragraph and keeps its space in a formula
+  (`tex_space:D`).  Both are protected, which is what keeps
   an `\edef` or a `\write` carrying one token, and `\space` is deliberately not
   marked, because it is the form messages use and it has to expand.  The
   aliasing restores the catcode of the space inside a group, since `expl3`

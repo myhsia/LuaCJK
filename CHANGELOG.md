@@ -1,5 +1,6 @@
 ## [LuaCJK-v0.1.4](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.4)
 
+- An explicit `\ ` or `\nobreakspace` that begins a paragraph starts it with the space, and inside a formula it keeps the space.
 - A box that holds nothing has no class whatever its dimensions, so `\phantom` keeps the advance of its argument without taking glue on either side: it no longer spaces the text around it, and a line no longer breaks at it.
 
 ## [LuaCJK-v0.1.3](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.3)

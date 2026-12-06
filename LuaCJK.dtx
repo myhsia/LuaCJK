@@ -3487,12 +3487,20 @@ abc汉字abc
 % \changes{v0.0.3}{2026/11/19}{An explicit |\ | or \tn{nobreakspace} between
 %   two CJK characters keeps its advance: a space from the source is retimed
 %   to the inter-character glue, and one the document wrote itself is not.}
+% \changes{v0.1.4}{2026/12/06}{An explicit |\ | or \tn{nobreakspace} that
+%   begins a paragraph starts it with the space, and inside a formula it keeps
+%   the space.}
 % The space the document asked for is marked.
 % The node level cannot tell the two apart: a source space and |\ | reach
 % the spacing pass as the same \texttt{spaceskip} glue with the same
 % dimensions, so the mark is the only thing that separates them.
-% |\ | and \tn{nobreakspace} become a group around the space token, and
+% |\ | and \tn{nobreakspace} become a group around the control space, and
 % |~| reaches the second through \tn{nobreakspace}.
+% The space is not written as a space token: \TeX{} ignores one in vertical
+% mode, which would drop an explicit space that begins a paragraph, and
+% ignores one in math mode, which would drop the space of a formula as well.
+% The control space is a spacer, which begins a paragraph and appends its
+% glue in a formula, and \tn{tex_space:D} is that primitive.
 % Both are protected, so an \tn{edef} or an \tn{write} carries them as one
 % token: the body of an \tn{edef} is still the space the document wrote, at
 % the price of a message printed with |\ | showing the control space instead
@@ -3512,7 +3520,7 @@ abc汉字abc
   {
     \group_begin:
       \g_@@_explicit_space_attr = 1 \scan_stop:
-      \char_generate:nn { 32 } { 10 }
+      \tex_space:D
     \group_end:
   }
 \cs_new_protected:Npn \@@_explicit_nobreak_space:
