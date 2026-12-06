@@ -1,0 +1,225 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: a formula breaks after a binary operator
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+binary LINES 2 PENALTIES 700,300,10000
+============================================================
+============================================================
+TEST 2: LuaCJKnobreak forbids that break
+============================================================
+Overfull \hbox (2.35535pt too wide) in paragraph at lines ...
+[]$\OML/cmm/m/it/10 a \OT1/cmr/m/n/10 + \OML/cmm/m/it/10 b$  
+\hbox(6.94444+0.83333)x15.0, glue set - 1.0, direction TLT
+.\localpar
+..\localinterlinepenalty=0
+..\localbrokenpenalty=0
+..\localleftbox=null
+..\localrightbox=null
+.\hbox(0.0+0.0)x0.0, direction TLT
+.\mathon
+.\OML/cmm/m/it/10 a
+.\penalty 10000
+.\glue(\medmuskip) 2.22217 plus 1.11108 minus 2.22217
+.\OT1/cmr/m/n/10 +
+.\penalty 10000
+.\glue(\medmuskip) 2.22217 plus 1.11108 minus 2.22217
+.\OML/cmm/m/it/10 b
+.\mathoff
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+binary-marked LINES 1 PENALTIES 10000,10000,10000
+============================================================
+============================================================
+TEST 3: a formula breaks after a relation
+============================================================
+Overfull \hbox (0.8414pt too wide) in paragraph at lines ...
+[]$\OML/cmm/m/it/10 a \OT1/cmr/m/n/10 = 
+\hbox(4.30554+0.0)x15.0, direction TLT
+.\localpar
+..\localinterlinepenalty=0
+..\localbrokenpenalty=0
+..\localleftbox=null
+..\localrightbox=null
+.\hbox(0.0+0.0)x0.0, direction TLT
+.\mathon
+.\OML/cmm/m/it/10 a
+.\glue(\thickmuskip) 2.77771 plus 2.77771
+.\OT1/cmr/m/n/10 =
+.\penalty 500
+.\glue(\rightskip) 0.0 plus 1.0fil
+relation LINES 2 PENALTIES 500,300,10000
+============================================================
+============================================================
+TEST 4: LuaCJKnobreak forbids that break as well
+============================================================
+Overfull \hbox (7.91077pt too wide) in paragraph at lines ...
+[]$\OML/cmm/m/it/10 a \OT1/cmr/m/n/10 = \OML/cmm/m/it/10 b$  
+\hbox(6.94444+0.0)x15.0, direction TLT
+.\localpar
+..\localinterlinepenalty=0
+..\localbrokenpenalty=0
+..\localleftbox=null
+..\localrightbox=null
+.\hbox(0.0+0.0)x0.0, direction TLT
+.\mathon
+.\OML/cmm/m/it/10 a
+.\penalty 10000
+.\glue(\thickmuskip) 2.77771 plus 2.77771
+.\OT1/cmr/m/n/10 =
+.\penalty 10000
+.\glue(\thickmuskip) 2.77771 plus 2.77771
+.\OML/cmm/m/it/10 b
+.\mathoff
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+relation-marked LINES 1 PENALTIES 10000,10000,10000
+============================================================
+============================================================
+TEST 5: a penalty the argument writes is a break of its own
+============================================================
+Overfull \hbox (3.35999pt too wide) in paragraph at lines ...
+\TU/lmr/m/n/10 bbbbbb  
+\hbox(6.94+0.11)x30.0, direction TLT
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+written LINES 2 PENALTIES 50,300,10000
+============================================================
+============================================================
+TEST 6: LuaCJKnobreak forbids that one too
+============================================================
+Overfull \hbox (33.35999pt too wide) in paragraph at lines ...
+[]\TU/lmr/m/n/10 aaaaaabbbbbb  
+\hbox(6.94+0.11)x30.0, direction TLT
+.\localpar
+..\localinterlinepenalty=0
+..\localbrokenpenalty=0
+..\localleftbox=null
+..\localrightbox=null
+.\hbox(0.0+0.0)x0.0, direction TLT
+.\TU/lmr/m/n/10 a
+.\TU/lmr/m/n/10 a
+.\TU/lmr/m/n/10 a
+.\TU/lmr/m/n/10 a
+.\TU/lmr/m/n/10 a
+.\TU/lmr/m/n/10 a
+.\penalty 10000
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+written-marked LINES 1 PENALTIES 10000,10000
+============================================================
+============================================================
+TEST 7: a penalty behind the argument keeps its price
+============================================================
+Overfull \hbox (3.35999pt too wide) in paragraph at lines ...
+\TU/lmr/m/n/10 bbbbbb  
+\hbox(6.94+0.11)x30.0, direction TLT
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+behind LINES 2 PENALTIES 50,300,10000
+============================================================
+============================================================
+TEST 8: a forced break inside the argument is a break of its own
+============================================================
+Overfull \hbox (2.23999pt too wide) in paragraph at lines ...
+\TU/lmr/m/n/10 bbbb  
+\hbox(6.94+0.11)x20.0, direction TLT
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+forced LINES 2 PENALTIES -10000,300,10000
+============================================================
+============================================================
+TEST 9: LuaCJKnobreak forbids that one as well
+============================================================
+Overfull \hbox (22.23999pt too wide) in paragraph at lines ...
+[]\TU/lmr/m/n/10 aaaabbbb  
+\hbox(6.94+0.11)x20.0, direction TLT
+.\localpar
+..\localinterlinepenalty=0
+..\localbrokenpenalty=0
+..\localleftbox=null
+..\localrightbox=null
+.\hbox(0.0+0.0)x0.0, direction TLT
+.\TU/lmr/m/n/10 a
+.\TU/lmr/m/n/10 a
+.\TU/lmr/m/n/10 a
+.\TU/lmr/m/n/10 a
+.\penalty 10000
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\TU/lmr/m/n/10 b
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+forced-marked LINES 1 PENALTIES 10000,10000
+============================================================
+============================================================
+TEST 10: the formula of the report keeps its place in the sentence
+============================================================
+mwe-plain LINES 2 PENALTIES 300,700,10000
+============================================================
+============================================================
+TEST 11: LuaCJKnobreak keeps it there
+============================================================
+Overfull \hbox (9.57733pt too wide) in paragraph at lines ...
+[]\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 总 计 $\OML/cmm/m/it/10 a \OT1/cmr/m/n/10 + \OML/cmm/m/it/10 b$  
+\hbox(8.23242+0.83333)x30.0, glue set - 1.0, direction TLT
+.\localpar
+..\localinterlinepenalty=0
+..\localbrokenpenalty=0
+..\localleftbox=null
+..\localrightbox=null
+.\hbox(0.0+0.0)x0.0, direction TLT
+.\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 总
+.\penalty 10000
+.\glue 0.0 plus 0.96002
+.\TU/LXGWNeoZhiSong.ttf(0)/m/n/10 计
+.\penalty 10000
+.\glue 3.33298 plus 1.66702 minus 1.111
+.\mathon
+.\OML/cmm/m/it/10 a
+.\penalty 10000
+.\glue(\medmuskip) 2.22217 plus 1.11108 minus 2.22217
+.\OT1/cmr/m/n/10 +
+.\penalty 10000
+.\glue(\medmuskip) 2.22217 plus 1.11108 minus 2.22217
+.\OML/cmm/m/it/10 b
+.\mathoff
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+mwe LINES 1 PENALTIES 10000,10000,10000,10000,10000
+============================================================

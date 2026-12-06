@@ -1317,7 +1317,9 @@ a’a\quad 不亦说乎！
 %   \end{syntax}
 %   把 \meta{text} 保持在一行之内。参数的节点被打上标记，
 %   相邻两个字符之间的断开被禁止，参数里由 \cs{quad} 或
-%   \cs{hspace} 写出的胶也一样；参数与前后文之间的边界属于那段文字，
+%   \cs{hspace} 写出的胶也一样，
+%   公式里二元运算符或关系符后面由 \TeX 定价的断点也一并禁止；
+%   参数与前后文之间的边界属于那段文字，
 %   照旧可以断开，两个相邻的参数是两个整体，它们之间也照旧可以断开。
 %   标记随当前分组结束。
 % \end{function}
@@ -2840,10 +2842,11 @@ a’a\quad 不亦说乎！
 %   \end{syntax}
 %   Keep \meta{text} on one line. The nodes of the argument are marked and the
 %   line-breaking pass forbids a break between two of them, including a glue
-%   the argument writes with \cs{quad} or \cs{hspace}; the boundary between the
-%   argument and the text around it belongs to that text, so it keeps the break
-%   the text offers, and two adjacent arguments are two units for the same
-%   reason. The marking ends with the current group.
+%   the argument writes with \cs{quad} or \cs{hspace} and the break \TeX\
+%   prices after a binary operator or a relation in a formula; the boundary
+%   between the argument and the text around it belongs to that text, so it
+%   keeps the break the text offers, and two adjacent arguments are two units
+%   for the same reason. The marking ends with the current group.
 % \end{function}
 %
 % \iffalse
@@ -4524,6 +4527,9 @@ abc汉字abc
 %   the span around it.}
 % \changes{v0.1.1}{2026/11/26}{The span identifier of \cs{LuaCJKnobreak} ends
 %   its value, so an argument that begins with a digit keeps it.}
+% \changes{v0.1.4}{2026/12/06}{\cs{LuaCJKnobreak} forbids the break at a
+%   penalty inside its argument, so an inline formula there no longer breaks
+%   after a binary operator or a relation.}
 % Keep the argument on one line.
 % The nodes of the argument carry the identifier of the span that encloses
 % them, and a break is forbidden only where the two identifiers agree, so a
@@ -9291,6 +9297,10 @@ M.place_letterspace = place_letterspace
 % the mark is about every break, so a glue that carries it is read as a break
 % point as well, which is what keeps a \cs{quad} or an \cs{hspace} inside the
 % argument on the same line.
+% A penalty is a break point of its own, and a formula in the argument carries
+% one after each binary operator and each relation, so a penalty that stands in
+% the span is raised to 10000; its own mark says where it was created, while a
+% penalty written outside the argument carries none.
 % The mark that counts is the document's own: a break is forbidden when the
 % material on both sides of it lies in one span, or when a node the document
 % wrote carries a mark itself.  The identifier of a span is its own, so two
@@ -9366,6 +9376,23 @@ end
 local function forbid_marked_disc (disc, left)
   if same_break_span(left, next_glyph(disc.next)) then
     disc.penalty = 10000
+  end
+end
+
+%    \end{macrocode}
+% \end{macro}
+% \begin{macro}[int]{forbid_marked_penalty}
+% Forbid the break at a penalty the argument carries.
+% \TeX\ prices a break with a penalty, and a formula in the argument gets one
+% after each binary operator and each relation, so the break there is a node
+% of its own and not a glue the span rule can see.
+% The penalty takes the attribute list in force where it is created, so its own
+% mark says that it stands in the argument; a penalty written after the
+% argument carries none, and one the package inserts is the pass's own work.
+%    \begin{macrocode}
+local function forbid_marked_penalty (pen)
+  if not is_inserted(pen) and pen.penalty < 10000 and no_break_mark(pen) then
+    pen.penalty = 10000
   end
 end
 
@@ -9541,6 +9568,8 @@ local function apply_kinsoku (head)
       last = cur
     elseif cur.id == DISC then
       forbid_marked_disc(cur, last)
+    elseif cur.id == PENALTY then
+      forbid_marked_penalty(cur)
     elseif last and (is_break_point(cur)
                      or (cur.id == GLUE and no_break_mark(cur))) then
       local nxt                             = next_visible(cur.next)
