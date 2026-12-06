@@ -119,9 +119,32 @@
   \showbox0
 }
 
+\TEST{an auto inset keeps half the span of one character}{
+  \setbox0=\hbox{\CJKunderline[subtract = true]{中}}
+  \showbox0
+}
+
+\TEST{an auto inset and a given length of one size stay apart}{
+  \setbox0=\hbox{\CJKunderline[subtract = true]{中}}
+  \showbox0
+  \setbox0=\hbox{\CJKunderline[subtract = 5pt]{中}}
+  \showbox0
+}
+
 \TEST{skip leaves out the punctuation}{
   \setbox0=\hbox{\CJKunderline[skip]{中，文}}
   \TYPE{width: \the\wd0}
+  \showbox0
+}
+
+\TEST{skip reads a math symbol by the font of its glyph}{
+  \setbox0=\hbox{\CJKunderline[skip]{你好$A\to B$}}
+  \showbox0
+}
+
+\TEST{a fill inside the span stretches the rule with it}{
+  \setbox0=\vbox{\hsize = 20em \parindent = 0pt
+    \CJKunderline[skip]{甲\hfill 乙，丙}\par}
   \showbox0
 }
 
