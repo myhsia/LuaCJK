@@ -307,6 +307,17 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
 the measure (see "The punctuation model"), so nothing has to be adjusted after
 the lines are packed.
 
+`letterspace_order` is a second `pre_linebreak_filter` callback, outside
+`process`.  luaotfload installs its letterspacing callback lazily, when the
+first font that carries `LetterSpace` or `KernFactor` is defined, so it lands
+*after* `LuaCJK.spacing` and inserts its kern behind the inter-character glue;
+at a line break TeX keeps a kern that follows the glue, which indented the next
+line while xeCJK does not.  `place_letterspace` moves the callback to the end
+(at `\begin{document}` and after every font declaration, since the definition
+is what enables letterspacing), and the pass moves such a kern in front of the
+glue it follows; the width, the break opportunity, and the penalty in front of
+the glue are untouched (`letterspace01`).
+
 The `hyphenate` callback is the one that runs *inside* the line breaker:
 `\TeX` inserts the hyphens of a word there, after `pre_linebreak_filter` has
 already placed the prohibitions, so `M.hyphenate` hyphenates through
@@ -1108,7 +1119,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 82 tests, CI on every push
+l3build check                       # 83 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 l3build install-guide               # install-latex-guide-zh-cn, CI, Linux

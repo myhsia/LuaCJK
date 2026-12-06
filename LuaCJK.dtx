@@ -294,6 +294,10 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %   luacjk|; like \pkg{ctex}'s own backend it refuses \pkg{CJKfntef} and
 %   points at \pkg{LuaCJKfntef}.}
 % \changes{v0.0.1}{2026/11/05}{Refuse to load with \pkg{luatexja}.}
+% \changes{v0.1.4}{2026/12/06}{A font's \keys{LetterSpace} no longer indents a
+%   line: the kern that letterspacing adds stands in front of the
+%   \keys{CJKglue} it follows, so a break at the glue discards it with the glue
+%   and the first character of a line sits at the edge.}
 
 % \title{\bfseries
 %   \pkg{LuaCJK} 宏包\\
@@ -4906,6 +4910,7 @@ abc汉字abc
     \prop_gput:NnV \g_@@_font_feature_prop {#1} \l_@@_feature_tl
     \prop_gput:Nnn \g_@@_font_name_prop {#1} {#3}
     \@@_register_family:n {#1}
+    \@@_place_letterspace:
   }
 %    \end{macrocode}
 % \begin{macro}[int]{\@@_build_features:n}
@@ -5927,6 +5932,7 @@ abc汉字abc
         \l_@@_fallback_key_tl \l_@@_tmpa_tl
     \group_end:
     \@@_refresh_fallbacks:
+    \@@_place_letterspace:
   }
 %    \end{macrocode}
 % \end{macro}
@@ -6253,6 +6259,22 @@ abc汉字abc
 \bool_gset_true:N \g_@@_lua_loaded_bool
 %    \end{macrocode}
 %
+% \begin{macro}[int]{\@@_place_letterspace:}
+% Put the pass that orders the letterspacing kern after
+% \pkg{luaotfload}'s letterspacing callback.
+% That callback is installed lazily, when the first letterspaced font is
+% defined, so a font declared in the preamble or in the document can leave our
+% pass in front of it; the hook at |\begin{document}| and each font command
+% below put the pass back at the end.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_place_letterspace:
+  {
+    \bool_if:NT \g_@@_lua_loaded_bool
+      { \lua_now:e { LuaCJK.place_letterspace() } }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[int]{\@@_detect_shaping:}
 % Ask the module whether \pkg{luaotfload} offers the callback that runs before
 % shaping, and record the answer for the two places that depend on it: the
@@ -6322,6 +6344,7 @@ abc汉字abc
     \@@_reset_family:
     \@@_update_font:
     \g_@@_font_attr = \g_@@_fontid_int
+    \@@_place_letterspace:
   }
 \@@_load_local_config:
 \hook_gput_code:nnn { package / listings / after } { LuaCJK }
@@ -9138,6 +9161,103 @@ end
 %    \end{macrocode}
 % \end{macro}
 %
+% \begin{macro}[int]{letterspaced}
+% Whether a glyph is set in a font that letterspacing applies to.
+% \pkg{fontspec}'s \keys{LetterSpace} and its \keys{KernFactor} are
+% \pkg{luaotfload} font features, and the factor is recorded in the font's
+% properties; a font without one was never letterspaced.
+%    \begin{macrocode}
+local function letterspaced (g)
+  local f = font.getfont(g.font)
+  local p = f and f.properties
+  if not p then
+    return false
+  end
+  local factor = p.kerncharacters
+  return factor ~= nil
+     and (factor == "max" or (tonumber(factor) or 0) ~= 0)
+end
+
+%    \end{macrocode}
+% \end{macro}
+% \begin{macro}[int]{letterspace_order}
+% Move the kern of \pkg{luaotfload}'s letterspacing in front of the glue it
+% follows.
+% \pkg{luaotfload} installs its letterspacing callback on
+% \texttt{pre\_linebreak\_filter} lazily, when the first letterspaced font is
+% defined, which is after this package has installed its own pass; the kern it
+% inserts before a glyph therefore stands behind the \keys{CJKglue}, and a
+% line that breaks at that glue keeps the kern at its start.
+% Moving the kern in front of the glue leaves the width alone and puts the
+% blank on the previous line, where the break discards it, while the glue keeps
+% its break opportunity and the penalty in front of it.
+% Only a kern of subtype 0 that belongs to a letterspaced font is moved; a
+% kern the document wrote, an italic correction, and the kerns this package
+% inserts between two marks are left where they are.
+%    \begin{macrocode}
+local function letterspace_order (head)
+  local n = head
+  while n do
+    if n.id == GLUE and n.subtype == 0 and is_inserted(n)
+       and n.next and n.next.id == KERN and n.next.subtype == 0
+    then
+      local kern, glyph = n.next, n.next.next
+      if glyph and glyph.id == GLYPH and letterspaced(glyph) then
+        local before = n.prev
+        n.next       = glyph
+        glyph.prev   = n
+        kern.prev    = before
+        if before then
+          before.next = kern
+        else
+          head = kern
+        end
+        kern.next = n
+        n.prev    = kern
+        n = glyph
+      end
+    end
+    n = n.next
+  end
+  return head
+end
+
+M.letterspace_order = letterspace_order
+
+%    \end{macrocode}
+% \end{macro}
+% \begin{macro}[int]{place_letterspace}
+% Put the pass after \pkg{luaotfload}'s letterspacing callback, which the
+% lazy registration can have added after this package's own callbacks.
+% Nothing is moved until that callback exists, and only once: registering a
+% letterspaced font is what installs it, so a document that never letterspaces
+% anything keeps the pass in the order it was given at load, and the second
+% call has nothing to put in order.
+%    \begin{macrocode}
+local letterspace_placed =
+  luatexbase.in_callback("pre_linebreak_filter", "luaotfload.letterspace")
+
+local function place_letterspace ()
+  if letterspace_placed
+     or not luatexbase.in_callback("pre_linebreak_filter",
+       "luaotfload.letterspace")
+  then
+    return
+  end
+  if luatexbase.in_callback("pre_linebreak_filter", "LuaCJK.letterspace") then
+    luatexbase.remove_from_callback("pre_linebreak_filter",
+      "LuaCJK.letterspace")
+  end
+  luatexbase.add_to_callback("pre_linebreak_filter", letterspace_order,
+    "LuaCJK.letterspace")
+  letterspace_placed = true
+end
+
+M.place_letterspace = place_letterspace
+
+%    \end{macrocode}
+% \end{macro}
+%
 % \TeX\ may break at glue, at kern, and at a discretionary. The first two are
 % places where \pkg{LuaCJK} inserts its own nodes, so after building the list a
 % second pass puts a penalty 10000 in front of every break opportunity that
@@ -11230,8 +11350,10 @@ end
 %
 % The callbacks are registered in this order: the font substitution, which
 % \pkg{luaotfload} calls from its own handler before it shapes a list; the
-% spacing, which runs on both lists; the math; and the hyphenation, which is
-% the only one that runs inside the line breaker rather than around it.
+% spacing, which runs on both lists; the letterspacing, which
+% \pkg{luaotfload} adds lazily and is kept last; the math; and the
+% hyphenation, which is the only one that runs inside the line breaker rather
+% than around it.
 % The substitution is registered only when \pkg{luaotfload} has the callback;
 % without it, \texttt{process} applies the font after shaping instead.
 %    \begin{macrocode}
@@ -11242,6 +11364,8 @@ end
 luatexbase.add_to_callback("pre_linebreak_filter",
   M.pre_linebreak, "LuaCJK.spacing")
 luatexbase.add_to_callback("hpack_filter", M.hpack, "LuaCJK.spacing")
+luatexbase.add_to_callback("pre_linebreak_filter",
+  M.letterspace_order, "LuaCJK.letterspace")
 luatexbase.add_to_callback("pre_mlist_to_hlist_filter",
   M.pre_mlist_to_hlist, "LuaCJK.math")
 luatexbase.add_to_callback("hyphenate", M.hyphenate, "LuaCJK.hyphenate")
