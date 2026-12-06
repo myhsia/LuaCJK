@@ -6,6 +6,9 @@
 - `\LuaCJKnobreak` forbids the break at a penalty inside its argument, so an inline formula there no longer breaks after a binary operator or a relation.
 - A box that holds nothing has no class whatever its dimensions, so `\phantom` keeps the advance of its argument without taking glue on either side: it no longer spaces the text around it, and a line no longer breaks at it.
 - A CJK character in the degree of a radical, such as the index of `\sqrt[三]{8}`, is set in the CJK math font, and one with `CJKmath` off raises the warning.
+- The `skip` of a decoration reads a character with the font of its glyph, so a symbol that a legacy font encodes as a punctuation slot keeps its rule: the arrow of a formula is slot 0x21 of its math font and is no exclamation mark.
+- The pieces of a rule take the stretch and the shrink of the text they cover, so a `\hfill` inside a decorated span stretches the rule with the text instead of moving the rule pieces away from it.
+- A bare `subtract` keeps at most a quarter of the decorated span on either side, so the rule keeps at least half of it and a line that holds one character is still underlined; a length is taken as written.
 - The double rule keeps both of its lines under `hidden`: the two lines are one call, so hiding the text does not take the second line with it.
 
 ## [LuaCJK-v0.1.3](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.3)
