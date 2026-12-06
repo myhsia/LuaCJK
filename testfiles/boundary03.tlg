@@ -56,21 +56,35 @@ LIST: ga glue 218235/109117/72745/13 gb
 latin: 13.89pt
 ============================================================
 ============================================================
-TEST 10: a color change does not hide an explicit space
+TEST 10: an explicit space begins a paragraph with its advance
+============================================================
+LIST: id9 box 983040 glue 218235/109117/72745/13 g中 glue 655360/0/0/0 g中 pen 10000 glue 0/65536/0/15 glue 0/0/0/9
+line: 90.0pt
+============================================================
+============================================================
+TEST 11: an explicit space keeps its advance in a formula
+============================================================
+LIST: id11 ga glue 218235/109117/72745/13 gb id11
+LIST: id11 ga pen 10000 glue 218235/109117/72745/13 gb id11
+explicit: 12.90755pt
+nobreakspace: 12.90755pt
+============================================================
+============================================================
+TEST 12: a color change does not hide an explicit space
 ============================================================
 LIST: g中 pen 10000 glue 218235/109117/72745/13 id8 gA id8
 plain: 20.83pt
 colored: 20.83pt
 ============================================================
 ============================================================
-TEST 11: a color change does not hide a source space
+TEST 13: a color change does not hide a source space
 ============================================================
 LIST: g中 glue 655360/0/0/13 id8 g中 id8
 plain: 30.0pt
 colored: 30.0pt
 ============================================================
 ============================================================
-TEST 12: an empty box does not separate the two sides of a boundary
+TEST 14: an empty box does not separate the two sides of a boundary
 ============================================================
 LIST: g中 box 0 glue 655360/0/0/0 g文
 LIST: g中 glue 655360/0/0/13 box 0 g文
@@ -85,7 +99,7 @@ LIST: g中 glue 0/0/0/13 box 0 glue 218235/109117/72745/13 g文
 kept: 23.33pt
 ============================================================
 ============================================================
-TEST 13: an empty box in front of Latin text keeps the source space
+TEST 15: an empty box in front of Latin text keeps the source space
 ============================================================
 LIST: g中 glue 218235/109117/72745/13 box 0 gA
 LIST: g中 glue 218235/109117/72745/13 gA
