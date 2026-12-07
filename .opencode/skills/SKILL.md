@@ -126,8 +126,11 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    instead of becoming the inter-character glue (`boundary03`).  A whatsit,
    mark, insertion, or adjustment between that glue and the next character is
    passed over, so the color change `\textcolor` inserts does not hide the
-   space and no second glue joins it; a penalty ends the search because it has
-   its own rule.
+   space and no second glue joins it; a penalty that prohibits the break is
+   passed over as well, so the space in front of it is still the boundary when
+   a whatsit or an empty box comes between the penalty and the character
+   (`boundary03`).  Only a smaller penalty, which prices the break, and a
+   discretionary end the search.
    A space that a text font command moved across the italic correction is put
    back into the source-space class before the walk: `\textbf` and its siblings
    save the skip in front of them, `\unskip` it, apply the italic correction and
@@ -218,7 +221,10 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    end the run: the glue goes *after* it, where the prohibition still covers
    the break the glue offers, so `中文\nobreak ABC` keeps its `CJKecglue` and
    a source space in front of the penalty is converted with the penalty moved
-   in front of it (`nobreak04`).  A lower penalty prices a break instead, and
+   in front of it (`nobreak04`).  A whatsit or an empty box between the
+   penalty and the character does not hide that space either, so the inline
+   anchor `hyperref` writes for `\hypertarget` keeps the spacing of the text
+   it follows (`boundary03`).  A lower penalty prices a break instead, and
    the glue would give that place a second break at no cost, so a priced
    penalty stays a barrier.  The character on each side is read from the
    visible node, not from the glue's predecessor, so a whatsit or a penalty

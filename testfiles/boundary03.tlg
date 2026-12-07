@@ -106,3 +106,17 @@ LIST: g中 glue 218235/109117/72745/13 gA
 with box: 20.83pt
 direct: 20.83pt
 ============================================================
+============================================================
+TEST 16: a prohibiting penalty does not end the boundary behind a box
+============================================================
+LIST: g中 pen 10000 glue 655360/0/0/13 box 0 g文
+anchored: 30.0pt
+LIST: g中 glue 655360/0/0/13 g中
+direct: 30.0pt
+LIST: g中 pen 10000 glue 218235/109117/72745/13 box 0 gA
+anchored: 20.83pt
+LIST: g中 glue 218235/109117/72745/13 gA
+direct: 20.83pt
+LIST: g中 pen 10000 glue 327680/0/0/0 gA
+no space: 22.5pt
+============================================================
