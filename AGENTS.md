@@ -414,7 +414,13 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   A whatsit, a mark, an insertion, or an adjustment between the space and the
   next character is passed over, so the color change `\textcolor` inserts does
   not hide the space: it stays the boundary, and no second glue joins it
-  (`boundary03`).  A penalty ends that search, because it has its own rule.
+  (`boundary03`).  A penalty that prohibits the break is passed over as well,
+  so a source space behind a run of text-free nodes and that penalty is still
+  the boundary: the space becomes the glue and the penalty moves in front of
+  it, where it still forbids the break the glue offers, so the inline anchor
+  `hyperref` writes for `\hypertarget` no longer doubles the `CJKecglue` in
+  front of it (`boundary03`).  A smaller penalty prices the break and a
+  discretionary is opaque, so each of the two ends the search.
 - **A node of no advance does not end a run, so a space beside it is the
   boundary's space.**  `skippable` is `transparent_node` plus a box that
   `box_visible` rejects; `handle_boundary` walks back over it to the glue in

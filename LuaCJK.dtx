@@ -8434,6 +8434,9 @@ end
 % A penalty that prohibits the break is passed over the same way, because the
 % glue of that boundary belongs after it; a smaller penalty, and a
 % discretionary, end the run.
+% The source space in front of such a penalty is read as the boundary as well,
+% so a whatsit or a box that occupies no advance between the penalty and the
+% character does not hide it.
 % \begin{macro}[int]{handle_boundary}
 % \changes{v0.0.1}{2026/11/11}{A mark keeps its break opportunity beside
 %   suspended text: the boundary glue at a mark has no width.}
@@ -8457,6 +8460,12 @@ end
 %   between: the space in front of the box becomes the inter-character glue, so
 %   an \cs{mbox} between two CJK characters takes no \keys{CJKglue} of its own,
 %   and two spaces on either side of it are one space.}
+% \changes{v0.1.4}{2026/12/07}{A penalty that prohibits the break no longer
+%   ends the boundary search when a node that carries no text comes between it
+%   and the character: the source space behind such a run is still the
+%   boundary, and the penalty moves in front of it, so the inline anchor
+%   \pkg{hyperref} writes for \tn{hypertarget} no longer doubles the
+%   \keys{CJKecglue} in front of it.}
 % Decide what to do at the boundary between two visible nodes.
 % Only source-generated glue is a candidate for replacement;
 % other glue is left alone, and a discretionary is opaque, so neither is
@@ -8473,7 +8482,12 @@ end
 % A whatsit, a mark, an insertion, or an adjustment between that space and the
 % character is passed over: a color change in front of the character does not
 % hide the space, which stays the boundary and is never joined by a second
-% glue.  A penalty ends that search, because it has a boundary rule of its own.
+% glue.  A penalty that prohibits the break is passed over as well, so the
+% space in front of it is still the boundary when a whatsit or a box that
+% occupies no advance comes between the penalty and the character: the space
+% becomes the glue and the penalty moves in front of it, where it still forbids
+% the break the glue offers.  A smaller penalty prices the break and a
+% discretionary is opaque, so each of the two ends the search.
 % A box that occupies no advance is passed over the same way, so a source space
 % in front of an empty box is the boundary of the characters the box stands
 % between, and no glue is spliced behind the box.
@@ -9033,6 +9047,32 @@ end
 
 %    \end{macrocode}
 % \end{macro}
+% \begin{macro}[int]{move_penalty_before}
+% Move a penalty that prohibits the break in front of the glue it must
+% protect.  \TeX\ reads the penalty that stands immediately in front of a
+% glue, so a prohibition covers the break of that glue only from there; the
+% nodes between the two keep their order behind the glue, so nothing visible
+% moves.
+%    \begin{macrocode}
+local function move_penalty_before (prev_visible, penalty, glue)
+  local before = prev_visible
+  while before and before.next ~= glue do
+    before = before.next
+  end
+  local pred = glue
+  while pred and pred.next ~= penalty do
+    pred = pred.next
+  end
+  if not before or not pred then
+    return
+  end
+  pred.next    = penalty.next
+  before.next  = penalty
+  penalty.next = glue
+end
+
+%    \end{macrocode}
+% \end{macro}
 %    \begin{macrocode}
 local function handle_boundary (head, prev, prev_visible, prev_end,
                                 cur, start_class, settings)
@@ -9066,50 +9106,31 @@ local function handle_boundary (head, prev, prev_visible, prev_end,
       return handle_source_space(
         head, prev, prev_visible, prev_end, cur, start_class, settings)
     end
-  elseif prev and prev.id == PENALTY then
-    if prev.penalty >= 10000 then
-      local space, before = nil, nil
-      local n = prev_visible
-      while n and n ~= prev do
-        local nxt = n.next
-        if nxt and nxt.id == GLUE and nxt.subtype == SPACESKIP then
-          space, before = nxt, n
-          break
-        end
-        n = nxt
-      end
-      if space then
-        head = handle_source_space(
-          head, space, prev_visible, prev_end, cur, start_class, settings)
-        local pred = before
-        local m    = space
-        while m and m ~= prev do
-          pred = m
-          m    = m.next
-        end
-        pred.next   = prev.next
-        before.next = prev
-        prev.next   = space
-        return head
-      end
-      return insert_boundary_glue(
-        head, prev, prev_visible, prev_end, cur, start_class, settings)
-    end
   elseif prev and prev.id == DISC then
-  elseif prev and skippable(prev) then
-    local n = prev
-    while n and n.id ~= PENALTY and skippable(n) do
+    return head
+  elseif prev and (prev.id == PENALTY or skippable(prev)) then
+    -- every penalty of this run prohibits the break: the pass that calls this
+    -- function drops prev_visible at a smaller one
+    local n, penalty = prev, nil
+    while n and skippable(n) do
+      if n.id == PENALTY then
+        penalty = n
+      end
       n = n.prev
     end
     if n and n.id == GLUE then
-      if not is_inserted(n) then
-        return handle_source_space(
-          head, n, prev_visible, prev_end, cur, start_class, settings)
+      if is_inserted(n) then
+        return head
+      end
+      head = handle_source_space(
+        head, n, prev_visible, prev_end, cur, start_class, settings)
+      if penalty then
+        move_penalty_before(prev_visible, penalty, n)
       end
       return head
     end
     return insert_boundary_glue(
-      head, prev, prev_visible, prev_end, cur, start_class, settings)
+      head, penalty or prev, prev_visible, prev_end, cur, start_class, settings)
   else
     return insert_boundary_glue(
       head, prev, prev_visible, prev_end, cur, start_class, settings)
