@@ -84,6 +84,9 @@ jobs:
       - name: Check the guide facts
         run: bash scripts/check-docs.sh
 
+      - name: Fetch the changelog extractor
+        run: bash scripts/get-extract-changes.sh
+
       - name: CHANGELOG.md must be up to date
         run: |
           l3build changelog

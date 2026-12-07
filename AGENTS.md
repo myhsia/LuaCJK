@@ -59,25 +59,24 @@ Entry points:
 | --- | --- |
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
-| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.4`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with `scripts/extract-changes.lua`, a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
+| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.4`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor fetched by `scripts/get-extract-changes.sh`, a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
 | `testfiles/NN.lvt` + `.tlg` | 86 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
-| `scripts/extract-changes.lua` | a Lua port of ctex-kit's `scripts/extract-changes.py`: it turns the `\changes` entries of a `.dtx` into the markdown list of `CHANGELOG.md`.  It takes explicit file names, understands `\keys`, `\oarg` and `\marg`, writes UTF-8 with LF, collapses only ASCII whitespace, and names the forge repository of the release link with `--repo`.  It also exports `newest` and `announcement`, which `build.lua` calls to turn the newest section of that changelog into the CTAN announcement; `--newest <changelog>` prints that section, which is how the release workflow composes the GitHub release notes |
-| `scripts/check-extract-changes.sh` | regenerates the six changelogs of `../ctex-kit` with the Lua extractor and compares them byte for byte: exit 0 all identical, 1 a difference, 2 cannot run; `--quiet` prints only the differences |
+| `scripts/get-extract-changes.sh` | fetches the changelog extractor from `myhsia/docext` `main` into `scripts/extract-changes.lua` (gitignored) and validates it with `texlua`; `EXTRACT_CHANGES_SOURCE=<file>` copies a local file instead, and `EXTRACT_CHANGES_URL=<url>` overrides the URL.  CI runs it before the changelog check and before `l3build upload`; a local session runs it once before `l3build changelog` |
 | `scripts/check-charclass.lua` | compares the `CJK_RANGES` table of the `dtx` with `Scripts.txt`: it reports every code point whose script is Han, Hiragana, Katakana, Bopomofo, or Hangul that the table does not list, merging the code points into ranges.  The combining Bopomofo tone marks U+02EA and U+02EB are allowed to stay outside the table.  Exit 0 covered, 1 missing (the ranges are printed), 2 cannot run |
 | `scripts/check-bilingual.lua` | compares the two `documentation` parts of the `dtx`: the ordered structure (environment nesting, the documented objects and their arguments, section levels, list items) and the multiset of interface references (`\cs`, `\keys`, `\pkg`, `\file`, `\env`, `\tn`, `\val`, `\texttt`, `\meta`, `\oarg`, `\marg`, `\parg` and the `|…|` spans), and refuses a part in the wrong order.  Prose and section titles are not compared.  Exit 0 agree, 1 differ (the differences are printed), 2 cannot run |
 | `scripts/check-docs.sh` | compares the facts in the two guides with their sources: the layout table against `git ls-files` (both directions), version, test count, DocStrip blocks, installed file types, attribute and decoration counts, `\RequirePackage` against `DEPENDS.txt` (a package loaded from the listings guard must be `soft`), `DEPENDS.txt` against `.github/tl_packages`, the subset count, the changelog facts (the newest `\changes` version against `build.lua`'s, and its latest date no later than the release date; the first line of `CHANGELOG.md` against the released version), the `\GetIdInfo` version and date against `build.lua`, the ranges of the listings character table against `CJK_RANGES`, and the two languages of the user part through `scripts/check-bilingual.lua`.  A `\RequirePackage` name is resolved to its TeX Live package with `tlmgr search --global --file`, falling back to `expl3 -> l3kernel` and `l3draw -> l3experimental` when `tlmgr` is absent |
 | `scripts/check-test-logs.sh` | reports every TeX error the last `l3build check` left in `build/check/*.log`, one `file:line:text` record per line; exit 0 when every log is clean, 1 when something is printed, 2 when there is no log to read.  The `.tlg` comparison cannot see an error: `nonstopmode` skips the undefined token and the run continues, so a test passes with `! Undefined control sequence` in its log.  Three headlines are expected and allowed, because a test provokes each on purpose: `! OK.` from `\showbox`, the unknown `luaul` key of `fntefopts01`, and the preamble paragraph of `verb02` and `boundary03` |
 | `scripts/triage-issues.sh` | lists the open issues that carry no subsystem label.  The type of an issue is GitHub's native issue type (`Bug`, `Feature`, `Task`), which is not a label, so an issue is reported when none of its labels is one of the twenty-one subsystems.  Exit 0 none left, 1 some reported, 2 cannot ask GitHub (no `gh`, no `jq`, not authenticated, no remote, no network).  `--explain` prints the label an ordered keyword table suggests for every open issue, labelled or not, and exits 0; `--apply` adds the suggestion to each issue that has no subsystem label yet and exits 0, or 2 when GitHub refuses an edit; `--number <n>` restricts the run to one issue, which is what the workflow uses so that two runs cannot race.  The table reads the title only, and an issue that matches no rule is printed as `unclassified` and keeps no label |
-| `scripts/session-check.sh` | the declared session check, a wrapper because a repository may declare one: it runs `check-extract-changes.sh --quiet` and `triage-issues.sh` and prints one summary line for each that needs attention, so the `upkeep` plugin reports both.  Exit 0 silent, 1 with those lines, 2 only when neither part can run |
+| `scripts/session-check.sh` | the declared session check: it runs `triage-issues.sh` and prints one summary line when it needs attention, so the `upkeep` plugin reports it.  Exit 0 silent, 1 with the line, 2 when the check cannot run.  The changelog extractor's comparison against ctex-kit is docext's CI job now |
 | `.github/font-urls.txt` | the Noto CJK release URLs the Linux leg of the `l3build` job downloads for the manual; the hash of the file is the cache key, so changing a URL invalidates the cache |
 | `.github/workflows/test.yaml` | the CI workflow |
 | `.github/workflows/ctan.yaml` | the manual re-upload path: `workflow_dispatch` only, since a release created with the workflow token cannot start a workflow; it checks out the given tag, refuses unless `build.lua`'s version is the tag's, downloads that release's `luacjk-ctan.zip` and runs `l3build upload` |
 | `.github/workflows/release.yaml` | the release itself, on `push` of `LuaCJK-v*`: guards the version against the tag, installs TeX Live and the Noto fonts, runs `l3build ctan`, judges the manual and the archive, uploads to CTAN, and publishes the GitHub release with the same `luacjk-ctan.zip` and `build/doc/LuaCJK.pdf`; a manual run only builds and prints |
 | `.github/workflows/triage.yaml` | labels and types a new issue: on `issues: opened` and `reopened` it runs `scripts/triage-issues.sh --apply --number <n>`, and once a day (`schedule`) it runs `--apply` over every open issue, filling only what is missing; it needs the default token, `issues: write`; an issue the label table cannot place keeps no label, and the session check reports it |
 | `.github/tl_packages` | the package list CI installs; a dependency must be added **or removed** here or the Ubuntu job fails first; the tagged manual and `tagging01` need `latex-lab` and `tagpdf`, and `emoji01` renders `NotoColorEmoji.ttf`, which is `noto-emoji` |
-| `CHANGELOG.md` | user-visible changes, newest first, generated from the `\changes` entries by `l3build changelog` |
+| `CHANGELOG.md` | user-visible changes, newest first, generated from the `\changes` entries by `l3build changelog` after `scripts/get-extract-changes.sh` has fetched the extractor |
 | `CTAN-NOTE.md` | the internal note of the next CTAN upload, read by `l3build upload` and sent verbatim; empty it once that upload is through |
 | `LICENSE` | the LPPL text the meta-comment refers to |
 | `.gitattributes` | `* text=auto`; a Windows checkout is CRLF, so a script that reads a source file normalizes `\r\n` before matching a `\n` |
@@ -373,11 +372,11 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   `\keys{…}`, packages `\pkg{…}`, files `\file{…}`, environments `\env{…}`,
   other literals `\texttt{…}`, and the two argument forms `\oarg{…}` and
   `\marg{…}`; a bracketed option list is written `\cs{cmd}|[key = …]|` so
-  that it stays one code span.  Those are the rules of
-  `scripts/extract-changes.lua`, this repository's own port of ctex-kit's
-  extractor, and it understands `\keys`, `\oarg` and `\marg`, which the
-  original does not.  The line is documentation: written inside `macrocode`,
-  DocStrip copies it into the derived file.
+  that it stays one code span.  Those are the rules of the extractor maintained
+  in `myhsia/docext` (`scripts/extract-changes.lua` there), fetched by
+  `scripts/get-extract-changes.sh`; it understands `\keys`, `\oarg` and
+  `\marg`, which ctex-kit's original does not.  The line is documentation:
+  written inside `macrocode`, DocStrip copies it into the derived file.
 - **New options must reach the settings snapshot.**  A key that describes how
   text is set needs an entry in `DEFAULT_SETTINGS`, a parameter of
   `LuaCJK.new_settings`, a field in the signature string, an argument in
@@ -1044,6 +1043,7 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
 l3build unpack          # ~5 s, regenerates the derived files
 l3build check <name>    # one test, the first thing to run after a change
 l3build save <name>     # rewrite one baseline after an intended change
+bash scripts/get-extract-changes.sh  # once per checkout, fetches the docext extractor
 l3build changelog       # ~2 s, CHANGELOG.md from the dtx \changes entries
 bash scripts/check-docs.sh             # ~1 s, the guide facts against the code
 bash scripts/triage-issues.sh          # ~1 s, open issues with no subsystem label
@@ -1084,10 +1084,9 @@ and nothing in `ctex-*.dtx` is ever written. `l3build install-guide` fetches
 the install-latex-guide-zh-cn repository at its master commit (or
 `GUIDE_SRC=<dir>`), caches it under `build/install-guide-src/<sha>` and copies
 its `.tex` files, so that guide's sources are never written either. `l3build
-changelog` needs no network and no interpreter other than `texlua`: the
-extractor is `scripts/extract-changes.lua`, and `bash
-scripts/check-extract-changes.sh` compares it with the six changelogs of
-ctex-kit.
+changelog` needs no network once `scripts/get-extract-changes.sh` has fetched
+the extractor from docext; the extractor's own comparison with the six
+changelogs of ctex-kit runs in docext's CI, not here.
 
 ## Release
 
@@ -1152,8 +1151,8 @@ manual, not for releasing.
   CTAN's maintainers drop the repeated ones themselves and say there is no
   need to fill in every field.
 - Two fields are read rather than written.
-  `announcement` is built at load time by `scripts/extract-changes.lua` from
-  the newest section of `CHANGELOG.md`: a subject line, then that release's
+  `announcement` is built on first access by the extractor fetched from docext,
+  from the newest section of `CHANGELOG.md`: a subject line, then that release's
   bullets; when the text would pass the field's 8 192 characters it keeps
   whole bullets and closes with a line naming how many are left and where the
   full list is, so the first release announces 41 of its 46 changes and a
@@ -1183,7 +1182,8 @@ manual, not for releasing.
   notes are the newest section of `CHANGELOG.md` — its bullets, without the
   `## [LuaCJK-v…]` heading — followed by a Files and Requirements block the
   workflow appends; `texlua scripts/extract-changes.lua --newest CHANGELOG.md`
-  prints exactly that section, which is what the workflow runs.
+  prints exactly that section, which is what the workflow runs after fetching
+  the extractor.
 The release workflow is now the one place a full build runs: it builds the two
 assets with `l3build ctan`, sends the archive to CTAN and publishes the release
 with the same files.  A local `l3build ctan` is for debugging the manual only.
@@ -1223,10 +1223,11 @@ with the same files.  A local `l3build ctan` is for debugging the manual only.
   that adds or edits one language of the user part moves the PDF by design;
   the evidence is then the identical derived files plus the unchanged text of
   the other language.
-- `bash scripts/check-extract-changes.sh` must print six `IDENTICAL` lines.  It
-  needs a `../ctex-kit` checkout and judges the Lua extractor against ctex-kit's
-  committed changelogs, so a difference means that one of the two moved: run it
-  after touching the extractor and when ctex-kit's script has changed.
+- `bash scripts/get-extract-changes.sh` must print `Wrote
+  scripts/extract-changes.lua`; it fetches the extractor from docext `main`
+  into the gitignored `scripts/extract-changes.lua`.  The extractor's comparison
+  against ctex-kit's six committed changelogs is docext's
+  `scripts/check-extract-changes.sh`, not a check here.
 - `l3build changelog` must leave `git diff --exit-code CHANGELOG.md` clean,
   and `bash scripts/check-docs.sh` checks the changelog facts: the newest
   `\changes` version against `build.lua`'s, its latest date no later than the
@@ -1302,8 +1303,8 @@ with the same files.  A local `l3build ctan` is for debugging the manual only.
   the build happens when the appearance is the thing under test rather than
   after every change.
 - `bash scripts/session-check.sh` must exit 0 and print nothing: it is the
-  declared session check, and it reports a changelog drift against ctex-kit and
-  any open issue that still has no subsystem label.  `bash
+  declared session check, and it reports any open issue that still has no
+  subsystem label.  `bash
   scripts/triage-issues.sh` lists those issues itself, exit 0 when there are
   none, 1 when there are, and 2 when `gh` cannot ask GitHub.  A change to the
   keyword table is judged by `--explain` over the current board: every issue the
@@ -1321,7 +1322,8 @@ and a third runs on Ubuntu only:
 - `l3build`: install TeX Live (with `wintools.windows` on Windows, for
   `unzip`), then `bash scripts/check-docs.sh` (it calls
   `texlua` for the bilingual check, so it cannot run before the install),
-  then `texlua scripts/check-charclass.lua`, then `l3build changelog` and a
+  then `texlua scripts/check-charclass.lua`, then
+  `bash scripts/get-extract-changes.sh`, then `l3build changelog` and a
   `git diff --exit-code CHANGELOG.md` that fails when the generated file is
   stale, then `l3build check`, then `bash scripts/check-test-logs.sh`, which
   fails on a TeX error in a test log other than the three a test provokes on
