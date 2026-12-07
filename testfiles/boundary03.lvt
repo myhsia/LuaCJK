@@ -129,6 +129,17 @@
 \setbox\boxlatinbox=\hbox{中 \mbox{}A}
 \setbox\plainlatinbox=\hbox{中 A}
 
+% \tn{Hy@raisedlink}, which \pkg{hyperref} writes for an inline anchor, puts a
+% penalty that prohibits the break and a raised box that holds the destination
+% between a source space and the character after it.  The penalty does not end
+% the boundary: the space in front of it is still the glue.
+\newbox\penaltyspacecjkbox
+\newbox\penaltyspacelatinbox
+\newbox\penaltyspacenospacebox
+\setbox\penaltyspacecjkbox=\hbox{中 \penalty10000\hbox{}文}
+\setbox\penaltyspacelatinbox=\hbox{中 \penalty10000\hbox{}A}
+\setbox\penaltyspacenospacebox=\hbox{中\penalty10000\hbox{}A}
+
 \begin{document}
 
 \START
@@ -222,6 +233,19 @@
   \report{\number\plainlatinbox}
   \TYPE{with box: \the\wd\boxlatinbox}
   \TYPE{direct:   \the\wd\plainlatinbox}
+}
+
+\TEST{a prohibiting penalty does not end the boundary behind a box}{
+  \report{\number\penaltyspacecjkbox}
+  \TYPE{anchored: \the\wd\penaltyspacecjkbox}
+  \report{0}
+  \TYPE{direct:   \the\wd0}
+  \report{\number\penaltyspacelatinbox}
+  \TYPE{anchored: \the\wd\penaltyspacelatinbox}
+  \report{\number\plainlatinbox}
+  \TYPE{direct:   \the\wd\plainlatinbox}
+  \report{\number\penaltyspacenospacebox}
+  \TYPE{no space: \the\wd\penaltyspacenospacebox}
 }
 
 \END
