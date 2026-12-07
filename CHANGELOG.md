@@ -5,6 +5,7 @@
 - A CJK character in a formula keeps the CJK math font while the adjustments are suspended: suspension stops the adjustments and not the font selection, so a subscript in the `mathescape` of an `lstlisting` block is set instead of dropping out of it.
 - `\LuaCJKnobreak` forbids the break at a penalty inside its argument, so an inline formula there no longer breaks after a binary operator or a relation.
 - A box that holds nothing has no class whatever its dimensions, so `\phantom` keeps the advance of its argument without taking glue on either side: it no longer spaces the text around it, and a line no longer breaks at it.
+- A penalty that prohibits the break no longer ends the boundary search when a node that carries no text comes between it and the character: the source space behind such a run is still the boundary, and the penalty moves in front of it, so the inline anchor `hyperref` writes for `\hypertarget` no longer doubles the `CJKecglue` in front of it.
 - A CJK character in the degree of a radical, such as the index of `\sqrt[三]{8}`, is set in the CJK math font, and one with `CJKmath` off raises the warning.
 - The `skip` of a decoration reads a character with the font of its glyph, so a symbol that a legacy font encodes as a punctuation slot keeps its rule: the arrow of a formula is slot 0x21 of its math font and is no exclamation mark.
 - The pieces of a rule take the stretch and the shrink of the text they cover, so a `\hfill` inside a decorated span stretches the rule with the text instead of moving the rule pieces away from it.
