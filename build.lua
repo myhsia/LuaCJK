@@ -113,7 +113,18 @@ end
 --]==========================================================================]--
 changelog_repo = maintainid .. "/" .. module
 
-local extract_changes = dofile("scripts/extract-changes.lua")
+local extract_changes
+local function changelog_module()
+  if extract_changes then return extract_changes end
+  local ok, changes_module = pcall(dofile, "scripts/extract-changes.lua")
+  if not ok then
+    print("cannot load scripts/extract-changes.lua; "
+      .. "run scripts/get-extract-changes.sh")
+    return nil
+  end
+  extract_changes = changes_module
+  return extract_changes
+end
 
 local function readfile(path)
   local handle = assert(io.open(path, "rb"))
@@ -123,7 +134,9 @@ local function readfile(path)
 end
 
 local function changelog(names)
-  local errorlevel = extract_changes.main{
+  local changes_module = changelog_module()
+  if not changes_module then return 1 end
+  local errorlevel = changes_module.main{
     typesetfiles[1], "all", "--repo", changelog_repo, "-o", "CHANGELOG.md" }
   if errorlevel ~= 0 then return errorlevel end
   local content = readfile("CHANGELOG.md")
@@ -541,7 +554,7 @@ local function slurp(path)
   return (readfile(path):gsub("%s+$", ""))
 end
 
-uploadconfig        = {
+local ctan_form = {
   pkg          = pkg,
   version      = version .. " " .. date,
   author       = maintainer,
@@ -556,10 +569,23 @@ uploadconfig        = {
   development  = "https://github.com/" .. maintainid,
   topic        = {"chinese", "japanese", "korean", "luatex", "tagged-pdf"},
   note         = slurp("CTAN-NOTE.md"),
-  announcement = extract_changes.announcement{
-    changelog = readfile("CHANGELOG.md"),
-    subject   = module .. " " .. version .. ": " .. summary,
-    url       = repository .. "/blob/main/CHANGELOG.md",
-    limit     = 8192
-  }
 }
+
+-- The announcement is built on first access, so `l3build check`, `doc` and
+-- `ctan` need neither the extractor nor the network; `l3build upload` does.
+setmetatable(ctan_form, {
+  __index = function(form, key)
+    if key ~= "announcement" then return nil end
+    local changes_module = changelog_module()
+    if not changes_module then return nil end
+    local value = changes_module.announcement{
+      changelog = readfile("CHANGELOG.md"),
+      subject   = module .. " " .. version .. ": " .. summary,
+      url       = repository .. "/blob/main/CHANGELOG.md",
+      limit     = 8192
+    }
+    rawset(form, key, value)
+    return value
+  end
+})
+uploadconfig = ctan_form
