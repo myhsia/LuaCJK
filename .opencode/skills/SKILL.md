@@ -37,7 +37,10 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    if one applies, then in a fallback font when the target lacks the glyph
    (the chain is `target_font`); and let a character that attaches to the one
    in front of it — a joiner or a variation selector — follow that font,
-   marked with the `attached` attribute.  Which characters reach that chain is
+   marked with the `attached` attribute.  A Bopomofo tone mark, which is no
+   CJK character, follows the font and the offset of the glyph in front of it
+   as well, and takes the family's font when nothing stands there
+   (`bopomofo01`).  Which CJK characters reach that chain is
    `is_cjk`'s decision: the built-in `CJK_RANGES`, a `\LuaCJKDeclareCharClass`
    declaration, or a declared sub-block.  A block adds its ranges to the CJK
    class, which is what lets a range the table does not list (the circled
@@ -554,7 +557,10 @@ kana), a source space in front of it keeps no advance and no stretch while its
 node stays the break opportunity, and `apply_kinsoku` forbids that break
 whatever `CJLineBreak` and `PunctKinsoku` say.  Both sets are read from
 `LineBreak.txt` when the package is loaded, so `unicode-data` is a hard
-dependency (`kinsoku02`).
+dependency (`kinsoku02`).  The two Bopomofo tone marks are nonstarters by a
+policy of the package, though the file classes them `AL`: `nonstarter_char`
+reads them beside the set, so `M.ns` itself stays the file's property
+(`bopomofo01`).
 
 The five Hangul classes are read from the same file: `JL` (the leading
 consonant), `JV` (the vowel), `JT` (the trailing consonant), and `H2` and `H3`
@@ -1173,7 +1179,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 88 tests, CI on every push
+l3build check                       # 89 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 l3build install-guide               # install-latex-guide-zh-cn, CI, Linux
