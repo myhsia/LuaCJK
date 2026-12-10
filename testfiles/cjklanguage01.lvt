@@ -1,0 +1,105 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage[CJKLanguage = ja]{LuaCJK}
+\setCJKmainfont{LXGWNeoZhiSong.ttf}
+\setCJKfamilyfont{explicit}[Language = Korean]{LXGWNeoZhiSong.ttf}
+
+% Report the OpenType specification of the font of the character in box 0.
+% The language is read from the font's own name, which carries the feature
+% whether or not the font implements the language system.
+\def\lang#1{%
+  \setbox0=\hbox{直}%
+  \directlua{
+    local n = tex.box[0].head
+    while n do
+      if n.id == node.id("glyph") then
+        texio.write_nl("term and log",
+          "LANG " .. "#1" .. " " ..
+          tostring(font.getfont(n.font).name))
+        break
+      end
+      n = n.next
+    end
+  }%
+}
+
+\begin{document}
+
+\START
+
+\TEST{the package option reaches the main family}{
+  \CJKfamily{zhsong}\lang{ja}
+}
+
+\TEST{a family's own Language wins}{
+  \CJKfamily{explicit}\lang{explicit}
+}
+
+\TEST{a traditional tag with a region is ZHH}{
+  \LuaCJKsetup{CJKLanguage = zh-Hant-HK}
+  \setCJKfamilyfont{hongkong}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{hongkong}\lang{zh-Hant-HK}
+}
+
+\TEST{a traditional tag without a region is ZHT}{
+  \LuaCJKsetup{CJKLanguage = zh-Hant-TW}
+  \setCJKfamilyfont{taiwan}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{taiwan}\lang{zh-Hant-TW}
+}
+
+\TEST{a region alone decides the traditional script}{
+  \LuaCJKsetup{CJKLanguage = zh-HK}
+  \setCJKfamilyfont{hongkong2}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{hongkong2}\lang{zh-HK}
+}
+
+\TEST{a simplified tag is ZHS}{
+  \LuaCJKsetup{CJKLanguage = zh-SG}
+  \setCJKfamilyfont{singapore}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{singapore}\lang{zh-SG}
+}
+
+\TEST{Korean is KOR}{
+  \LuaCJKsetup{CJKLanguage = ko}
+  \setCJKfamilyfont{korean}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{korean}\lang{ko}
+}
+
+\TEST{the tag is case-insensitive}{
+  \LuaCJKsetup{CJKLanguage = ZH-hant-tw}
+  \setCJKfamilyfont{lowercase}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{lowercase}\lang{lowercase}
+}
+
+\TEST{a group changes the current family and restores it}{
+  \LuaCJKsetup{CJKLanguage = ko}
+  \setCJKfamilyfont{korean}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{korean}
+  {\LuaCJKsetup{CJKLanguage = zh-Hans}\lang{inside}}
+  \lang{outside}
+}
+
+\TEST{an unknown language warns and clears}{
+  \LuaCJKsetup{CJKLanguage = en}
+  \setCJKfamilyfont{unknown}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{unknown}\lang{en}
+}
+
+\TEST{false clears the language}{
+  \LuaCJKsetup{CJKLanguage = ja}
+  \LuaCJKsetup{CJKLanguage = false}
+  \setCJKfamilyfont{cleared}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{cleared}\lang{false}
+}
+
+\TEST{a Language in the default features wins}{
+  \LuaCJKsetup{CJKLanguage = ja}
+  \defaultCJKfontfeatures{Script = CJK, Language = Korean}
+  \setCJKfamilyfont{defaultlang}{LXGWNeoZhiSong.ttf}
+  \CJKfamily{defaultlang}\lang{default}
+}
+
+\END
+
+\end{document}
