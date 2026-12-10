@@ -116,9 +116,9 @@ changelog_repo = maintainid .. "/" .. module
 local extract_changes
 local function changelog_module()
   if extract_changes then return extract_changes end
-  local ok, changes_module = pcall(dofile, "scripts/extract-changes.lua")
+  local ok, changes_module = pcall(dofile, "scripts/docext-extract-changes.lua")
   if not ok then
-    print("cannot load scripts/extract-changes.lua; "
+    print("cannot load scripts/docext-extract-changes.lua; "
       .. "run scripts/get-extract-changes.sh")
     return nil
   end

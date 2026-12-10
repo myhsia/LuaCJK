@@ -16,4 +16,4 @@ build/
 *.pdf
 *.zip
 .DS_Store
-scripts/extract-changes.lua
+scripts/docext-extract-changes.lua

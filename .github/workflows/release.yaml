@@ -135,7 +135,7 @@ jobs:
 
       - name: Compose the release notes
         run: |
-          texlua scripts/extract-changes.lua --newest CHANGELOG.md > release-notes.md
+          texlua scripts/docext-extract-changes.lua --newest CHANGELOG.md > release-notes.md
           cat >> release-notes.md <<'EOF'
 
           ## Files
