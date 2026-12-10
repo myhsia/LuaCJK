@@ -30,8 +30,9 @@ Noto Serif/Sans CJK SC (a system font, installed by CI's Linux leg from
 family and Zhuque Fangsong for the monospaced text and the fangsong family;
 both come from the `lxgw-fonts` TeX Live package. The tests set their text in
 the LXGW faces — Neo ZhiSong as the main font, with Neo XiHei, WenKai, and
-Zhuque Fangsong — from that same package, so no test depends on Fandol, which
-is obsoleted on CTAN.
+Zhuque Fangsong — from that same package, and the Hangul test takes UnDotum
+from `unfonts-core`, which holds the conjoining jamo; no test depends on
+Fandol, which is obsoleted on CTAN.
 The monospaced family falls back to Noto Serif CJK SC for a character Zhuque
 Fangsong does not hold — the Hangul of the introduction demo is the one case —
 which is why the driver passes `AutoFallBack = true` to LuaCJK: a `codemo`
@@ -60,7 +61,7 @@ Entry points:
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
 | `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.5`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor fetched by `scripts/get-extract-changes.sh`, a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
-| `testfiles/NN.lvt` + `.tlg` | 87 regression tests and their baselines, one pair per feature |
+| `testfiles/NN.lvt` + `.tlg` | 88 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
 | `scripts/get-extract-changes.sh` | fetches the changelog extractor from `myhsia/docext` `main` into `scripts/docext-extract-changes.lua` (gitignored) and validates it with `texlua`; `EXTRACT_CHANGES_SOURCE=<file>` copies a local file instead, and `EXTRACT_CHANGES_URL=<url>` overrides the URL.  CI runs it before the changelog check and before `l3build upload`; a local session runs it once before `l3build changelog` |
@@ -75,7 +76,7 @@ Entry points:
 | `.github/workflows/ctan.yaml` | the manual re-upload path: `workflow_dispatch` only, since a release created with the workflow token cannot start a workflow; it checks out the given tag, refuses unless `build.lua`'s version is the tag's, downloads that release's `luacjk-ctan.zip` and runs `l3build upload` |
 | `.github/workflows/release.yaml` | the release itself, on `push` of `LuaCJK-v*`: guards the version against the tag, installs TeX Live and the Noto fonts, runs `l3build ctan`, judges the manual and the archive, uploads to CTAN, and publishes the GitHub release with the same `luacjk-ctan.zip` and `build/doc/LuaCJK.pdf`; a manual run only builds and prints |
 | `.github/workflows/triage.yaml` | labels and types a new issue: on `issues: opened` and `reopened` it runs `scripts/triage-issues.sh --apply --number <n>`, and once a day (`schedule`) it runs `--apply` over every open issue, filling only what is missing; it needs the default token, `issues: write`; an issue the label table cannot place keeps no label, and the session check reports it |
-| `.github/tl_packages` | the package list CI installs; a dependency must be added **or removed** here or the Ubuntu job fails first; the tagged manual and `tagging01` need `latex-lab` and `tagpdf`, and `emoji01` renders `NotoColorEmoji.ttf`, which is `noto-emoji` |
+| `.github/tl_packages` | the package list CI installs; a dependency must be added **or removed** here or the Ubuntu job fails first; the tagged manual and `tagging01` need `latex-lab` and `tagpdf`, `emoji01` renders `NotoColorEmoji.ttf`, which is `noto-emoji`, and `hangul01` sets its text in `UnDotum.ttf`, which is `unfonts-core` |
 | `CHANGELOG.md` | user-visible changes, newest first, generated from the `\changes` entries by `l3build changelog` after `scripts/get-extract-changes.sh` has fetched the extractor |
 | `CTAN-NOTE.md` | the internal note of the next CTAN upload, read by `l3build upload` and sent verbatim; empty it once that upload is through |
 | `LICENSE` | the LPPL text the meta-comment refers to |
@@ -354,6 +355,17 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   and `PunctKinsoku` say (`kinsoku02`).  Both line-break sets are read from
   `LineBreak.txt` when the package is loaded, which is why `unicode-data` is a
   hard dependency even though only `CJLineBreak = strict` asks for `CJ`.
+- **The letters of one Hangul syllable stay together.**  UAX #14 rule LB26
+  forbids the break between the leading consonant, the vowel and the trailing
+  consonant of one syllable, so `boundary_spec` inserts no glue between them and
+  `handle_source_space` zeroes a source space there; the node stays the break
+  opportunity and `apply_kinsoku` forbids it through `hangul_pair`, which reads
+  `LuaCJK.hangul_joined`.  The classes are `JL`, `JV`, `JT`, `H2` and `H3` of
+  `LineBreak.txt`, read with the `NS` set, so a decomposed syllable is set like
+  the precomposed one even in a font that draws the jamo as three glyphs, while
+  the break between two syllables stays (`hangul01`; the test font is UnDotum
+  from `unfonts-core`, the one face the suite does not take from
+  `lxgw-fonts`).
 - **Every behavior change needs a test.**  Add or extend a `.lvt`, run
   `l3build save <name>`, then read the `.tlg` diff and confirm the numbers are
   the values you designed, not merely "whatever came out". `save` takes bare
@@ -1063,7 +1075,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite, the manual and the ctex integrations
-l3build check           # ~3 min, 87 tests, both test runs
+l3build check           # ~3 min, 88 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack

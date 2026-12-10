@@ -556,6 +556,18 @@ whatever `CJLineBreak` and `PunctKinsoku` say.  Both sets are read from
 `LineBreak.txt` when the package is loaded, so `unicode-data` is a hard
 dependency (`kinsoku02`).
 
+The five Hangul classes are read from the same file: `JL` (the leading
+consonant), `JV` (the vowel), `JT` (the trailing consonant), and `H2` and `H3`
+for a precomposed syllable without and with one.  They are recorded in
+`LuaCJK.hangul` as the class of the code point, because a boundary asks for the
+class of both of its sides, and `hangul_joined` applies rule LB26 of UAX #14:
+no glue is inserted between the two letters of one syllable, and
+`apply_kinsoku` forbids the break at a source space between them, while two
+precomposed syllables keep their inter-character glue and the break between two
+syllables stays.  A decomposed syllable is therefore set like the precomposed
+one even in a font that draws the jamo as three glyphs (`hangul01`, whose font
+is UnDotum from `unfonts-core`).
+
 A mark is spaced by its own advance alone: at a boundary between a mark and
 Latin text the spacing pass inserts a glue of zero width, so the mark's ink
 starts where its advance starts; the node stays a break opportunity, which the
@@ -1161,7 +1173,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 87 tests, CI on every push
+l3build check                       # 88 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 l3build install-guide               # install-latex-guide-zh-cn, CI, Linux

@@ -48,6 +48,8 @@ lualibs
 adobemapping
 noto-emoji
 lxgw-fonts
+# unfonts-core is the Hangul test's font: UnDotum holds the conjoining jamo.
+unfonts-core
 cm-unicode
 tex-gyre
 tex-gyre-math
