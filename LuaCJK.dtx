@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.1.4 2026-12-07 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.1.5 2026-12-10 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -1277,6 +1277,16 @@ a’a\quad 不亦说乎！
 % 把竖排的框围着内容放低，所以它像其他盒子一样按盒内文字加胶，
 % 两侧也为胶提供断行机会。
 %
+% Unicode 的 \texttt{Line\_Break} 属性为 \texttt{NS} 的字符依附于前面的字符：
+% 它们是全角与半角的浊点、半浊点（U+309B、U+309C、U+FF9E、U+FF9F）、
+% 叠字符号之类。
+% 这种字符之前不加胶，所以两端对齐既不会把它与前面的字符拉开，
+% 也不在这里提供断行机会；源码空格处的断行也被禁止，
+% 于是半角假名与它后面的浊点不会被断行拆开。
+% 这个集合在载入宏包时从 \pkg{unicode-data} 宏包集的 \file{LineBreak.txt} 读取，
+% 所以本宏包需要这个宏包集。
+% 这条禁则不属于 \keys{CJLineBreak} 的任何一个模式，\keys{PunctKinsoku} 也不放开它。
+%
 % \begin{keyval}
 %   \item[\keys{CheckSingle}]\val{\TFF}
 %   打开时，末字符是 CJK 的段落的最后两个断行点被设为不可断开，
@@ -1294,8 +1304,7 @@ a’a\quad 不亦说乎！
 %   这个模式只增加禁则，不取消任何禁则。
 %   禁则属于不能起行的那个字符，起作用的是这个字符所在分组的设置。
 %   初始值是 \texttt{normal}，它把这些字符当作其他 CJK 字符。
-%   这个集合从 \pkg{unicode-data} 宏包集的 \file{LineBreak.txt} 读取，
-%   所以严格模式需要这个宏包集。
+%   这个集合从 \pkg{unicode-data} 宏包集的 \file{LineBreak.txt} 读取。
 % \end{keyval}
 %
 % \iffalse
@@ -2803,6 +2812,19 @@ a’a\quad 不亦说乎！
 % lower a vertical frame around their content, so the box takes the glue of the
 % text it holds on both sides, and offers the break that glue gives.
 %
+% A character whose Unicode \texttt{Line\_Break} property is \texttt{NS}
+% belongs to the character in front of it: the fullwidth and halfwidth voiced
+% and semi-voiced sound marks (U+309B, U+309C, U+FF9E, and U+FF9F), the
+% iteration marks, and the like.
+% No glue is inserted in front of such a character, so justification neither
+% pulls it away from the character in front of it nor offers a break there, and
+% a break at a source space in front of it is forbidden, so a halfwidth kana is
+% never split from the sound mark that follows it.
+% The set is read from \file{LineBreak.txt} of the \pkg{unicode-data} bundle
+% when the package is loaded, so the package requires that bundle.
+% The prohibition belongs to neither mode of \keys{CJLineBreak}, and
+% \keys{PunctKinsoku} does not lift it.
+%
 % \begin{keyval}
 %   \item[\keys{CheckSingle}]\val{\TFF}
 %   When on, the last two break points of a paragraph whose final character
@@ -2823,8 +2845,7 @@ a’a\quad 不亦说乎！
 %   the setting of the group that character is set in decides.
 %   The initial value is \texttt{normal}, which treats those characters
 %   like other CJK characters.
-%   The set is read from \file{LineBreak.txt} of the \pkg{unicode-data}
-%   bundle, so the package needs that bundle for the strict mode.
+%   The set is read from \file{LineBreak.txt} of the \pkg{unicode-data} bundle.
 % \end{keyval}
 %
 % \iffalse
@@ -4256,10 +4277,7 @@ abc汉字abc
     CJLineBreak / normal.code:n      =
       { \tl_set:Nn \l_@@_cj_strict_tl { 0 } },
     CJLineBreak / strict.code:n      =
-      {
-        \tl_set:Nn \l_@@_cj_strict_tl { 1 }
-        \@@_load_cj:
-      },
+      { \tl_set:Nn \l_@@_cj_strict_tl { 1 } },
     CJLineBreak         .default:n   = { strict },
     CJKmath             .choice:,
     CJKmath / true      .code:n      =
@@ -6156,14 +6174,14 @@ abc汉字abc
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{macro}[int]{\@@_load_cj:}
-% Read the \texttt{CJ} set from \file{LineBreak.txt} once.
-% The key \keys{CJLineBreak} calls this when it selects \texttt{strict};
-% a second call is cheap because the Lua side remembers that it has read
-% the file.
+% \begin{macro}[int]{\@@_load_breaks:}
+% Read the \texttt{CJ} and \texttt{NS} sets from \file{LineBreak.txt} once.
+% The package calls this when it has been loaded, because the \texttt{NS} rule
+% is in force in every document; a second call is cheap because the Lua side
+% remembers that it has read the file.
 %    \begin{macrocode}
-\cs_new_protected:Npn \@@_load_cj:
-  { \lua_now:e { LuaCJK.load_cj() } }
+\cs_new_protected:Npn \@@_load_breaks:
+  { \lua_now:e { LuaCJK.load_breaks() } }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -6325,7 +6343,10 @@ abc汉字abc
 % \end{macro}
 %
 % Read the package options now that every helper a key code calls exists and
-% the Lua module is loaded, which \keys{CJLineBreak} needs.
+% the Lua module is loaded.
+% The two line-break sets are read here as well, from \file{LineBreak.txt},
+% because the nonstarter prohibition is in force in every document and no key
+% decides it.
 % The hook at |\begin{document}| then settles the family the document starts
 % in: \cs{CJKfamilydefault} follows \cs{CJKrmdefault} when the preamble did
 % not choose it, \keys{LoadLXGW} supplies the LXGW faces when the
@@ -6335,6 +6356,7 @@ abc汉字abc
 % family from the first line instead of waiting for a \tn{normalfont}.
 %    \begin{macrocode}
 \ProcessKeyOptions [ LuaCJK / options ]
+\@@_load_breaks:
 \@@_settings_push:
 \@@_set_normal_spaced_chars:
 \@@_detect_shaping:
@@ -6625,57 +6647,66 @@ end
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}[int]{LuaCJK.cj, LuaCJK.cj_count, LuaCJK.cj_loaded}
+% \begin{variable}[int]{LuaCJK.cj, LuaCJK.ns, LuaCJK.breaks_loaded}
 % \changes{v0.0.1}{2026/11/05}{Provide \keys{CJLineBreak}, which forbids a
 %   line break before the characters whose Unicode \texttt{Line\_Break}
 %   property is \texttt{CJ}.}
-% The characters whose \texttt{Line\_Break} property is \texttt{CJ}
-% (the Japanese small kana and the like), how many there are, and whether
-% the file has been read.
-% The set is read from \file{LineBreak.txt} of the \pkg{unicode-data} bundle
-% only when \keys{CJLineBreak} asks for \texttt{strict}, so a document that
-% keeps the default never pays for the file.
+% \changes{v0.1.5}{2026/12/10}{A character whose Unicode \texttt{Line\_Break}
+%   property is \texttt{NS} belongs to the character in front of it: no glue is
+%   inserted in front of it, so justification cannot pull it away and no break
+%   is offered there, and a break at a source space in front of it is
+%   forbidden, so the halfwidth kana U+FF76 is never split from the voiced
+%   sound mark U+FF9E that follows it.}
+% The characters whose \texttt{Line\_Break} property is \texttt{CJ} (the
+% Japanese small kana and the like) and \texttt{NS} (the nonstarters: the
+% sound marks, the iteration marks, and the like), and whether the file has
+% been read.
+% Both sets are read from \file{LineBreak.txt} of the \pkg{unicode-data} bundle
+% when the package is loaded, because the \texttt{NS} rule is in force in every
+% document: a nonstarter belongs to the character in front of it, and no option
+% lifts that.  The \texttt{CJ} set is only consulted when \keys{CJLineBreak}
+% asks for \texttt{strict}, which is why it is read at the same time rather
+% than on the first use of the key.
 %    \begin{macrocode}
-M.cj        = {}
-M.cj_count  = 0
-M.cj_loaded = false
+M.cj            = {}
+M.ns            = {}
+M.breaks_loaded = false
 
-local function read_cj (data)
-  local set, count = {}, 0
+local function read_breaks (data)
+  local sets = { CJ = M.cj, NS = M.ns }
   for first, last, class in data:gmatch("(%x+)%.%.(%x+)%s*;%s*(%a+)") do
-    if class == "CJ" then
+    local set = sets[class]
+    if set then
       for code = tonumber(first, 16), tonumber(last, 16) do
         set[code] = true
       end
-      count = count + 1
     end
   end
   for code, class in data:gmatch("(%x+)%s*;%s*(%a+)") do
-    if class == "CJ" then
+    local set = sets[class]
+    if set then
       set[tonumber(code, 16)] = true
-      count = count + 1
     end
   end
-  return set, count
 end
 
-function M.load_cj ()
-  if M.cj_loaded then
-    return M.cj_count
+function M.load_breaks ()
+  if M.breaks_loaded then
+    return
   end
-  M.cj_loaded = true
+  M.breaks_loaded = true
   local path = kpse and kpse.find_file and kpse.find_file("LineBreak.txt")
   local file = path and io.open(path)
   if not file then
     texio.write_nl("term and log",
       "Package LuaCJK Warning: LineBreak.txt not found; "
-      .. "CJLineBreak = strict has no effect.")
-    return 0
+      .. "the nonstarter prohibition and CJLineBreak = strict "
+      .. "have no effect.")
+    return
   end
   local data = file:read("*a")
   file:close()
-  M.cj, M.cj_count = read_cj(data)
-  return M.cj_count
+  read_breaks(data)
 end
 
 %    \end{macrocode}
@@ -8633,6 +8664,10 @@ end
 % A run of dashes or ellipses is one unit: the marks are joined without glue,
 % so that justification cannot pull a two-em dash apart, and the absence of a
 % break opportunity replaces the explicit prohibition.
+% A nonstarter takes no glue in front of it for the same reason: it belongs to
+% the character in front of it, so justification must not pull it away and no
+% break is offered there.  The set is the \texttt{NS} property of
+% \file{LineBreak.txt}, which holds the sound marks and the iteration marks.
 % A punctuation mark takes no CJK--Latin advance on either side: the advance
 % of the mark already carries its spacing, and the glue would add a third of
 % an em that the typography does not ask for.
@@ -8666,6 +8701,10 @@ local function long_punct (n)
   return n and n.id == GLYPH and M.charsets.long[char_of(n)] == true
 end
 
+local function nonstarter (n)
+  return n and n.id == GLYPH and M.ns[char_of(n)] == true
+end
+
 local PUNCT_BOUNDARY_GLUE = { width = 0, stretch = 0, shrink = 0 }
 
 local function boundary_spec (prev_visible, prev_end, cur, cur_start, settings)
@@ -8673,6 +8712,9 @@ local function boundary_spec (prev_visible, prev_end, cur, cur_start, settings)
     return nil
   end
   if long_punct(prev_visible) and long_punct(cur) then
+    return nil
+  end
+  if nonstarter(cur) then
     return nil
   end
   local prev_punct = edge_punct(prev_visible, true)
@@ -8956,6 +8998,10 @@ end
 % advance nor a stretch of its own, so a newline in the source cannot space the
 % run apart.  The node stays a break opportunity, and a blank
 % \cs{LuaCJKsetkern} sets between the two marks is kept as its width.
+% A nonstarter is the other exception, and its space keeps nothing at all: the
+% character belongs to the one in front of it, so the node is a break
+% opportunity the kinsoku pass forbids and no advance or stretch is left for
+% justification to use.
 % A space the document wrote with |\ | or \tn{nobreakspace} is not a source
 % space, and the attribute set around it is the only place that says so: the
 % two are the same \texttt{spaceskip} glue, with the same dimensions, until
@@ -8984,6 +9030,10 @@ local function handle_source_space (head, glue, prev_visible, prev_end, cur,
       local kern = pair_kern(prev_visible, cur, settings, style_of(settings))
       if long_punct(prev_visible) and long_punct(cur) then
         glue.width   = kern or 0
+        glue.stretch = 0
+        glue.shrink  = 0
+      elseif nonstarter(cur) then
+        glue.width   = 0
         glue.stretch = 0
         glue.shrink  = 0
       else
@@ -9353,6 +9403,11 @@ M.place_letterspace = place_letterspace
 % the line, so it reads that character's snapshot: a group that selects
 % \texttt{strict} protects the small kana set inside it and no character
 % outside.
+% A nonstarter is a rule of its own and of no option: the character belongs to
+% the one in front of it, so whatever \keys{CJLineBreak} and \keys{PunctKinsoku}
+% say, a break in front of it is forbidden.  The spacing pass gives it no glue,
+% so the rule fires only where a node the package did not write offers a break,
+% which is the source space that pass retimes.
 %    \begin{macrocode}
 %    \end{macrocode}
 % \begin{macro}[int]{no_break_mark}
@@ -9618,13 +9673,14 @@ local function apply_kinsoku (head)
       local next_settings                   = settings_of(next_node)
       local cj                              = next_settings.cj_strict
                                               and next_char and M.cj[next_char]
+      local ns                              = next_char and M.ns[next_char]
       local cur_marked                      = no_break_mark(cur)
                                               and not is_inserted(cur)
       local spaced                          = cur.id == GLUE
                                               and cur.subtype == SPACESKIP
                                               and not is_inserted(cur)
       if nxt and (cur_marked
-                  or same_break_span(last, nxt) or cj
+                  or same_break_span(last, nxt) or cj or ns
                   or (settings.kinsoku
                       and not disabled(last) and not disabled(nxt)
                       and forbids_break(prev_mark, next_mark, settings,

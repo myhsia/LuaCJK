@@ -1,0 +1,159 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{LuaCJK}
+% Neo ZhiSong holds the halfwidth kana and the sound marks these tests read;
+% the probe reads the node list, never the ink.
+\setCJKmainfont{LXGWNeoZhiSong.ttf}
+\LuaCJKsetup{CJKglue=0pt, CJKecglue=0pt}
+
+\def\probe{%
+  \directlua{
+    local n = tex.box[0].head
+    local out = {}
+    while n do
+      if n.id == node.id("penalty") then
+        table.insert(out, "P" .. tostring(n.penalty))
+      elseif n.id == node.id("hlist") then
+        table.insert(out, "B")
+      elseif n.id == node.id("glue") then
+        table.insert(out, "g")
+      elseif n.id == node.id("kern") then
+        table.insert(out, "k")
+      elseif n.id == node.id("glyph") then
+        table.insert(out, "G")
+      end
+      n = n.next
+    end
+    texio.write_nl("term and log", "PROBE " .. table.concat(out, " "))
+  }%
+}
+
+\def\boxwidth#1{%
+  \directlua{
+    texio.write_nl("term and log",
+      "BOXW " .. tostring(tex.box[#1].width))
+  }%
+}
+
+\def\linefirsts#1{%
+  \directlua{
+    local function firstchar(n)
+      local m = n.head
+      while m do
+        if m.id == node.id("glyph") then return m.char end
+        m = m.next
+      end
+    end
+    local function lastchar(n)
+      local m = n.head
+      local last
+      while m do
+        if m.id == node.id("glyph") then last = m.char end
+        m = m.next
+      end
+      return last
+    end
+    local first, last = {}, {}
+    local n = tex.box[#1].head
+    while n do
+      if node.type(n.id) == "hlist" then
+        table.insert(first, tostring(firstchar(n)))
+        table.insert(last, tostring(lastchar(n)))
+      end
+      n = n.next
+    end
+    texio.write_nl("term and log",
+      "LINES " .. table.concat(first, " ") ..
+      " / LAST " .. table.concat(last, " "))
+  }%
+}
+
+% The set is a Unicode property, so the probe reads it rather than a literal
+% count: two code points of the CJK ranges, two halfwidth sound marks, and one
+% character of the set outside the CJK table, against one that is not in it.
+\def\nsuniverse{%
+  \directlua{
+    local out = {}
+    local cps = { 0x309B, 0xFF9E, 0x3005, 0x2049, 0x4E2D }
+    for i, c in ipairs(cps) do
+      out[i] = tostring(c) .. "=" .. tostring(LuaCJK.ns[c] == true)
+    end
+    texio.write_nl("term and log", "NS " .. table.concat(out, " "))
+  }%
+}
+
+\begin{document}
+
+\START
+
+\TEST{a halfwidth sound mark takes no glue in front of it}{
+  \setbox0=\hbox{ｶﾞ}
+  \probe
+}
+
+\TEST{the four sound marks are nonstarters}{
+  \setbox0=\hbox{か゛}
+  \probe
+  \setbox0=\hbox{か゜}
+  \probe
+  \setbox0=\hbox{ｶﾞ}
+  \probe
+  \setbox0=\hbox{ｶﾟ}
+  \probe
+}
+
+\TEST{the reported paragraph keeps the pair on one line}{
+  \begingroup
+    \parindent=0pt \hfuzz=6pt
+    \setbox0=\vbox{\hsize=5pt \rightskip=0pt plus1fil \noindent ｶﾞ\par}
+    \linefirsts{0}
+  \endgroup
+}
+
+\TEST{a source space in front of it keeps no advance}{
+  \setbox0=\hbox{ｶ ﾞ}
+  \probe
+  \boxwidth{0}
+  \setbox0=\hbox{ｶﾞ}
+  \boxwidth{0}
+}
+
+\TEST{a CJK pair still takes its inter-character glue}{
+  \setbox0=\hbox{中中}
+  \probe
+}
+
+\TEST{an iteration mark is a nonstarter too}{
+  \setbox0=\hbox{中々}
+  \probe
+  \setbox0=\hbox{字ゝ}
+  \probe
+}
+
+\TEST{the rule does not depend on the options}{
+  \LuaCJKsetup{CJLineBreak=normal, PunctKinsoku=false}
+  \setbox0=\hbox{ｶ ﾞ}
+  \probe
+  \LuaCJKsetup{CJLineBreak=strict, PunctKinsoku=true}
+  \setbox0=\hbox{ｶ ﾞ}
+  \probe
+}
+
+\TEST{a glue the document asks for does not space the pair}{
+  \begingroup
+    \LuaCJKsetup{CJKglue=10pt}
+    \setbox0=\hbox{ｶﾞ}
+    \boxwidth{0}
+    \setbox0=\hbox{中中}
+    \boxwidth{0}
+  \endgroup
+}
+
+\TEST{the set is the Line Break NS property}{
+  \nsuniverse
+}
+
+\END
+
+\end{document}
