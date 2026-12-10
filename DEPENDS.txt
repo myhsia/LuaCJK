@@ -6,5 +6,5 @@ hard luacolor
 hard l3experimental
 soft listings
 soft fancyvrb
-soft unicode-data
+hard unicode-data
 soft lxgw-fonts
