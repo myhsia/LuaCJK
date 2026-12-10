@@ -1,3 +1,7 @@
+## [LuaCJK-v0.1.5](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.5)
+
+- A character whose Unicode `Line_Break` property is `NS` belongs to the character in front of it: no glue is inserted in front of it, so justification cannot pull it away and no break is offered there, and a break at a source space in front of it is forbidden, so the halfwidth kana U+FF76 is never split from the voiced sound mark U+FF9E that follows it.
+
 ## [LuaCJK-v0.1.4](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.4)
 
 - A font's `LetterSpace` no longer indents a line: the kern that letterspacing adds stands in front of the `CJKglue` it follows, so a break at the glue discards it with the glue and the first character of a line sits at the edge.

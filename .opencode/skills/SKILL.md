@@ -539,12 +539,22 @@ reads a box at the edge that faces the break, so a mark inside a box is seen;
 `first_punct` and `last_punct` return the group, the glyph that carries it, and
 whether a character was found at all.
 `CJLineBreak = strict` adds one rule of its own, from the Unicode
-`Line_Break = CJ` set: those characters may not start a line. The set is read
-from `LineBreak.txt` on the first use of the key, so the default pays nothing
-for it; the key is independent of `PunctKinsoku`. The rule belongs to the
-character that would start the line, so it reads that character's snapshot: a
-group that selects `strict` protects the small kana set inside it and no
-character outside (`cjlinebreak01`).
+`Line_Break = CJ` set: those characters may not start a line. The key is
+independent of `PunctKinsoku`, and the rule belongs to the character that
+would start the line, so it reads that character's snapshot: a group that
+selects `strict` protects the small kana set inside it and no character
+outside (`cjlinebreak01`).
+
+The `Line_Break = NS` set is the other rule read from the same file, and it is
+in force in every document: a nonstarter — the sound marks `U+309B`, `U+309C`,
+`U+FF9E`, `U+FF9F`, the iteration marks and the like — belongs to the
+character in front of it, so `boundary_spec` inserts no glue there at all (a
+break would split the pair, and the stretch would pull the mark away from its
+kana), a source space in front of it keeps no advance and no stretch while its
+node stays the break opportunity, and `apply_kinsoku` forbids that break
+whatever `CJLineBreak` and `PunctKinsoku` say.  Both sets are read from
+`LineBreak.txt` when the package is loaded, so `unicode-data` is a hard
+dependency (`kinsoku02`).
 
 A mark is spaced by its own advance alone: at a boundary between a mark and
 Latin text the spacing pass inserts a glue of zero width, so the mark's ink
@@ -1151,7 +1161,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 86 tests, CI on every push
+l3build check                       # 87 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 l3build install-guide               # install-latex-guide-zh-cn, CI, Linux
