@@ -129,6 +129,16 @@
   \probe
   \setbox0=\hbox{字ゝ}
   \probe
+  \setbox0=\hbox{字ヽ}
+  \probe
+}
+
+\TEST{the reported paragraph keeps the iteration mark on its line}{
+  \begingroup
+    \parindent=0pt \hfuzz=12pt
+    \setbox0=\vbox{\hsize=10pt \rightskip=0pt plus1fil \noindent 時々\par}
+    \linefirsts{0}
+  \endgroup
 }
 
 \TEST{the rule does not depend on the options}{
