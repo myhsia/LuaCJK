@@ -63,7 +63,7 @@ Entry points:
 | `testfiles/NN.lvt` + `.tlg` | 86 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
-| `scripts/get-extract-changes.sh` | fetches the changelog extractor from `myhsia/docext` `main` into `scripts/extract-changes.lua` (gitignored) and validates it with `texlua`; `EXTRACT_CHANGES_SOURCE=<file>` copies a local file instead, and `EXTRACT_CHANGES_URL=<url>` overrides the URL.  CI runs it before the changelog check and before `l3build upload`; a local session runs it once before `l3build changelog` |
+| `scripts/get-extract-changes.sh` | fetches the changelog extractor from `myhsia/docext` `main` into `scripts/docext-extract-changes.lua` (gitignored) and validates it with `texlua`; `EXTRACT_CHANGES_SOURCE=<file>` copies a local file instead, and `EXTRACT_CHANGES_URL=<url>` overrides the URL.  CI runs it before the changelog check and before `l3build upload`; a local session runs it once before `l3build changelog` |
 | `scripts/check-charclass.lua` | compares the `CJK_RANGES` table of the `dtx` with `Scripts.txt`: it reports every code point whose script is Han, Hiragana, Katakana, Bopomofo, or Hangul that the table does not list, merging the code points into ranges.  The combining Bopomofo tone marks U+02EA and U+02EB are allowed to stay outside the table.  Exit 0 covered, 1 missing (the ranges are printed), 2 cannot run |
 | `scripts/check-bilingual.lua` | compares the two `documentation` parts of the `dtx`: the ordered structure (environment nesting, the documented objects and their arguments, section levels, list items) and the multiset of interface references (`\cs`, `\keys`, `\pkg`, `\file`, `\env`, `\tn`, `\val`, `\texttt`, `\meta`, `\oarg`, `\marg`, `\parg` and the `|…|` spans), and refuses a part in the wrong order.  Prose and section titles are not compared.  Exit 0 agree, 1 differ (the differences are printed), 2 cannot run |
 | `scripts/check-docs.sh` | compares the facts in the two guides with their sources: the layout table against `git ls-files` (both directions), version, test count, DocStrip blocks, installed file types, attribute and decoration counts, `\RequirePackage` against `DEPENDS.txt` (a package loaded from the listings guard must be `soft`), `DEPENDS.txt` against `.github/tl_packages`, the subset count, the changelog facts (the newest `\changes` version against `build.lua`'s, and its latest date no later than the release date; the first line of `CHANGELOG.md` against the released version), the `\GetIdInfo` version and date against `build.lua`, the ranges of the listings character table against `CJK_RANGES`, and the two languages of the user part through `scripts/check-bilingual.lua`.  A `\RequirePackage` name is resolved to its TeX Live package with `tlmgr search --global --file`, falling back to `expl3 -> l3kernel` and `l3draw -> l3experimental` when `tlmgr` is absent |
@@ -373,7 +373,7 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   other literals `\texttt{…}`, and the two argument forms `\oarg{…}` and
   `\marg{…}`; a bracketed option list is written `\cs{cmd}|[key = …]|` so
   that it stays one code span.  Those are the rules of the extractor maintained
-  in `myhsia/docext` (`scripts/extract-changes.lua` there), fetched by
+  in `myhsia/docext` (`scripts/docext-extract-changes.lua` there), fetched by
   `scripts/get-extract-changes.sh`; it understands `\keys`, `\oarg` and
   `\marg`, which ctex-kit's original does not.  The line is documentation:
   written inside `macrocode`, DocStrip copies it into the derived file.
@@ -1181,7 +1181,7 @@ manual, not for releasing.
 - The GitHub release attaches `luacjk-ctan.zip` and `LuaCJK.pdf`, and its
   notes are the newest section of `CHANGELOG.md` — its bullets, without the
   `## [LuaCJK-v…]` heading — followed by a Files and Requirements block the
-  workflow appends; `texlua scripts/extract-changes.lua --newest CHANGELOG.md`
+  workflow appends; `texlua scripts/docext-extract-changes.lua --newest CHANGELOG.md`
   prints exactly that section, which is what the workflow runs after fetching
   the extractor.
 The release workflow is now the one place a full build runs: it builds the two
@@ -1224,8 +1224,8 @@ with the same files.  A local `l3build ctan` is for debugging the manual only.
   the evidence is then the identical derived files plus the unchanged text of
   the other language.
 - `bash scripts/get-extract-changes.sh` must print `Wrote
-  scripts/extract-changes.lua`; it fetches the extractor from docext `main`
-  into the gitignored `scripts/extract-changes.lua`.  The extractor's comparison
+  scripts/docext-extract-changes.lua`; it fetches the extractor from docext `main`
+  into the gitignored `scripts/docext-extract-changes.lua`.  The extractor's comparison
   against ctex-kit's six committed changelogs is docext's
   `scripts/check-extract-changes.sh`, not a check here.
 - `l3build changelog` must leave `git diff --exit-code CHANGELOG.md` clean,

@@ -13,7 +13,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 2
 
-target=scripts/extract-changes.lua
+target=scripts/docext-extract-changes.lua
 tmp=$(mktemp) || { echo "cannot create a temporary file" >&2; exit 2; }
 empty=$(mktemp) || { rm -f "$tmp"; echo "cannot create a temporary file" >&2; exit 2; }
 trap 'rm -f "$tmp" "$empty"' EXIT
@@ -22,7 +22,7 @@ if [ -n "${EXTRACT_CHANGES_SOURCE:-}" ]; then
   cp "$EXTRACT_CHANGES_SOURCE" "$tmp" || {
     echo "cannot copy $EXTRACT_CHANGES_SOURCE" >&2; exit 2; }
 else
-  url=${EXTRACT_CHANGES_URL:-https://raw.githubusercontent.com/myhsia/docext/main/scripts/extract-changes.lua}
+  url=${EXTRACT_CHANGES_URL:-https://raw.githubusercontent.com/myhsia/docext/main/scripts/docext-extract-changes.lua}
   command -v curl >/dev/null 2>&1 || {
     echo "curl is not on the path" >&2; exit 2; }
   curl -fsSL "$url" -o "$tmp" || {
