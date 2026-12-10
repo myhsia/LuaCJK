@@ -1,7 +1,9 @@
 ## [LuaCJK-v0.1.5](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.5)
 
 - A character whose Unicode `Line_Break` property is `NS` belongs to the character in front of it: no glue is inserted in front of it, so justification cannot pull it away and no break is offered there, and a break at a source space in front of it is forbidden, so the halfwidth kana U+FF76 is never split from the voiced sound mark U+FF9E that follows it.
+- A Bopomofo tone mark is a nonstarter by the package's own policy: U+02EA and U+02EB take no glue in front of them and may not begin a line, although `LineBreak.txt` classes them `AL` rather than `NS`.
 - A Hangul syllable written as its conjoining jamo stays on one line: no glue is inserted between the leading, the vowel, and the trailing letter of one syllable, so no break is offered there, and a break at a source space between them is forbidden as UAX #14 rule LB26 requires.
+- A Bopomofo tone mark takes the font, and the `Baseline` shift, of the character in front of it, so U+02EA and U+02EB are no longer a missing character in the text font; a mark with nothing in front of it takes the family's font.
 
 ## [LuaCJK-v0.1.4](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.4)
 
