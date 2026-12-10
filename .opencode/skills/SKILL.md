@@ -574,6 +574,33 @@ syllables stays.  A decomposed syllable is therefore set like the precomposed
 one even in a font that draws the jamo as three glyphs (`hangul01`, whose font
 is UnDotum from `unfonts-core`).
 
+`HangulBreak = word` is the one rule that belongs to the word: `apply_kinsoku`
+reads `hangul_word_pair`, which holds when both sides are precomposed
+syllables, and adds the same `10000` penalty it adds for the letters of one
+syllable.  A source space is retimed to the CJK glue by `handle_source_space`
+but keeps the `SPACESKIP` subtype, so the rule skips a glue of that subtype and
+a word boundary stays a break even in `word` mode.  The switch travels in the
+settings snapshot, so a group can ask for it and the text keeps the value it
+was set under (`hangul02`).
+
+`CJKLanguage` is not a pass but a font feature fixed when a family is
+declared.  The tag is parsed on the expl3 side (`@@_parse_language:n`; the
+lowercasing needs `\str_lowercase:f`, because `:n` does not expand the trim
+around its argument), and the normalized tag is mapped to an OpenType
+language: `zh` with `Hans` is ZHS, `Hant` with TW or no region is ZHT,
+`Hant` with HK or MO is ZHH, and `ja` and `ko` are JAN and KOR.  The recorded
+feature list stays the base list: `@@_language_features:` appends
+`Language = <name>` to the scratch list immediately before every
+`\fontspec_gset_family`, so the language can change at a later declaration,
+and `@@_relanguage_family:n` registers the current family again with a local
+property assignment, which is what makes a group's language follow the group.
+An explicit `Language` in the family options or in `\defaultCJKfontfeatures`
+suppresses the appended one.  The fontspec language names contain spaces and
+must be written with `~` in expl3, or the spaces are dropped and fontspec
+rejects `ChineseTraditional`.  The key also fills the two break keys it
+governs, unless the document set them (`_given_bool` beside each), and `ko`
+chooses the word rule of `HangulBreak` (`cjklanguage01`, `cjklanguage02`).
+
 A mark is spaced by its own advance alone: at a boundary between a mark and
 Latin text the spacing pass inserts a glue of zero width, so the mark's ink
 starts where its advance starts; the node stays a break opportunity, which the
@@ -1179,7 +1206,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 89 tests, CI on every push
+l3build check                       # 92 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 l3build install-guide               # install-latex-guide-zh-cn, CI, Linux

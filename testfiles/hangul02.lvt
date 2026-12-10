@@ -1,0 +1,125 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{LuaCJK}
+% UnDotum holds the conjoining jamo and the precomposed syllables these tests
+% read; the probe reads the node list, never the ink.
+\setCJKmainfont{UnDotum.ttf}
+\LuaCJKsetup{CJKglue = 0pt, CJKecglue = 0pt}
+
+\def\probe#1{%
+  \setbox0=\hbox{#1}%
+  \directlua{
+    local n = tex.box[0].head
+    local out = {}
+    local k = 0
+    while n do
+      local tag = nil
+      if n.id == node.id("penalty") then
+        tag = "P" .. tostring(n.penalty)
+      elseif n.id == node.id("glue") then
+        tag = "g"
+      elseif n.id == node.id("kern") then
+        tag = "k"
+      elseif n.id == node.id("glyph") then
+        tag = "G"
+      end
+      if tag then k = k + 1; out[k] = tag end
+      n = n.next
+    end
+    texio.write_nl("term and log", "PROBE " .. table.concat(out, " "))
+  }%
+}
+
+% The first character of every line of box #1.
+\def\linefirsts#1{%
+  \directlua{
+    local function firstchar (n)
+      local m = n.head
+      while m do
+        if m.id == node.id("glyph") then return m.char end
+        m = m.next
+      end
+    end
+    local first = {}
+    local k = 0
+    local n = tex.box[#1].head
+    while n do
+      if node.type(n.id) == "hlist" then
+        k = k + 1
+        first[k] = tostring(firstchar(n))
+      end
+      n = n.next
+    end
+    texio.write_nl("term and log",
+      "LINES " .. tostring(k) .. ": " .. table.concat(first, " "))
+  }%
+}
+
+\begin{document}
+
+\START
+
+\TEST{the initial mode breaks between two syllables}{
+  \probe{가각}
+}
+
+\TEST{word mode forbids that break}{
+  \LuaCJKsetup{HangulBreak = word}
+  \probe{가각}
+}
+
+\TEST{a source space is a break in word mode as well}{
+  \LuaCJKsetup{HangulBreak = word}
+  \probe{가 각}
+}
+
+\TEST{an explicit space is a break in word mode as well}{
+  \LuaCJKsetup{HangulBreak = word}
+  \probe{가\ 각}
+}
+
+\TEST{a CJKspace keeps its break}{
+  \LuaCJKsetup{HangulBreak = word, CJKspace = true}
+  \probe{가 각}
+}
+
+\TEST{the letters of one syllable stay together in both modes}{
+  \LuaCJKsetup{HangulBreak = word}
+  \probe{^^^^1100^^^^1161^^^^11a8}
+}
+
+\TEST{the rule does not depend on PunctKinsoku}{
+  \LuaCJKsetup{HangulBreak = word, PunctKinsoku = false}
+  \probe{가각}
+}
+
+\TEST{the setting is local to the group}{
+  \begingroup
+    \LuaCJKsetup{HangulBreak = word}
+    \probe{가각}
+  \endgroup
+  \probe{가각}
+}
+
+\TEST{the setting travels with the text of a paragraph}{
+  \begingroup
+    \parindent=0pt \hfuzz=20pt
+    \setbox0=\vbox{\hsize=5pt \rightskip=0pt plus1fil
+      \noindent \begingroup\LuaCJKsetup{HangulBreak = word}가각\endgroup\par}
+    \linefirsts{0}
+    \setbox2=\vbox{\hsize=5pt \rightskip=0pt plus1fil
+      \noindent 가각\par}
+    \linefirsts{2}
+  \endgroup
+}
+
+\TEST{syllable mode restores the break}{
+  \LuaCJKsetup{HangulBreak = word}
+  \LuaCJKsetup{HangulBreak = syllable}
+  \probe{가각}
+}
+
+\END
+
+\end{document}
