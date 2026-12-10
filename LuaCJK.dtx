@@ -1287,6 +1287,15 @@ a’a\quad 不亦说乎！
 % 所以本宏包需要这个宏包集。
 % 这条禁则不属于 \keys{CJLineBreak} 的任何一个模式，\keys{PunctKinsoku} 也不放开它。
 %
+% 一个韩文音节分解写成初声、中声与终声时（UAX \#14 的 LB26），
+% 这三个字母之间不加胶，也不提供断行机会：初声之后不断行，
+% 中声之后也不断行，所以分解写法的音节与预组合的音节一样留在一行之内，
+% 而相邻的两个音节之间照常断开。
+% 三个字母的 \texttt{Line\_Break} 属性是 \texttt{JL}、\texttt{JV} 与 \texttt{JT}，
+% 预组合的音节是 \texttt{H2} 或 \texttt{H3}，
+% 这些属性同样在载入宏包时从 \file{LineBreak.txt} 读取。
+% 这条禁则也不属于 \keys{CJLineBreak} 的任何一个模式，\keys{PunctKinsoku} 也不放开它。
+%
 % \begin{keyval}
 %   \item[\keys{CheckSingle}]\val{\TFF}
 %   打开时，末字符是 CJK 的段落的最后两个断行点被设为不可断开，
@@ -2823,6 +2832,19 @@ a’a\quad 不亦说乎！
 % The set is read from \file{LineBreak.txt} of the \pkg{unicode-data} bundle
 % when the package is loaded, so the package requires that bundle.
 % The prohibition belongs to neither mode of \keys{CJLineBreak}, and
+% \keys{PunctKinsoku} does not lift it.
+%
+% A Hangul syllable written as its leading consonant, its vowel, and its
+% trailing consonant (UAX \#14 rule LB26) keeps the three letters together:
+% no glue is inserted between them, so no break is offered there, and a break
+% at a source space between them is forbidden.
+% A decomposed syllable therefore stays on one line as the precomposed one
+% does, while a break between two syllables stays.
+% The \texttt{Line\_Break} classes of the three letters are \texttt{JL},
+% \texttt{JV}, and \texttt{JT}, and those of a precomposed syllable are
+% \texttt{H2} and \texttt{H3}; they are read from \file{LineBreak.txt} when the
+% package is loaded as well.
+% The prohibition is no mode of \keys{CJLineBreak} either, and
 % \keys{PunctKinsoku} does not lift it.
 %
 % \begin{keyval}
@@ -6647,7 +6669,8 @@ end
 %    \end{macrocode}
 % \end{macro}
 %
-% \begin{variable}[int]{LuaCJK.cj, LuaCJK.ns, LuaCJK.breaks_loaded}
+% \begin{variable}[int]{LuaCJK.cj, LuaCJK.ns, LuaCJK.hangul,
+%   LuaCJK.breaks_loaded}
 % \changes{v0.0.1}{2026/11/05}{Provide \keys{CJLineBreak}, which forbids a
 %   line break before the characters whose Unicode \texttt{Line\_Break}
 %   property is \texttt{CJ}.}
@@ -6659,34 +6682,47 @@ end
 %   sound mark U+FF9E that follows it.}
 % The characters whose \texttt{Line\_Break} property is \texttt{CJ} (the
 % Japanese small kana and the like) and \texttt{NS} (the nonstarters: the
-% sound marks, the iteration marks, and the like), and whether the file has
-% been read.
-% Both sets are read from \file{LineBreak.txt} of the \pkg{unicode-data} bundle
-% when the package is loaded, because the \texttt{NS} rule is in force in every
-% document: a nonstarter belongs to the character in front of it, and no option
-% lifts that.  The \texttt{CJ} set is only consulted when \keys{CJLineBreak}
-% asks for \texttt{strict}, which is why it is read at the same time rather
-% than on the first use of the key.
+% sound marks, the iteration marks, and the like), the conjoining Hangul jamo
+% and the precomposed syllables beside them (\texttt{JL}, \texttt{JV},
+% \texttt{JT}, \texttt{H2}, and \texttt{H3}), and whether the file has been
+% read.
+% The two sets are boolean sets, while a Hangul class is recorded in
+% \texttt{LuaCJK.hangul} as the class of the code point, because a boundary
+% asks for the class of both of its sides.
+% Every one of them is read from \file{LineBreak.txt} of the \pkg{unicode-data}
+% bundle when the package is loaded, because the \texttt{NS} rule is in force
+% in every document: a nonstarter belongs to the character in front of it, and
+% no option lifts that.  The \texttt{CJ} set is only consulted when
+% \keys{CJLineBreak} asks for \texttt{strict}, and a Hangul class only when a
+% boundary meets one of the letters, which is why all of them are read at the
+% same time rather than on the first use of a key.
 %    \begin{macrocode}
 M.cj            = {}
 M.ns            = {}
+M.hangul        = {}
 M.breaks_loaded = false
+
+local hangul_class = { JL = true, JV = true, JT = true, H2 = true, H3 = true }
 
 local function read_breaks (data)
   local sets = { CJ = M.cj, NS = M.ns }
-  for first, last, class in data:gmatch("(%x+)%.%.(%x+)%s*;%s*(%a+)") do
+  local function add (code, class)
     local set = sets[class]
     if set then
+      set[code] = true
+    elseif hangul_class[class] then
+      M.hangul[code] = class
+    end
+  end
+  for first, last, class in data:gmatch("(%x+)%.%.(%x+)%s*;%s*(%w+)") do
+    if sets[class] or hangul_class[class] then
       for code = tonumber(first, 16), tonumber(last, 16) do
-        set[code] = true
+        add(code, class)
       end
     end
   end
-  for code, class in data:gmatch("(%x+)%s*;%s*(%a+)") do
-    local set = sets[class]
-    if set then
-      set[tonumber(code, 16)] = true
-    end
+  for code, class in data:gmatch("(%x+)%s*;%s*(%w+)") do
+    add(tonumber(code, 16), class)
   end
 end
 
@@ -6711,6 +6747,41 @@ end
 
 %    \end{macrocode}
 % \end{variable}
+%
+% \begin{macro}[int]{hangul_joined}
+% \changes{v0.1.5}{2026/12/10}{A Hangul syllable written as its conjoining
+%   jamo stays on one line: no glue is inserted between the leading, the vowel,
+%   and the trailing letter of one syllable, so no break is offered there, and
+%   a break at a source space between them is forbidden as UAX \#14 rule LB26
+%   requires.}
+% Whether two characters are two letters of one Hangul syllable, whose break
+% LB26 of UAX \#14 forbids: a leading jamo is joined to a leading jamo, to a
+% vowel, and to a syllable, a vowel or a syllable of the first kind to a vowel
+% or a trailing jamo, and a trailing jamo or a syllable of the second kind to a
+% trailing jamo.
+% The classes are the ones \file{LineBreak.txt} gives: \texttt{JL} for the
+% leading consonant, \texttt{JV} for the vowel, \texttt{JT} for the trailing
+% consonant, and \texttt{H2} and \texttt{H3} for a precomposed syllable without
+% and with one.
+% A break between two syllables is not a break within one, so it stays: two
+% precomposed syllables are in none of these pairs, and a vowel followed by a
+% leading jamo is the pair a syllable boundary makes.
+%    \begin{macrocode}
+local hangul_no_break = {
+  JL = { JL = true, JV = true, H2 = true, H3 = true },
+  JV = { JV = true, JT = true },
+  H2 = { JV = true, JT = true },
+  JT = { JT = true },
+  H3 = { JT = true },
+}
+
+function M.hangul_joined (first, second)
+  local a, b = M.hangul[first], M.hangul[second]
+  return a ~= nil and b ~= nil and hangul_no_break[a][b] == true
+end
+
+%    \end{macrocode}
+% \end{macro}
 %
 % The middle dot, the quotation marks, the horizontal bar, the two dot leader,
 % the ellipses, and the hyphenation point are shared with Latin scripts.
@@ -8668,6 +8739,9 @@ end
 % the character in front of it, so justification must not pull it away and no
 % break is offered there.  The set is the \texttt{NS} property of
 % \file{LineBreak.txt}, which holds the sound marks and the iteration marks.
+% Two letters of one Hangul syllable are a second such pair: the break between
+% them is the one UAX \#14 rule LB26 forbids, so the syllable takes no glue
+% inside it either.
 % A punctuation mark takes no CJK--Latin advance on either side: the advance
 % of the mark already carries its spacing, and the glue would add a third of
 % an em that the typography does not ask for.
@@ -8705,6 +8779,13 @@ local function nonstarter (n)
   return n and n.id == GLYPH and M.ns[char_of(n)] == true
 end
 
+local function hangul_pair (prev, cur)
+  if not (prev and prev.id == GLYPH and cur and cur.id == GLYPH) then
+    return false
+  end
+  return M.hangul_joined(char_of(prev), char_of(cur))
+end
+
 local PUNCT_BOUNDARY_GLUE = { width = 0, stretch = 0, shrink = 0 }
 
 local function boundary_spec (prev_visible, prev_end, cur, cur_start, settings)
@@ -8715,6 +8796,9 @@ local function boundary_spec (prev_visible, prev_end, cur, cur_start, settings)
     return nil
   end
   if nonstarter(cur) then
+    return nil
+  end
+  if hangul_pair(prev_visible, cur) then
     return nil
   end
   local prev_punct = edge_punct(prev_visible, true)
@@ -9002,6 +9086,8 @@ end
 % character belongs to the one in front of it, so the node is a break
 % opportunity the kinsoku pass forbids and no advance or stretch is left for
 % justification to use.
+% The space between two letters of one Hangul syllable keeps nothing for the
+% same reason.
 % A space the document wrote with |\ | or \tn{nobreakspace} is not a source
 % space, and the attribute set around it is the only place that says so: the
 % two are the same \texttt{spaceskip} glue, with the same dimensions, until
@@ -9032,7 +9118,7 @@ local function handle_source_space (head, glue, prev_visible, prev_end, cur,
         glue.width   = kern or 0
         glue.stretch = 0
         glue.shrink  = 0
-      elseif nonstarter(cur) then
+      elseif nonstarter(cur) or hangul_pair(prev_visible, cur) then
         glue.width   = 0
         glue.stretch = 0
         glue.shrink  = 0
@@ -9408,6 +9494,8 @@ M.place_letterspace = place_letterspace
 % say, a break in front of it is forbidden.  The spacing pass gives it no glue,
 % so the rule fires only where a node the package did not write offers a break,
 % which is the source space that pass retimes.
+% The two letters of one Hangul syllable are read the same way, from the
+% classes of UAX \#14 rule LB26.
 %    \begin{macrocode}
 %    \end{macrocode}
 % \begin{macro}[int]{no_break_mark}
@@ -9674,13 +9762,16 @@ local function apply_kinsoku (head)
       local cj                              = next_settings.cj_strict
                                               and next_char and M.cj[next_char]
       local ns                              = next_char and M.ns[next_char]
+      local hj                              = prev_node and next_node
+                                              and hangul_pair(prev_node,
+                                                              next_node)
       local cur_marked                      = no_break_mark(cur)
                                               and not is_inserted(cur)
       local spaced                          = cur.id == GLUE
                                               and cur.subtype == SPACESKIP
                                               and not is_inserted(cur)
       if nxt and (cur_marked
-                  or same_break_span(last, nxt) or cj or ns
+                  or same_break_span(last, nxt) or cj or ns or hj
                   or (settings.kinsoku
                       and not disabled(last) and not disabled(nxt)
                       and forbids_break(prev_mark, next_mark, settings,
