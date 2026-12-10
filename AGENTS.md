@@ -60,8 +60,8 @@ Entry points:
 | --- | --- |
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
-| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.5`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor fetched by `scripts/get-extract-changes.sh`, a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
-| `testfiles/NN.lvt` + `.tlg` | 89 regression tests and their baselines, one pair per feature |
+| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.2.0`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor fetched by `scripts/get-extract-changes.sh`, a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
+| `testfiles/NN.lvt` + `.tlg` | 92 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
 | `scripts/get-extract-changes.sh` | fetches the changelog extractor from `myhsia/docext` `main` into `scripts/docext-extract-changes.lua` (gitignored) and validates it with `texlua`; `EXTRACT_CHANGES_SOURCE=<file>` copies a local file instead, and `EXTRACT_CHANGES_URL=<url>` overrides the URL.  CI runs it before the changelog check and before `l3build upload`; a local session runs it once before `l3build changelog` |
@@ -371,7 +371,33 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   the precomposed one even in a font that draws the jamo as three glyphs, while
   the break between two syllables stays (`hangul01`; the test font is UnDotum
   from `unfonts-core`, the one face the suite does not take from
-  `lxgw-fonts`).
+  `lxgw-fonts`).  `HangulBreak = word` forbids that between-syllable break as
+  well, so a Korean word stays on one line: `apply_kinsoku` adds the penalty
+  when both sides are precomposed syllables, and it skips a glue whose subtype
+  is still `SPACESKIP`, because a source space is retimed to the CJK glue but
+  keeps its subtype, so a word boundary stays a break.  The key is in the
+  settings snapshot and `ko` selects it; `hangul02` pins the word mode beside
+  `hangul01`'s inside-syllable rule.
+- **A CJK language is a font feature chosen when a family is declared.**
+  `CJKLanguage` takes a BCP 47 tag (`zh[-Hans|-Hant][-CN|-SG|-TW|-HK|-MO]`,
+  `ja`, `ko`), lowercases and splits it, and maps it to an OpenType language:
+  ZHS, ZHT, ZHH, JAN, or KOR.  The script decides Hans/Hant; a tag without one
+  takes it from the region (TW/HK/MO traditional, everything else simplified),
+  and a traditional HK/MO tag takes ZHH because no font separates Macao.  The
+  language never enters the recorded feature list
+  (`g_@@_font_feature_prop`): `@@_language_features:` appends
+  `Language = <name>` at every `\fontspec_gset_family`, so a family declared
+  after the key takes it, a family's own `Language` or a
+  `\defaultCJKfontfeatures` one wins, and `@@_relanguage_family:n` can
+  register the current family again with the language now in force — locally,
+  so a group changes the glyphs for its own text only.  The fontspec names with
+  spaces are written with `~` in the expl3 source; a real space is ignored and
+  produces `ChineseTraditional`, which fontspec rejects.  The key also fills
+  only the break keys the document left alone (`ja` sets `CJLineBreak =
+  strict`, `ko` sets `HangulBreak = word`, a Chinese tag resets both), so a
+  "given" flag beside each key is part of the contract.  `cjklanguage01` pins
+  the five mappings, the explicit wins, the group and the clearing;
+  `cjklanguage02` pins the defaults and their precedence.
 - **Every behavior change needs a test.**  Add or extend a `.lvt`, run
   `l3build save <name>`, then read the `.tlg` diff and confirm the numbers are
   the values you designed, not merely "whatever came out". `save` takes bare
@@ -1084,7 +1110,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite, the manual and the ctex integrations
-l3build check           # ~3 min, 89 tests, both test runs
+l3build check           # ~3 min, 92 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack
@@ -1169,7 +1195,7 @@ manual, not for releasing.
   new release edits that table and nothing else.
   `pkg` is `string.lower(module)`, the id the archive's top directory must
   carry, and `version` is the tag's version as written followed by the release
-  date, `v0.1.5 2026-12-10`: CTAN drops the leading `v` when it displays the
+  date, `v0.2.0 2026-12-11`: CTAN drops the leading `v` when it displays the
   record, and its maintainers ask that the date found in the package files be
   repeated there.  `date` is the one source of it, so `scripts/check-docs.sh`
   keeps the record and the `\changes` history in step.

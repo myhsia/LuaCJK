@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.1.5 2026-12-10 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.2.0 2026-12-11 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -190,29 +190,24 @@ The Current Maintainer of this work is **Mingyu Xia**.
 \setmathfont{texgyrepagella-math.otf}
 \NewDocumentCommand \LuaCJKdocsetup { }
   {
-    \LuaCJKsetup{AutoFakeBold = false, AutoFakeSlant = false}
+    \LuaCJKsetup
+      {AutoFakeBold = false, AutoFakeSlant = false, CJKLanguage = zh-Hans}
     \setCJKmainfont[
-      Language   = Chinese Simplified,
       ItalicFont = LXGWWenKaiGBLite-Regular.ttf
     ]{Noto Serif CJK SC}
-    \setCJKsansfont[Language = Chinese Simplified]{Noto Sans CJK SC}
-    \setCJKmonofont[Language = Chinese Simplified]
-      {LXGWZhuqueFangsong-Regular.ttf}
-    \setCJKfamilyfont{zhsong}[Language = Chinese Simplified]
-      {Noto Serif CJK SC}
-    \setCJKfamilyfont{zhhei}[Language = Chinese Simplified]
-      {Noto Sans CJK SC}
-    \setCJKfamilyfont{zhkai}[Language = Chinese Simplified]
-      {LXGWWenKaiGBLite-Regular.ttf}
-    \setCJKfamilyfont{zhfs}[Language = Chinese Simplified]
-      {LXGWZhuqueFangsong-Regular.ttf}
+    \setCJKsansfont{Noto Sans CJK SC}
+    \setCJKmonofont{LXGWZhuqueFangsong-Regular.ttf}
+    \setCJKfamilyfont{zhsong}{Noto Serif CJK SC}
+    \setCJKfamilyfont{zhhei}{Noto Sans CJK SC}
+    \setCJKfamilyfont{zhkai}{LXGWWenKaiGBLite-Regular.ttf}
+    \setCJKfamilyfont{zhfs}{LXGWZhuqueFangsong-Regular.ttf}
   }
 \LuaCJKdocsetup
 \setCJKfallbackfamilyfont{\CJKttdefault}{Noto Serif CJK SC}
 \AddToHook{env/codemo/after}{\LuaCJKdocsetup}
 \usepackage{LuaCJKfntef}
 \LuaCJKsetup{CJKmath = true, LatinPunct = true}
-\setCJKmathfont[Language = Chinese Simplified]{Noto Serif CJK SC}
+\setCJKmathfont{Noto Serif CJK SC}
 \renewcommand \contentsname
   {\texorpdfstring{目录\quad Contents}{目录 Contents}}
 \renewcommand \abstractname {摘要 \texttt\textbar\ Abstract}
@@ -382,7 +377,8 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %   \item \keys{PunctStyle, PunctKinsoku, AllowBreakBetweenPuncts, PunctWidth}
 %   与 \keys{PunctBoundWidth}；
 %   \item \keys{LatinPunct} 与 \keys{CJKmath}；
-%   \item \keys{CheckSingle, WidowPenalty} 与 \keys{CJLineBreak}；
+%   \item \keys{CheckSingle, WidowPenalty}, \keys{CJLineBreak}
+%   与 \keys{HangulBreak}；
 %   \item \keys{AutoFallBack} 与 \keys{Verb}；
 %   \item 两个命令 \cs{LuaCJKCancelSubCJKBlock} 与
 %   \cs{LuaCJKRestoreSubCJKBlock}。
@@ -395,7 +391,8 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %   \item \keys{AutoFakeBold, AutoFakeSlant, EmboldenFactor}
 %   与 \keys{SlantFactor} 在注册字族时起作用；
 %   \item \keys{LocalConfig} 在加载宏包时起作用，
-%   \keys{LoadLXGW} 在 |\begin{document}| 处起作用。
+%   \keys{LoadLXGW} 在 |\begin{document}| 处起作用，
+%   \keys{CJKLanguage} 在声明字体时起作用。
 % \end{itemize}
 % 声明 \cs{LuaCJKDeclareCharClass}、\cs{LuaCJKDeclarePunctClass}、
 % \cs{LuaCJKDeclareSubCJKBlock}、\cs{LuaCJKsetwidth} 与 \cs{LuaCJKsetkern}
@@ -1290,7 +1287,8 @@ a’a\quad 不亦说乎！
 % 一个韩文音节分解写成初声、中声与终声时（UAX \#14 的 LB26），
 % 这三个字母之间不加胶，也不提供断行机会：初声之后不断行，
 % 中声之后也不断行，所以分解写法的音节与预组合的音节一样留在一行之内，
-% 而相邻的两个音节之间照常断开。
+% 而相邻的两个音节之间照常断开；
+% \keys{HangulBreak} 可以选择不让一个词这样断开。
 % 三个字母的 \texttt{Line\_Break} 属性是 \texttt{JL}、\texttt{JV} 与 \texttt{JT}，
 % 预组合的音节是 \texttt{H2} 或 \texttt{H3}，
 % 这些属性同样在载入宏包时从 \file{LineBreak.txt} 读取。
@@ -1314,7 +1312,68 @@ a’a\quad 不亦说乎！
 %   禁则属于不能起行的那个字符，起作用的是这个字符所在分组的设置。
 %   初始值是 \texttt{normal}，它把这些字符当作其他 CJK 字符。
 %   这个集合从 \pkg{unicode-data} 宏包集的 \file{LineBreak.txt} 读取。
+%   \item[\keys{HangulBreak}]\val{word, syllable}: 韩文的断行方式。
+%   \texttt{word} 不在同一个词的两个音节之间断行，所以一个词留在一行之内；
+%   源码里的空格仍是断行点，一个音节内部的字母在两种模式下都不拆开。
+%   \texttt{syllable}（初始值）让相邻的两个音节之间照常断开。
+%   禁则属于断点前面的那个字符，起作用的是它的设置。
+%   \item[\keys{CJKLanguage}]\val{BCP 47 tag, false}:
+%   声明全文的 CJK 排版语言与地区。
+%   语言是 \texttt{zh}、\texttt{ja} 或 \texttt{ko}，
+%   后面可以跟书写系统（\texttt{Hans}、\texttt{Hant}）
+%   和地区（\texttt{TW}、\texttt{HK}、\texttt{MO}、\texttt{CN}、\texttt{SG}）；
+%   标签不区分大小写，多出的子标签忽略。
+%   没有书写系统的中文按地区决定：台湾、香港与澳门是繁体，其余是简体。
+%   这个键在声明字体时起作用，为此后声明的每一个 CJK 字族、子区块与后备字体
+%   加上该语言的 OpenType 特性，字体于是取出自己的地区字形。
+%   它同时给出断行默认值，文档自己设置的键优先：
+%   \begin{center}
+%     \begin{tabular}{@{}lll@{}}
+%       标签 & OpenType 语言 & 断行默认值 \\
+%       \hline
+%       \texttt{zh}, \texttt{zh-Hans}, \texttt{zh-CN}, \texttt{zh-SG}
+%         & Chinese Simplified & \texttt{CJLineBreak = normal} \\
+%       \texttt{zh-Hant}, \texttt{zh-TW}, \texttt{zh-Hant-TW}
+%         & Chinese Traditional & \texttt{CJLineBreak = normal} \\
+%       \texttt{zh-HK}, \texttt{zh-MO}, \texttt{zh-Hant-HK},
+%       \texttt{zh-Hant-MO}
+%         & Chinese Hong Kong & \texttt{CJLineBreak = normal} \\
+%       \texttt{ja} & Japanese & \texttt{CJLineBreak = strict} \\
+%       \texttt{ko} & Korean & \texttt{HangulBreak = word} \\
+%     \end{tabular}
+%   \end{center}
+%   澳门没有单独的字形，\texttt{zh-Hant-MO} 落到香港的那一套。
+%   字体选项里的 \texttt{Language} 与 \cs{defaultCJKfontfeatures} 里的
+%   \texttt{Language} 优先于这个键，所以一个字族可以有自己的语言。
+%   语言在声明字族时确定：
+%   设置 \keys{CJKLanguage} 时选中的字族随它改变，此后声明的字族取它，
+%   更早声明的字族保留自己的语言。
+%   在一个分组里设置它时，当前字族的字形随分组改变，分组结束后恢复，
+%   但分组里切换到的字族仍是它声明时的语言。
+%   在参考文献里排一段原文时，可以用 \cs{addCJKfontfeatures}
+%   给当前字族换一个语言。
+%   \texttt{false} 清除语言，并让两个断行键回到初始值（文档自己设置过的除外）。
+%   这个键不改变 PDF 的语言标记；那由 \cs{DocumentMetadata} 的 \texttt{lang} 决定。
 % \end{keyval}
+%
+% \iffalse
+%<*example>
+% \fi
+\begingroup
+\begin{codemo}
+\LuaCJKsetup{CJKLanguage = ja}
+\setCJKfamilyfont{jademo}
+  {Noto Serif CJK SC}
+\LuaCJKsetup{CJKLanguage = zh-Hant-HK}
+\setCJKfamilyfont{hkdemo}
+  {Noto Serif CJK SC}
+\CJKfamily{jademo}直骨次\quad
+\CJKfamily{hkdemo}直骨次
+\end{codemo}
+\endgroup
+% \iffalse
+%</example>
+% \fi
 %
 % \iffalse
 %<*example>
@@ -1854,7 +1913,8 @@ abc汉字abc
 %   \item \keys{PunctStyle, PunctKinsoku, AllowBreakBetweenPuncts, PunctWidth},
 %   and \keys{PunctBoundWidth};
 %   \item \keys{LatinPunct} and \keys{CJKmath};
-%   \item \keys{CheckSingle, WidowPenalty}, and \keys{CJLineBreak};
+%   \item \keys{CheckSingle, WidowPenalty}, \keys{CJLineBreak},
+%   and \keys{HangulBreak};
 %   \item \keys{AutoFallBack} and \keys{Verb};
 %   \item the two commands \cs{LuaCJKCancelSubCJKBlock} and
 %   \cs{LuaCJKRestoreSubCJKBlock}.
@@ -1867,7 +1927,8 @@ abc汉字abc
 %   \item \keys{AutoFakeBold, AutoFakeSlant, EmboldenFactor},
 %   and \keys{SlantFactor} act when a family is registered;
 %   \item \keys{LocalConfig} acts while the package is loaded,
-%   and \keys{LoadLXGW} at |\begin{document}|.
+%   \keys{LoadLXGW} at |\begin{document}|,
+%   and \keys{CJKLanguage} when a font is declared.
 % \end{itemize}
 % The declarations \cs{LuaCJKDeclareCharClass},
 % \cs{LuaCJKDeclarePunctClass}, \cs{LuaCJKDeclareSubCJKBlock},
@@ -2839,7 +2900,8 @@ a’a\quad 不亦说乎！
 % no glue is inserted between them, so no break is offered there, and a break
 % at a source space between them is forbidden.
 % A decomposed syllable therefore stays on one line as the precomposed one
-% does, while a break between two syllables stays.
+% does, while a break between two syllables stays;
+% \keys{HangulBreak} can keep a word from breaking there as well.
 % The \texttt{Line\_Break} classes of the three letters are \texttt{JL},
 % \texttt{JV}, and \texttt{JT}, and those of a precomposed syllable are
 % \texttt{H2} and \texttt{H3}; they are read from \file{LineBreak.txt} when the
@@ -2868,7 +2930,77 @@ a’a\quad 不亦说乎！
 %   The initial value is \texttt{normal}, which treats those characters
 %   like other CJK characters.
 %   The set is read from \file{LineBreak.txt} of the \pkg{unicode-data} bundle.
+%   \item[\keys{HangulBreak}]\val{word, syllable}: How a line may break in
+%   Korean. \texttt{word} offers no break between two syllables of one word,
+%   so a word stays on one line; a source space is still a break, and the
+%   letters of one syllable are never split in either mode.
+%   \texttt{syllable} (the initial value) breaks between two whole syllables
+%   as before. The prohibition belongs to the character in front of the break,
+%   so its setting decides.
+%   \item[\keys{CJKLanguage}]\val{BCP 47 tag, false}:
+%   Declare the typographic language and region of the document's CJK text.
+%   The language is \texttt{zh}, \texttt{ja}, or \texttt{ko}, followed by an
+%   optional script (\texttt{Hans}, \texttt{Hant}) and region (\texttt{TW},
+%   \texttt{HK}, \texttt{MO}, \texttt{CN}, \texttt{SG}); the tag is not
+%   case-sensitive, and further subtags are ignored.
+%   A Chinese tag without a script takes it from the region: Taiwan, Hong
+%   Kong, and Macao are traditional and the rest is simplified.
+%   The key acts when a font is declared: every CJK family, sub-block, and
+%   fallback font declared afterwards takes the language's OpenType feature,
+%   so the font uses its own regional glyphs.
+%   It also gives the line-break defaults, and a key the document sets wins:
+%   \begin{center}
+%     \begin{tabular}{@{}lll@{}}
+%       Tag & OpenType language & Break defaults \\
+%       \hline
+%       \texttt{zh}, \texttt{zh-Hans}, \texttt{zh-CN}, \texttt{zh-SG}
+%         & Chinese Simplified & \texttt{CJLineBreak = normal} \\
+%       \texttt{zh-Hant}, \texttt{zh-TW}, \texttt{zh-Hant-TW}
+%         & Chinese Traditional & \texttt{CJLineBreak = normal} \\
+%       \texttt{zh-HK}, \texttt{zh-MO}, \texttt{zh-Hant-HK},
+%       \texttt{zh-Hant-MO}
+%         & Chinese Hong Kong & \texttt{CJLineBreak = normal} \\
+%       \texttt{ja} & Japanese & \texttt{CJLineBreak = strict} \\
+%       \texttt{ko} & Korean & \texttt{HangulBreak = word} \\
+%     \end{tabular}
+%   \end{center}
+%   Macao has no glyphs of its own, so \texttt{zh-Hant-MO} falls back to the
+%   Hong Kong set.
+%   A \texttt{Language} in the options of a family, and a \texttt{Language}
+%   that \cs{defaultCJKfontfeatures} sets, win over this key, so one family
+%   can keep a language of its own.
+%   The language is fixed when a family is declared: the family selected when
+%   \keys{CJKLanguage} is set follows it, the families declared afterwards
+%   take it, and a family declared earlier keeps its own.
+%   A group that sets the key changes the current family for the group and
+%   restores it afterwards, but a family switched to inside the group keeps
+%   the language it was declared with.
+%   A quotation in another language uses \cs{addCJKfontfeatures} to give the
+%   current family that language.
+%   \texttt{false} clears the language and returns the two break keys to
+%   their initial values, unless the document set them itself.
+%   The key does not change the PDF language, which \cs{DocumentMetadata}
+%   sets with \texttt{lang}.
 % \end{keyval}
+%
+% \iffalse
+%<*example>
+% \fi
+\begingroup
+\begin{codemo}
+\LuaCJKsetup{CJKLanguage = ja}
+\setCJKfamilyfont{jademo}
+  {Noto Serif CJK SC}
+\LuaCJKsetup{CJKLanguage = zh-Hant-HK}
+\setCJKfamilyfont{hkdemo}
+  {Noto Serif CJK SC}
+\CJKfamily{jademo}直骨次\quad
+\CJKfamily{hkdemo}直骨次
+\end{codemo}
+\endgroup
+% \iffalse
+%</example>
+% \fi
 %
 % \iffalse
 %<*example>
@@ -3918,6 +4050,7 @@ abc汉字abc
       {
         \group_begin:
           \@@_build_features:n { }
+          \@@_language_features:
           \fontspec_gset_family:NVn \l_@@_tmpa_tl
             \l_@@_feature_tl {##2}
           \tl_set:Ne \l_@@_block_key_tl { #1 | ##1 }
@@ -4191,6 +4324,11 @@ abc汉字abc
 % \changes{v0.1.1}{2026/11/26}{\keys{PunctFamily} expands the family name it
 %   is given, so a family can be named by \cs{CJKsfdefault} or another macro
 %   that holds the name.}
+% \changes{v0.2.0}{2026/12/11}{Provide \keys{CJKLanguage}, which names the
+%   document's CJK language and region with a BCP~47 tag: the CJK fonts
+%   declared afterwards take the language's OpenType feature, and the language
+%   sets the line-break defaults it asks for, while a key the document set
+%   itself keeps its value.}
 % The same key path serves \cs{LuaCJKsetup} and the package options.
 % The keys are defined here, but the package options are read at the end of the
 % package, once every helper a key code calls has been defined and the Lua
@@ -4201,7 +4339,12 @@ abc汉字abc
 % \begin{variable}[int]
 %   {
 %     \l_@@_punct_kinsoku_tl,   \l_@@_cjk_math_tl,
-%     \l_@@_cj_strict_tl,
+%     \l_@@_cj_strict_tl,       \l_@@_cj_strict_given_bool,
+%     \l_@@_hangul_word_tl,     \l_@@_hangul_word_given_bool,
+%     \l_@@_language_tl,        \l_@@_language_feature_tl,
+%     \l_@@_language_script_tl, \l_@@_language_region_tl,
+%     \l_@@_language_base_tl,   \l_@@_language_explicit_bool,
+%     \l_@@_language_lower_tl,  \l_@@_language_lower_seq,
 %     \l_@@_verb_mode_tl,       \l_@@_local_config_tl,
 %     \l_@@_verbatim_block_bool,
 %     \l_@@_check_single_tl,    \l_@@_widow_penalty_int,
@@ -4223,11 +4366,26 @@ abc汉字abc
 % whether a block of verbatim material is being set,
 % the configuration file name, the fake bold and slant parameters,
 % and the fallback fonts.
+% The two ``given'' switches record whether the document set
+% \keys{CJLineBreak} or \keys{HangulBreak} itself, so that
+% \keys{CJKLanguage} fills only the keys the document left alone.
 %    \begin{macrocode}
 \tl_new:N  \l_@@_punct_kinsoku_tl
 \tl_set:Nn \l_@@_punct_kinsoku_tl { 1 }
 \tl_new:N  \l_@@_cj_strict_tl
 \tl_set:Nn \l_@@_cj_strict_tl { 0 }
+\bool_new:N \l_@@_cj_strict_given_bool
+\tl_new:N  \l_@@_hangul_word_tl
+\tl_set:Nn \l_@@_hangul_word_tl { 0 }
+\bool_new:N \l_@@_hangul_word_given_bool
+\tl_new:N  \l_@@_language_tl
+\tl_new:N  \l_@@_language_feature_tl
+\tl_new:N  \l_@@_language_script_tl
+\tl_new:N  \l_@@_language_region_tl
+\tl_new:N  \l_@@_language_base_tl
+\seq_new:N \l_@@_language_lower_seq
+\tl_new:N  \l_@@_language_lower_tl
+\bool_new:N \l_@@_language_explicit_bool
 \tl_new:N  \l_@@_cjk_math_tl
 \tl_set:Nn \l_@@_cjk_math_tl { 0 }
 \tl_new:N  \l_@@_latin_punct_tl
@@ -4272,6 +4430,117 @@ abc汉字abc
 \tl_new:N \l_@@_fontid_tl
 %    \end{macrocode}
 % \end{variable}
+%
+% \begin{macro}[int]
+%   {\@@_set_language:n, \@@_parse_language:n, \@@_language_zh:,
+%    \@@_language_set:nnnn, \@@_clear_language:}
+% Read a BCP~47 tag, or clear the language with \texttt{false}.
+% The tag is split at its hyphens and matched in lower case, so
+% \texttt{zh-Hant-TW} and \texttt{ZH-hant-tw} are one tag.
+% Only the language, the script, and the region are read; a variant or an
+% extension is ignored.
+% Chinese takes its script from the tag when the tag names one, and from the
+% region when it does not: Taiwan, Hong Kong, and Macao are traditional and
+% everything else is simplified.
+% A traditional tag whose region is Hong Kong or Macao takes the OpenType
+% language \texttt{Chinese Hong Kong}, because no font separates Macao from
+% Hong Kong; the other traditional tags take \texttt{Chinese Traditional}.
+% A base language other than \texttt{zh}, \texttt{ja}, and \texttt{ko} warns
+% and leaves the document without a language.
+%    \begin{macrocode}
+\msg_new:nnn { LuaCJK } { language-unknown }
+  {
+    CJKLanguage ~ `#1' ~ names ~ no ~ CJK ~ language;\\
+    the ~ tag ~ is ~ ignored. ~ Use ~ zh, ~ ja, ~ or ~ ko.
+  }
+\cs_new_protected:Npn \@@_set_language:n #1
+  {
+    \str_if_eq:nnTF {#1} { false }
+      { \@@_clear_language: }
+      { \@@_parse_language:n {#1} }
+  }
+\cs_new_protected:Npn \@@_clear_language:
+  {
+    \tl_clear:N \l_@@_language_tl
+    \tl_clear:N \l_@@_language_feature_tl
+    \bool_if:NF \l_@@_cj_strict_given_bool
+      { \tl_set:Nn \l_@@_cj_strict_tl { 0 } }
+    \bool_if:NF \l_@@_hangul_word_given_bool
+      { \tl_set:Nn \l_@@_hangul_word_tl { 0 } }
+    \@@_relanguage_current:
+  }
+\cs_new_protected:Npn \@@_parse_language:n #1
+  {
+    \tl_set:Ne \l_@@_language_lower_tl
+      { \str_lowercase:f { \tl_trim_spaces:n {#1} } }
+    \seq_set_split:NnV \l_@@_language_lower_seq { - }
+      \l_@@_language_lower_tl
+    \seq_pop_left:NN \l_@@_language_lower_seq \l_@@_language_base_tl
+    \str_case:enF { \l_@@_language_base_tl }
+      {
+        { zh } { \@@_language_zh: }
+        { ja } { \@@_language_set:nnnn { ja } { Japanese } { 1 } { 0 } }
+        { ko } { \@@_language_set:nnnn { ko } { Korean   } { 0 } { 1 } }
+      }
+      {
+        \msg_warning:nnn { LuaCJK } { language-unknown } {#1}
+        \@@_clear_language:
+      }
+  }
+\cs_new_protected:Npn \@@_language_zh:
+  {
+    \tl_clear:N \l_@@_language_script_tl
+    \tl_clear:N \l_@@_language_region_tl
+    \seq_map_inline:Nn \l_@@_language_lower_seq
+      {
+        \str_case:en {##1}
+          {
+            { hans } { \tl_set:Nn \l_@@_language_script_tl { Hans } }
+            { hant } { \tl_set:Nn \l_@@_language_script_tl { Hant } }
+            { tw }   { \tl_set:Nn \l_@@_language_region_tl { TW } }
+            { hk }   { \tl_set:Nn \l_@@_language_region_tl { HK } }
+            { mo }   { \tl_set:Nn \l_@@_language_region_tl { MO } }
+            { cn }   { \tl_set:Nn \l_@@_language_region_tl { CN } }
+            { sg }   { \tl_set:Nn \l_@@_language_region_tl { SG } }
+          } { }
+      }
+    \tl_if_empty:NT \l_@@_language_script_tl
+      {
+        \str_case:VnTF \l_@@_language_region_tl
+          { { TW } { } { HK } { } { MO } { } }
+          { \tl_set:Nn \l_@@_language_script_tl { Hant } }
+          { \tl_set:Nn \l_@@_language_script_tl { Hans } }
+      }
+    \str_if_eq:VnTF \l_@@_language_script_tl { Hant }
+      {
+        \str_case:VnTF \l_@@_language_region_tl
+          { { HK } { } { MO } { } }
+          {
+            \@@_language_set:nnnn
+              { zh-Hant-HK } { Chinese~Hong~Kong } { 0 } { 0 }
+          }
+          {
+            \@@_language_set:nnnn
+              { zh-Hant } { Chinese~Traditional } { 0 } { 0 }
+          }
+      }
+      {
+        \@@_language_set:nnnn
+          { zh-Hans } { Chinese~Simplified } { 0 } { 0 }
+      }
+  }
+\cs_new_protected:Npn \@@_language_set:nnnn #1#2#3#4
+  {
+    \tl_set:Nn \l_@@_language_tl {#1}
+    \tl_set:Nn \l_@@_language_feature_tl { Language = #2 }
+    \bool_if:NF \l_@@_cj_strict_given_bool
+      { \tl_set:Nn \l_@@_cj_strict_tl {#3} }
+    \bool_if:NF \l_@@_hangul_word_given_bool
+      { \tl_set:Nn \l_@@_hangul_word_tl {#4} }
+    \@@_relanguage_current:
+  }
+%    \end{macrocode}
+% \end{macro}
 %    \begin{macrocode}
 \keys_define:nn { LuaCJK / options }
   {
@@ -4297,10 +4566,28 @@ abc汉字abc
     PunctKinsoku        .default:n   = { true  },
     CJLineBreak         .choice:,
     CJLineBreak / normal.code:n      =
-      { \tl_set:Nn \l_@@_cj_strict_tl { 0 } },
+      {
+        \tl_set:Nn \l_@@_cj_strict_tl { 0 }
+        \bool_set_true:N \l_@@_cj_strict_given_bool
+      },
     CJLineBreak / strict.code:n      =
-      { \tl_set:Nn \l_@@_cj_strict_tl { 1 } },
+      {
+        \tl_set:Nn \l_@@_cj_strict_tl { 1 }
+        \bool_set_true:N \l_@@_cj_strict_given_bool
+      },
     CJLineBreak         .default:n   = { strict },
+    HangulBreak         .choice:,
+    HangulBreak / syllable .code:n   =
+      {
+        \tl_set:Nn \l_@@_hangul_word_tl { 0 }
+        \bool_set_true:N \l_@@_hangul_word_given_bool
+      },
+    HangulBreak / word  .code:n      =
+      {
+        \tl_set:Nn \l_@@_hangul_word_tl { 1 }
+        \bool_set_true:N \l_@@_hangul_word_given_bool
+      },
+    HangulBreak         .default:n   = { word },
     CJKmath             .choice:,
     CJKmath / true      .code:n      =
       { \tl_set:Nn \l_@@_cjk_math_tl { 1 } \@@_update_font: },
@@ -4382,6 +4669,8 @@ abc汉字abc
       { \tl_set:Nn \l_@@_latin_punct_tl { 0 } },
     LatinPunct          .default:n   = { true  },
     LatinPunct          .initial:n   = { false },
+    CJKLanguage         .code:n      = { \@@_set_language:n {#1} },
+    CJKLanguage         .value_required:n = true,
     AllowBreakBetweenPuncts
                         .choice:,
     AllowBreakBetweenPuncts / true
@@ -4500,6 +4789,7 @@ abc汉字abc
                   { true } { false } ,
                 \bool_if:NTF \l_@@_auto_fallback_bool
                   { true } { false } ,
+                \@@_bool_js:N \l_@@_hangul_word_tl ,
                 "\lua_escape:e { \l_@@_blocks_off_clist }"
               )
           }
@@ -5024,6 +5314,84 @@ abc汉字abc
   }
 %    \end{macrocode}
 % \end{macro}
+%
+% \begin{macro}[int]{\@@_language_features:}
+% Add the language's OpenType feature to the feature list being registered,
+% unless the list already names a \texttt{Language}: a family's own options and
+% \cs{defaultCJKfontfeatures} are explicit settings, and the document's
+% language only fills what they leave out.
+% The list handed to \pkg{fontspec} is built for the registration and never
+% stored, so the recorded features stay the language's base and a later
+% selection can rebuild them with the language in force then.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_note_language_key:n #1
+  {
+    \str_if_eq:eeT { \tl_trim_spaces:n {#1} } { Language }
+      { \bool_set_true:N \l_@@_language_explicit_bool }
+  }
+\cs_new_protected:Npn \@@_note_language_key:nn #1#2
+  { \@@_note_language_key:n {#1} }
+\cs_new_protected:Npn \@@_language_features:
+  {
+    \bool_set_false:N \l_@@_language_explicit_bool
+    \tl_if_empty:NF \l_@@_feature_tl
+      {
+        \exp_args:NnnV \keyval_parse:NNn
+          \@@_note_language_key:n \@@_note_language_key:nn
+          \l_@@_feature_tl
+      }
+    \bool_if:NF \l_@@_language_explicit_bool
+      {
+        \tl_if_empty:NF \l_@@_language_feature_tl
+          {
+            \tl_put_right:Nx \l_@@_feature_tl
+              { , ~ \exp_not:V \l_@@_language_feature_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[int]{\@@_relanguage_family:n, \@@_relanguage_current:}
+% Register a family again from its recorded features with the language now in
+% force, and select it when it is the current one.
+% The assignment is local, so a group that sets \keys{CJKLanguage} changes the
+% family only for the text inside it, and the family reverts with the group.
+% A family whose features name \texttt{Language} keeps that language.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_relanguage_family:n #1
+  {
+    \prop_get:NnNF \g_@@_font_feature_prop {#1} \l_@@_feature_tl
+      { \tl_clear:N \l_@@_feature_tl }
+    \@@_language_features:
+    \bool_if:NF \l_@@_language_explicit_bool
+      {
+        \prop_get:NnNF \g_@@_font_name_prop {#1} \l_@@_registered_name_tl
+          { \tl_clear:N \l_@@_registered_name_tl }
+        \prop_get:NnNF \g_@@_shift_decl_prop {#1} \l_@@_shift_dim_tl
+          { \tl_clear:N \l_@@_shift_dim_tl }
+        \group_begin:
+          \fontspec_gset_family:NVV \l_@@_fontspec_tl
+            \l_@@_feature_tl \l_@@_registered_name_tl
+          \tl_if_empty:NF \l_@@_shift_dim_tl
+            {
+              \tl_set:Ne \l_@@_shift_key_tl { #1 | \l_@@_fontspec_tl }
+              \prop_gput:NVV \g_@@_font_shift_prop
+                \l_@@_shift_key_tl \l_@@_shift_dim_tl
+            }
+        \group_end:
+        \prop_put:NnV \g_@@_family_prop {#1} \l_@@_fontspec_tl
+        \selectfont
+      }
+  }
+\cs_new_protected:Npn \@@_relanguage_current:
+  {
+    \prop_if_in:NVT \g_@@_font_name_prop \l_@@_family_tl
+      { \exp_args:NV \@@_relanguage_family:n \l_@@_family_tl }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[int]{\@@_register_family:n}
 % Build the \pkg{fontspec} family from the stored font name
 % and features, and re-select it if it is the current one.
@@ -5034,6 +5402,7 @@ abc汉字abc
       { \tl_clear:N \l_@@_registered_name_tl }
     \prop_get:NnNF \g_@@_font_feature_prop {#1} \l_@@_feature_tl
       { \tl_clear:N \l_@@_feature_tl }
+    \@@_language_features:
     \prop_get:NnNF \g_@@_shift_decl_prop {#1} \l_@@_shift_dim_tl
       { \tl_clear:N \l_@@_shift_dim_tl }
     \group_begin:
@@ -5867,10 +6236,12 @@ abc汉字abc
             \exp_not:V \l_@@_feature_tl
             \tl_if_blank:nF {#2} { , \exp_not:n {#2} }
           }
+        \prop_put:NnV \g_@@_font_feature_prop {#1} \l_@@_feature_tl
         \prop_get:NnNF \g_@@_font_name_prop {#1} \l_@@_registered_name_tl
           { \tl_clear:N \l_@@_registered_name_tl }
         \prop_get:NnNF \g_@@_shift_decl_prop {#1} \l_@@_shift_dim_tl
           { \tl_clear:N \l_@@_shift_dim_tl }
+        \@@_language_features:
         \group_begin:
           \fontspec_gset_family:NVV \l_@@_fontspec_tl
             \l_@@_feature_tl \l_@@_registered_name_tl
@@ -5884,8 +6255,6 @@ abc汉字abc
         \group_end:
         \prop_put:NnV \g_@@_family_prop       {#1}
           \l_@@_fontspec_tl
-        \prop_put:NnV \g_@@_font_feature_prop {#1}
-          \l_@@_feature_tl
         \selectfont
       }
       { \msg_warning:nnn { LuaCJK } { family-unknown } {#1} }
@@ -5976,6 +6345,7 @@ abc汉字abc
       { \tl_set:Nn \l_@@_features_tl {#1} }
     \group_begin:
       \exp_args:NV \@@_build_features:n \l_@@_features_tl
+      \@@_language_features:
       \fontspec_gset_family:NVn
         \l_@@_fallback_family_tl \l_@@_feature_tl {#2}
       \tl_if_empty:NF \l_@@_shift_tl
@@ -6545,6 +6915,7 @@ local DEFAULT_SETTINGS = {
   widow_penalty = 10000,
   allow_break   = false,
   auto_fallback = false,
+  hangul_word   = false,
   blocks_off    = {},
 }
 
@@ -6575,7 +6946,7 @@ end
 
 function M.new_settings (style, kinsoku, cj_strict, latin_punct, cjk_math,
                          punct_width, bound_width, check_single, widow_penalty,
-                         allow_break, auto_fallback, off_list)
+                         allow_break, auto_fallback, hangul_word, off_list)
   local off = {}
   for name in string.gmatch(off_list or "", "[^,]+") do
     local trimmed = string.match(name, "^%s*(.-)%s*$")
@@ -6597,6 +6968,7 @@ function M.new_settings (style, kinsoku, cj_strict, latin_punct, cjk_math,
     widow_penalty = widow_penalty,
     allow_break   = allow_break,
     auto_fallback = auto_fallback,
+    hangul_word   = hangul_word,
     blocks_off    = off,
   }
   local signature = table.concat({
@@ -6608,7 +6980,8 @@ function M.new_settings (style, kinsoku, cj_strict, latin_punct, cjk_math,
     tostring(cjk_math),
     tostring(punct_width), tostring(bound_width),
     tostring(check_single), widow_penalty,
-    tostring(allow_break), tostring(auto_fallback), off_list,
+    tostring(allow_break), tostring(auto_fallback), tostring(hangul_word),
+    off_list,
   }, "|")
   local id = M.settings_by_signature[signature]
   if not id then
@@ -6775,6 +7148,8 @@ end
 % A break between two syllables is not a break within one, so it stays: two
 % precomposed syllables are in none of these pairs, and a vowel followed by a
 % leading jamo is the pair a syllable boundary makes.
+% That break is the one \keys{HangulBreak} controls; this table deliberately
+% holds only the letters inside one syllable.
 %    \begin{macrocode}
 local hangul_no_break = {
   JL = { JL = true, JV = true, H2 = true, H3 = true },
@@ -8864,6 +9239,18 @@ local function hangul_pair (prev, cur)
   return M.hangul_joined(char_of(prev), char_of(cur))
 end
 
+local function hangul_syllable (c)
+  local class = M.hangul[c]
+  return class == "H2" or class == "H3"
+end
+
+local function hangul_word_pair (prev, cur)
+  if not (prev and prev.id == GLYPH and cur and cur.id == GLYPH) then
+    return false
+  end
+  return hangul_syllable(char_of(prev)) and hangul_syllable(char_of(cur))
+end
+
 local PUNCT_BOUNDARY_GLUE = { width = 0, stretch = 0, shrink = 0 }
 
 local function boundary_spec (prev_visible, prev_end, cur, cur_start, settings)
@@ -9550,6 +9937,11 @@ M.place_letterspace = place_letterspace
 % \changes{v0.1.1}{2026/11/26}{A word space between two punctuation marks is a
 %   break point again: the two are not adjacent, so the rule that keeps two
 %   adjacent marks together does not read them as a pair.}
+% \changes{v0.2.0}{2026/12/11}{Provide \keys{HangulBreak}, which chooses
+%   whether a line may break between two syllables of a Korean word:
+%   \texttt{word} keeps a word on one line, and \texttt{syllable} breaks
+%   between two whole syllables as before.  A break at a source space stays
+%   either way, and the letters of one syllable stay joined.}
 % Add the prohibitions where the settings of the text ask for them.
 % The break points the pass reads are the glue \pkg{LuaCJK} inserts and the
 % source spaces, because the punctuation rules are about those places alone;
@@ -9586,6 +9978,12 @@ M.place_letterspace = place_letterspace
 % U+02EB.
 % The two letters of one Hangul syllable are read the same way, from the
 % classes of UAX \#14 rule LB26.
+% \keys{HangulBreak} adds the one rule that belongs to the word rather than to
+% the syllable: with \texttt{word}, two adjacent precomposed syllables are a
+% pair whose break is forbidden, so a Korean word stays on one line.  A source
+% space is no such pair, because the two syllables are not adjacent there, and
+% the break at it stays.  The rule reads the snapshot of the character in
+% front, as \keys{PunctKinsoku} does, and it belongs to no punctuation option.
 %    \begin{macrocode}
 %    \end{macrocode}
 % \begin{macro}[int]{no_break_mark}
@@ -9861,8 +10259,14 @@ local function apply_kinsoku (head)
       local spaced                          = cur.id == GLUE
                                               and cur.subtype == SPACESKIP
                                               and not is_inserted(cur)
+      local hw                              = settings.hangul_word
+                                              and not (cur.id == GLUE
+                                                and cur.subtype == SPACESKIP)
+                                              and prev_node and next_node
+                                              and hangul_word_pair(prev_node,
+                                                                   next_node)
       if nxt and (cur_marked
-                  or same_break_span(last, nxt) or cj or ns or hj
+                  or same_break_span(last, nxt) or cj or ns or hj or hw
                   or (settings.kinsoku
                       and not disabled(last) and not disabled(nxt)
                       and forbids_break(prev_mark, next_mark, settings,
