@@ -1,0 +1,158 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{LuaCJK}
+% Neo ZhiSong holds the two Bopomofo tone marks, and its Bopomofo letter has a
+% full em of advance with a half-em mark beside it, so the probe can read the
+% node list and the box width alike.
+\setCJKmainfont{LXGWNeoZhiSong.ttf}
+\LuaCJKsetup{CJKglue=0pt, CJKecglue=0pt}
+
+% A code point in hexadecimal.  The helper avoids the % and # characters, which
+% TeX reads specially inside \directlua, so the digits are built by hand.
+\directlua{
+  local digits = "0123456789ABCDEF"
+  function luacjk_hex (n)
+    local out, count = {}, 0
+    repeat
+      count = count + 1
+      local d = math.fmod(n, 16) + 1
+      out[count] = digits:sub(d, d)
+      n = math.floor(n / 16)
+    until n == 0
+    local s = ""
+    for i = count, 1, -1 do s = s .. out[i] end
+    while string.len(s) < 4 do s = "0" .. s end
+    return s
+  end
+}
+
+% The probe reads the nodes of box 0: a glyph with the character it was typed
+% as, the font it was set in, and its offset, then the glue, the kerns, and the
+% penalties between them.
+\def\probe{%
+  \directlua{
+    local out = {}
+    local n = tex.box[0].head
+    while n do
+      if n.id == node.id("glyph") then
+        local f = font.getfont(n.font)
+        table.insert(out, "G" .. luacjk_hex(n.char) .. " "
+          .. tostring(f and f.psname) .. " y" .. tostring(n.yoffset))
+      elseif n.id == node.id("glue") then
+        table.insert(out, "g" .. tostring(n.width) .. "/"
+          .. tostring(n.stretch) .. "/" .. tostring(n.shrink))
+      elseif n.id == node.id("kern") then
+        table.insert(out, "k" .. tostring(n.kern))
+      elseif n.id == node.id("penalty") then
+        table.insert(out, "P" .. tostring(n.penalty))
+      elseif n.id == node.id("hlist") then
+        table.insert(out, "B")
+      elseif n.id == node.id("disc") then
+        table.insert(out, "D")
+      end
+      n = n.next
+    end
+    texio.write_nl("term and log", "PROBE " .. table.concat(out, " "))
+  }%
+}
+
+\def\boxwidth#1{%
+  \directlua{
+    texio.write_nl("term and log",
+      "BOXW " .. tostring(tex.box[#1].width))
+  }%
+}
+
+% The first glyph of every line of the box: a pair that may not be split shows
+% the letter on both lines if the break was allowed.
+\def\linefirsts#1{%
+  \directlua{
+    local first = {}
+    local n = tex.box[#1].head
+    while n do
+      if n.id == node.id("hlist") then
+        local m = n.head
+        while m do
+          if m.id == node.id("glyph") then
+            table.insert(first, luacjk_hex(m.char))
+            break
+          end
+          m = m.next
+        end
+      end
+      n = n.next
+    end
+    texio.write_nl("term and log",
+      "LINES " .. table.concat(first, " "))
+  }%
+}
+
+% The class of a code point and the two tables it may be read from.
+\def\toneclass{%
+  \directlua{
+    texio.write_nl("term and log", "CLASS "
+      .. tostring(LuaCJK.is_cjk(0x02EA, nil)) .. " "
+      .. tostring(LuaCJK.is_tone_mark(0x02EA)) .. " "
+      .. tostring(LuaCJK.is_tone_mark(0x02EB)) .. " "
+      .. tostring(LuaCJK.ns[0x02EA] == true))
+  }%
+}
+
+\begin{document}
+
+\START
+
+\TEST{a tone mark takes the font of the letter in front of it}{
+  \setbox0=\hbox{ㄚ˪}
+  \probe
+}
+
+\TEST{a tone mark with nothing in front takes the family font}{
+  \setbox0=\hbox{˪}
+  \probe
+}
+
+\TEST{the mark takes no glue in front of it}{
+  \begingroup
+    \LuaCJKsetup{CJKglue=10pt, CJKecglue=10pt}
+    \setbox0=\hbox{ㄚ˪}
+    \probe
+    \setbox0=\hbox{中中}
+    \probe
+    \setbox0=\hbox{中ㄚ˪文}
+    \probe
+  \endgroup
+}
+
+\TEST{a source space in front of it keeps no advance}{
+  \setbox0=\hbox{ㄚ ˪}
+  \probe
+  \boxwidth{0}
+  \setbox0=\hbox{ㄚ˪}
+  \boxwidth{0}
+}
+
+\TEST{a narrow measure keeps the pair on one line}{
+  \begingroup
+    \parindent=0pt \hfuzz=8pt
+    \setbox0=\vbox{\hsize=5pt \rightskip=0pt plus1fil \noindent ㄚ˪\par}
+    \linefirsts{0}
+  \endgroup
+}
+
+\TEST{the mark keeps the Baseline of its letter}{
+  \begingroup
+    \setCJKfamilyfont{high}{LXGWNeoZhiSong.ttf}[Baseline = 0.3em]
+    \setbox0=\hbox{\CJKfamily{high}ㄚ˪}
+    \probe
+  \endgroup
+}
+
+\TEST{the mark is no CJK character and no nonstarter of the file}{
+  \toneclass
+}
+
+\END
+
+\end{document}

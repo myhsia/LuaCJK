@@ -6680,6 +6680,10 @@ end
 %   is offered there, and a break at a source space in front of it is
 %   forbidden, so the halfwidth kana U+FF76 is never split from the voiced
 %   sound mark U+FF9E that follows it.}
+% \changes{v0.1.5}{2026/12/10}{A Bopomofo tone mark is a nonstarter by the
+%   package's own policy: U+02EA and U+02EB take no glue in front of them and
+%   may not begin a line, although \file{LineBreak.txt} classes them
+%   \texttt{AL} rather than \texttt{NS}.}
 % The characters whose \texttt{Line\_Break} property is \texttt{CJ} (the
 % Japanese small kana and the like) and \texttt{NS} (the nonstarters: the
 % sound marks, the iteration marks, and the like), the conjoining Hangul jamo
@@ -6696,6 +6700,11 @@ end
 % \keys{CJLineBreak} asks for \texttt{strict}, and a Hangul class only when a
 % boundary meets one of the letters, which is why all of them are read at the
 % same time rather than on the first use of a key.
+% The two Bopomofo tone marks are the one addition of policy and not of the
+% file: U+02EA and U+02EB belong to the letter in front of them as well, though
+% their \texttt{Line\_Break} class is \texttt{AL}, so the no-glue rule and the
+% prohibition of the break read them beside the set, through
+% \texttt{nonstarter\_char}.
 %    \begin{macrocode}
 M.cj            = {}
 M.ns            = {}
@@ -6805,9 +6814,11 @@ end
 % text shares with Latin (the middle dot U+00B7, the quotation marks, the
 % horizontal bar U+2015, the two dot leader U+2025, the ellipses U+2026 and
 % U+22EF, and the hyphenation point U+2027) is listed here even though its
-% script is Common, and the combining Bopomofo tone marks U+02EA and U+02EB
-% are left out on purpose, because they attach to the preceding letter and a
-% glue between the two would break the attachment.  The small form variants
+% script is Common, and the two Bopomofo tone marks U+02EA and U+02EB are left
+% out on purpose as well: they are not CJK characters but a mark that belongs
+% to the letter in front of it, so they follow a rule of their own,
+% \cs{LuaCJK.is_tone_mark}, which reads the font and the prohibition of the
+% break.  The small form variants
 % U+FE50 to U+FE6B are the other addition of that kind: the block holds the
 % small forms of the CJK punctuation (U+FE50 is the small comma), its script is
 % Common, so the comparison with \file{Scripts.txt} does not report it, and the
@@ -6981,6 +6992,31 @@ local function is_attached (c)
 end
 
 M.is_attached = is_attached
+
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[int]{LuaCJK.is_tone_mark}
+% Test whether a character is a Bopomofo tone mark.
+% U+02EA and U+02EB stand beside the letter they follow, and their advance is
+% not nothing: a font moves the mark over the syllable with its own
+% positioning rules, which apply only where both are shaped in one font, so the
+% mark has to take the font of that letter.
+% They stay outside \texttt{CJK\_RANGES}, because they are not CJK characters:
+% they take no part in the classes or in the punctuation tables, and a
+% half-em mark would count as a whole column of a listing.
+% The two rules they do follow are read from this table: the font in front of
+% them, and the prohibition of the line break.
+%    \begin{macrocode}
+local TONE_MARKS = {
+  [0x02EA] = true, [0x02EB] = true,
+}
+
+local function is_tone_mark (c)
+  return TONE_MARKS[c] == true
+end
+
+M.is_tone_mark = is_tone_mark
 
 %    \end{macrocode}
 % \end{macro}
@@ -7658,8 +7694,15 @@ end
 % \changes{v0.1.1}{2026/11/25}{The \keys{Baseline} of a family lifts a CJK
 %   character that is already set in the family's own font, which is what a
 %   document that selects that font itself with \cs{fontspec} gets.}
+% \changes{v0.1.5}{2026/12/10}{A Bopomofo tone mark takes the font, and the
+%   \keys{Baseline} shift, of the character in front of it, so U+02EA and U+02EB
+%   are no longer a missing character in the text font; a mark with nothing in
+%   front of it takes the family's font.}
 % Set each CJK glyph in the font that sets it, before the list is shaped, and
 % let a character that attaches to the one in front of it follow that font.
+% A Bopomofo tone mark follows the font of its letter in the same way, and the
+% family's font when nothing stands in front of it; unlike a joiner it has an
+% advance of its own, so it is neither marked nor removed.
 % The substitution comes before shaping because shaping is what attaches a
 % mark to its base and what a variation selector and a joiner act on; a glyph
 % copied into another font afterwards keeps the form of the font it was
@@ -7719,6 +7762,20 @@ local function pre_shaping (head)
             if not has_char(target, cur.char) then
               missing_chars[target * 0x200000 + cur.char] = true
             end
+            cur.font = target
+          end
+        end
+      elseif is_tone_mark(cur.char) then
+        if M.attr_char then
+          set_attribute(cur, M.attr_char, cur.char)
+        end
+        if last then
+          cur.font    = last.font
+          cur.yoffset = last.yoffset
+        else
+          local target, kind = target_font(cur)
+          if target and target > 0 then
+            apply_shift(cur, kind, target)
             cur.font = target
           end
         end
@@ -7829,6 +7886,9 @@ end
 % The \keys{Baseline} offset is added first, because here it is this pass and
 % not \texttt{pre\_shaping} that meets the glyph; a glyph already in its
 % font keeps it and takes the offset all the same.
+% A Bopomofo tone mark copies the font and the offset of the glyph in front of
+% it, and the family's font when nothing stands there, the way
+% \texttt{pre\_shaping} reads it.
 % The character is recorded here as \texttt{pre\_shaping} records it, because
 % this path has no pass in front of shaping to write it: the glyph is read as
 % CJK text by the punctuation passes when the record is there.
@@ -7841,13 +7901,25 @@ local function rewrite_fonts (head)
   local cur  = head
   while cur do
     local nxt = cur.next
-    if cur.id == GLYPH and is_cjk(cur.char, settings_of(cur), cur.font) then
-      local target, kind = target_font(cur)
+    if cur.id == GLYPH then
+      local target, kind
+      if is_tone_mark(cur.char) then
+        if prev and prev.id == GLYPH then
+          target      = prev.font
+          cur.yoffset = prev.yoffset
+        else
+          target, kind = target_font(cur)
+        end
+      elseif is_cjk(cur.char, settings_of(cur), cur.font) then
+        target, kind = target_font(cur)
+      end
       if target and target > 0 then
         if M.attr_char then
           set_attribute(cur, M.attr_char, cur.char)
         end
-        apply_shift(cur, kind, target)
+        if kind then
+          apply_shift(cur, kind, target)
+        end
         if target ~= cur.font then
           if nxt and nxt.id == GLYPH and nxt.font == cur.font
              and placeholder(nxt.char) then
@@ -8738,7 +8810,9 @@ end
 % A nonstarter takes no glue in front of it for the same reason: it belongs to
 % the character in front of it, so justification must not pull it away and no
 % break is offered there.  The set is the \texttt{NS} property of
-% \file{LineBreak.txt}, which holds the sound marks and the iteration marks.
+% \file{LineBreak.txt}, which holds the sound marks and the iteration marks,
+% and the two Bopomofo tone marks join it by a policy of the package, because
+% the file classes them \texttt{AL}.
 % Two letters of one Hangul syllable are a second such pair: the break between
 % them is the one UAX \#14 rule LB26 forbids, so the syllable takes no glue
 % inside it either.
@@ -8775,8 +8849,12 @@ local function long_punct (n)
   return n and n.id == GLYPH and M.charsets.long[char_of(n)] == true
 end
 
+local function nonstarter_char (c)
+  return M.ns[c] == true or TONE_MARKS[c] == true
+end
+
 local function nonstarter (n)
-  return n and n.id == GLYPH and M.ns[char_of(n)] == true
+  return n and n.id == GLYPH and nonstarter_char(char_of(n))
 end
 
 local function hangul_pair (prev, cur)
@@ -9085,7 +9163,9 @@ end
 % A nonstarter is the other exception, and its space keeps nothing at all: the
 % character belongs to the one in front of it, so the node is a break
 % opportunity the kinsoku pass forbids and no advance or stretch is left for
-% justification to use.
+% justification to use.  Its own class has no part in that: a nonstarter the
+% package makes one by policy, such as a Bopomofo tone mark, is no CJK
+% character, so its space is the one the branch below the CJK pair reads.
 % The space between two letters of one Hangul syllable keeps nothing for the
 % same reason.
 % A space the document wrote with |\ | or \tn{nobreakspace} is not a source
@@ -9131,6 +9211,13 @@ local function handle_source_space (head, glue, prev_visible, prev_end, cur,
       if M.attr_inserted then
         set_attribute(glue, M.attr_inserted, 1)
       end
+    end
+  elseif nonstarter(cur) then
+    glue.width   = 0
+    glue.stretch = 0
+    glue.shrink  = 0
+    if M.attr_inserted then
+      set_attribute(glue, M.attr_inserted, 1)
     end
   elseif prev_cjk or cur_cjk then
     local xecglue = M.attr_xecglue
@@ -9494,6 +9581,9 @@ M.place_letterspace = place_letterspace
 % say, a break in front of it is forbidden.  The spacing pass gives it no glue,
 % so the rule fires only where a node the package did not write offers a break,
 % which is the source space that pass retimes.
+% A Bopomofo tone mark is one by the policy of the package rather than by the
+% class of the file, and the same rule forbids the break in front of U+02EA and
+% U+02EB.
 % The two letters of one Hangul syllable are read the same way, from the
 % classes of UAX \#14 rule LB26.
 %    \begin{macrocode}
@@ -9761,7 +9851,8 @@ local function apply_kinsoku (head)
       local next_settings                   = settings_of(next_node)
       local cj                              = next_settings.cj_strict
                                               and next_char and M.cj[next_char]
-      local ns                              = next_char and M.ns[next_char]
+      local ns                              = next_char
+                                              and nonstarter_char(next_char)
       local hj                              = prev_node and next_node
                                               and hangul_pair(prev_node,
                                                               next_node)

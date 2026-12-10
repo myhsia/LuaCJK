@@ -61,7 +61,7 @@ Entry points:
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
 | `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.1.5`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor fetched by `scripts/get-extract-changes.sh`, a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
-| `testfiles/NN.lvt` + `.tlg` | 88 regression tests and their baselines, one pair per feature |
+| `testfiles/NN.lvt` + `.tlg` | 89 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = lxgw`, and the one file that names a Fandol face directly to the LXGW face |
 | `scripts/get-extract-changes.sh` | fetches the changelog extractor from `myhsia/docext` `main` into `scripts/docext-extract-changes.lua` (gitignored) and validates it with `texlua`; `EXTRACT_CHANGES_SOURCE=<file>` copies a local file instead, and `EXTRACT_CHANGES_URL=<url>` overrides the URL.  CI runs it before the changelog check and before `l3build upload`; a local session runs it once before `l3build changelog` |
@@ -193,8 +193,11 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   `CJK_RANGES`; when TeX Live moves to a new Unicode release, run `texlua
   scripts/check-charclass.lua`, paste the ranges it prints into the table with
   their block names, and let `cjkrange01` fix the result.  The table is a
-  policy (shared punctuation is CJK, the combining Bopomofo marks are not),
+  policy (shared punctuation is CJK, the two Bopomofo tone marks are not),
   so the script reports only what a script-based classification would add.
+  A tone mark is no CJK character but a mark that belongs to the letter in
+  front of it, so `is_tone_mark` gives it the font of that letter and the
+  nonstarter rule below gives it no glue and no break in front of it.
   A block whose script is Common is a policy addition of its own: the Small
   Form Variants U+FE50–U+FE6B hold the small forms of the CJK punctuation
   (U+FE50 is the small comma), so `check-charclass.lua` cannot report them and
@@ -355,6 +358,9 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   and `PunctKinsoku` say (`kinsoku02`).  Both line-break sets are read from
   `LineBreak.txt` when the package is loaded, which is why `unicode-data` is a
   hard dependency even though only `CJLineBreak = strict` asks for `CJ`.
+  The two Bopomofo tone marks join the rule by a policy of the package, though
+  the file classes them `AL`: `nonstarter_char` reads them beside the set, so
+  `M.ns` itself stays the file's `NS` property (`bopomofo01`).
 - **The letters of one Hangul syllable stay together.**  UAX #14 rule LB26
   forbids the break between the leading consonant, the vowel and the trailing
   consonant of one syllable, so `boundary_spec` inserts no glue between them and
@@ -610,6 +616,9 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   attribute: luaotfload shapes a line only once, but a glyph node can reach a
   new list through `\unhbox` and be seen again, and the record is what keeps
   its offset from being added twice.
+  A Bopomofo tone mark is no CJK character, so `is_tone_mark` sets it in the
+  font of the glyph in front of it and copies that glyph's offset, or in the
+  family's font when nothing precedes it (`bopomofo01`).
   The character itself goes into the `char` attribute in the same branch, and
   every mark records it as well, whatever font it ends up in: a font lookup may
   replace a glyph with one that has no code point of its own, and the Latin
@@ -1075,7 +1084,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite, the manual and the ctex integrations
-l3build check           # ~3 min, 88 tests, both test runs
+l3build check           # ~3 min, 89 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack
