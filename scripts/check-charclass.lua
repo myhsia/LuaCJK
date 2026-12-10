@@ -11,8 +11,9 @@ local dtx_file = arg[1] or "LuaCJK.dtx"
 
 kpse.set_program_name("luatex")
 
--- Combining Bopomofo tone marks: they belong to a Bopomofo letter and a glue
--- between the two would break the attachment, so they stay outside the table.
+-- Bopomofo tone marks: they belong to the letter in front of them but are no
+-- CJK characters, so the package gives them the font of that letter and a
+-- prohibition of the break of their own rather than a place in the table.
 local ALLOWED = {
   { 0x02EA, 0x02EB },
 }

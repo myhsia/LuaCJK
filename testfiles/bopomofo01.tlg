@@ -1,0 +1,54 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: a tone mark takes the font of the letter in front of it
+============================================================
+PROBE G311A YinshuiSong-Regular y0 G02EA YinshuiSong-Regular y0
+============================================================
+============================================================
+TEST 2: a tone mark with nothing in front takes the family font
+============================================================
+PROBE G02EA YinshuiSong-Regular y0
+============================================================
+============================================================
+TEST 3: the mark takes no glue in front of it
+============================================================
+PROBE G311A YinshuiSong-Regular y0 G02EA YinshuiSong-Regular y0
+PROBE G4E2D YinshuiSong-Regular y0 g655360/0/0 G4E2D YinshuiSong-Regular y0
+PROBE G4E2D YinshuiSong-Regular y0 g655360/0/0 G311A YinshuiSong-Regular y0 G02EA YinshuiSong-Regular y0 g655360/0/0 G6587 YinshuiSong-Regular y0
+============================================================
+============================================================
+TEST 4: a source space in front of it keeps no advance
+============================================================
+PROBE G311A YinshuiSong-Regular y0 P10000 g0/0/0 G02EA YinshuiSong-Regular y0
+BOXW 1048576
+BOXW 1048576
+============================================================
+============================================================
+TEST 5: a narrow measure keeps the pair on one line
+============================================================
+Overfull \hbox (11.0pt too wide) in paragraph at lines ...
+\TU/YinshuiSong-Regular.ttf(0)/m/n/10 ㄚ˪  
+\hbox(8.24+0.69)x5.0, direction TLT
+.\localpar
+..\localinterlinepenalty=0
+..\localbrokenpenalty=0
+..\localleftbox=null
+..\localrightbox=null
+.\TU/YinshuiSong-Regular.ttf(0)/m/n/10 ㄚ
+.\TU/YinshuiSong-Regular.ttf(0)/m/n/10 ˪
+.\penalty 10000
+.\glue(\parfillskip) 0.0 plus 1.0fil
+.\glue(\rightskip) 0.0 plus 1.0fil
+LINES 311A
+============================================================
+============================================================
+TEST 6: the mark keeps the Baseline of its letter
+============================================================
+PROBE G311A YinshuiSong-Regular y196610 G02EA YinshuiSong-Regular y196610
+============================================================
+============================================================
+TEST 7: the mark is no CJK character and no nonstarter of the file
+============================================================
+CLASS false true true false
+============================================================
