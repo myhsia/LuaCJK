@@ -1,0 +1,86 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{LuaCJK}
+\setCJKmainfont{UnDotum.ttf}
+\LuaCJKsetup{CJKglue = 0pt, CJKecglue = 0pt}
+
+% Count the prohibitions of one box: every penalty of 10000 is a break that
+% the package forbade, whichever key asked for it.
+\def\countpenalties#1{%
+  \setbox0=\hbox{#1}%
+  \directlua{
+    local n = tex.box[0].head
+    local c = 0
+    while n do
+      if n.id == node.id("penalty") and n.penalty >= 10000 then
+        c = c + 1
+      end
+      n = n.next
+    end
+    texio.write_nl("term and log", "PENALTIES " .. tostring(c))
+  }%
+}
+
+\begin{document}
+
+\START
+
+\TEST{ko selects the word prohibition and the normal kana rule}{
+  \LuaCJKsetup{CJKLanguage = ko}
+  \countpenalties{가각}
+  \countpenalties{中ゃ中}
+}
+
+\TEST{ja selects the strict kana rule and the syllable break}{
+  \LuaCJKsetup{CJKLanguage = ja}
+  \countpenalties{中ゃ中}
+  \countpenalties{가각}
+}
+
+\TEST{a Chinese tag leaves both keys at their initial values}{
+  \LuaCJKsetup{CJKLanguage = zh-Hant-TW}
+  \countpenalties{中ゃ中}
+  \countpenalties{가각}
+}
+
+\TEST{a key set before the tag wins}{
+  \LuaCJKsetup{CJLineBreak = normal, HangulBreak = syllable}
+  \LuaCJKsetup{CJKLanguage = ja}
+  \countpenalties{中ゃ中}
+  \countpenalties{가각}
+}
+
+\TEST{a key set after the tag wins}{
+  \LuaCJKsetup{CJKLanguage = ja}
+  \LuaCJKsetup{CJLineBreak = normal, HangulBreak = syllable}
+  \countpenalties{中ゃ中}
+  \countpenalties{가각}
+}
+
+\TEST{a second tag resets what the first one set}{
+  \LuaCJKsetup{CJKLanguage = ko}
+  \countpenalties{가각}
+  \LuaCJKsetup{CJKLanguage = ja}
+  \countpenalties{가각}
+}
+
+\TEST{a group takes the tag for its own text only}{
+  \LuaCJKsetup{CJKLanguage = zh}
+  {\LuaCJKsetup{CJKLanguage = ja}%
+   \countpenalties{中ゃ中}%
+   \countpenalties{가각}}
+  \countpenalties{中ゃ中}
+  \countpenalties{가각}
+}
+
+\TEST{false returns both keys to their initial values}{
+  \LuaCJKsetup{CJKLanguage = ja}
+  \LuaCJKsetup{CJKLanguage = false}
+  \countpenalties{中ゃ中}
+  \countpenalties{가각}
+}
+
+\END
+
+\end{document}

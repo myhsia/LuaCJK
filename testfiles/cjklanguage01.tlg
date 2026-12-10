@@ -1,0 +1,101 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: the package option reaches the main family
+============================================================
+LANG ja [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=JAN;
+============================================================
+============================================================
+TEST 2: a family's own Language wins
+============================================================
+LANG explicit [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=KOR;
+============================================================
+============================================================
+TEST 3: a traditional tag with a region is ZHH
+============================================================
+Package fontspec Info: 
+(fontspec)             Font family 'YinshuiSong-Regular.ttf(2)' created for font 'YinshuiSong-Regular.ttf' with options [Script=CJK,Language=Chinese Hong Kong].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHH;"
+LANG zh-Hant-HK [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHH;
+============================================================
+============================================================
+TEST 4: a traditional tag without a region is ZHT
+============================================================
+Package fontspec Info: 
+(fontspec)             Font family 'YinshuiSong-Regular.ttf(3)' created for font 'YinshuiSong-Regular.ttf' with options [Script=CJK,Language=Chinese Traditional].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHT;"
+LANG zh-Hant-TW [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHT;
+============================================================
+============================================================
+TEST 5: a region alone decides the traditional script
+============================================================
+LANG zh-HK [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHH;
+============================================================
+============================================================
+TEST 6: a simplified tag is ZHS
+============================================================
+Package fontspec Info: 
+(fontspec)             Font family 'YinshuiSong-Regular.ttf(4)' created for font 'YinshuiSong-Regular.ttf' with options [Script=CJK,Language=Chinese Simplified].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHS;"
+LANG zh-SG [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHS;
+============================================================
+============================================================
+TEST 7: Korean is KOR
+============================================================
+Package fontspec Info: 
+(fontspec)             Font family 'YinshuiSong-Regular.ttf(5)' created for font 'YinshuiSong-Regular.ttf' with options [Script=CJK,Language=Korean].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[YinshuiSong-Regular.ttf]:mode=node;script=hani;language=KOR;"
+LANG ko [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=KOR;
+============================================================
+============================================================
+TEST 8: the tag is case-insensitive
+============================================================
+LANG lowercase [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHT;
+============================================================
+============================================================
+TEST 9: a group changes the current family and restores it
+============================================================
+LANG inside [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=ZHS;
+LANG outside [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=KOR;
+============================================================
+============================================================
+TEST 10: an unknown language warns and clears
+============================================================
+Package LuaCJK Warning: CJKLanguage `en' names no CJK language;
+(LuaCJK)                the tag is ignored. Use zh, ja, or ko.
+Package fontspec Info: 
+(fontspec)             Font family 'YinshuiSong-Regular.ttf(6)' created for font 'YinshuiSong-Regular.ttf' with options [Script=CJK].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[YinshuiSong-Regular.ttf]:mode=node;script=hani;language=dflt;"
+LANG en [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=dflt;
+============================================================
+============================================================
+TEST 11: false clears the language
+============================================================
+LANG false [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=dflt;
+============================================================
+============================================================
+TEST 12: a Language in the default features wins
+============================================================
+Package fontspec Info: 
+(fontspec)             Font family 'YinshuiSong-Regular.ttf(7)' created for font 'YinshuiSong-Regular.ttf' with options [Script = CJK,Language = Korean].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[YinshuiSong-Regular.ttf]:mode=node;script=hani;language=KOR;"
+LANG default [YinshuiSong-Regular.ttf]:mode=node;script=hani;language=KOR;
+============================================================

@@ -1,3 +1,8 @@
+## [LuaCJK-v0.2.0](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.0)
+
+- Provide `CJKLanguage`, which names the document's CJK language and region with a BCP 47 tag: the CJK fonts declared afterwards take the language's OpenType feature, and the language sets the line-break defaults it asks for, while a key the document set itself keeps its value.
+- Provide `HangulBreak`, which chooses whether a line may break between two syllables of a Korean word: `word` keeps a word on one line, and `syllable` breaks between two whole syllables as before. A break at a source space stays either way, and the letters of one syllable stay joined.
+
 ## [LuaCJK-v0.1.5](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.5)
 
 - A character whose Unicode `Line_Break` property is `NS` belongs to the character in front of it: no glue is inserted in front of it, so justification cannot pull it away and no break is offered there, and a break at a source space in front of it is forbidden, so the halfwidth kana U+FF76 is never split from the voiced sound mark U+FF9E that follows it.
