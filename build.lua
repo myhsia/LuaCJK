@@ -113,18 +113,12 @@ end
 --]==========================================================================]--
 changelog_repo = maintainid .. "/" .. module
 
-local extract_changes
-local function changelog_module()
-  if extract_changes then return extract_changes end
-  local ok, changes_module = pcall(dofile, "scripts/docext-extract-changes.lua")
-  if not ok then
-    print("cannot load scripts/docext-extract-changes.lua; "
-      .. "run scripts/get-extract-changes.sh")
-    return nil
-  end
-  extract_changes = changes_module
-  return extract_changes
-end
+-- The extractor ships with the docext package, so the installation the
+-- documentation is built from already holds the version `\PrintChanges` and
+-- `CHANGELOG.md` are generated with.  Kpathsea finds it wherever the tree is.
+local kpse = require("kpse")
+kpse.set_program_name("texlua")
+local extract_changes = dofile(kpse.find_file("docext-extract-changes.lua"))
 
 local function readfile(path)
   local handle = assert(io.open(path, "rb"))
@@ -134,9 +128,7 @@ local function readfile(path)
 end
 
 local function changelog(names)
-  local changes_module = changelog_module()
-  if not changes_module then return 1 end
-  local errorlevel = changes_module.main{
+  local errorlevel = extract_changes.main{
     typesetfiles[1], "all", "--repo", changelog_repo, "-o", "CHANGELOG.md" }
   if errorlevel ~= 0 then return errorlevel end
   local content = readfile("CHANGELOG.md")
@@ -576,9 +568,7 @@ local ctan_form = {
 setmetatable(ctan_form, {
   __index = function(form, key)
     if key ~= "announcement" then return nil end
-    local changes_module = changelog_module()
-    if not changes_module then return nil end
-    local value = changes_module.announcement{
+    local value = extract_changes.announcement{
       changelog = readfile("CHANGELOG.md"),
       subject   = module .. " " .. version .. ": " .. summary,
       url       = repository .. "/blob/main/CHANGELOG.md",

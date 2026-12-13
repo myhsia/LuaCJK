@@ -81,9 +81,6 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern luacjk-ctan.zip --dir . --clobber
 
-      - name: Fetch the changelog extractor
-        run: bash scripts/get-extract-changes.sh
-
       - name: Upload to CTAN
         run: printf 'y\n' | l3build upload
 
