@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.2.0 2026-12-12 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.2.0 2026-12-13 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -289,7 +289,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %   luacjk|; like \pkg{ctex}'s own backend it refuses \pkg{CJKfntef} and
 %   points at \pkg{LuaCJKfntef}.}
 % \changes{v0.0.1}{2026/11/05}{Refuse to load with \pkg{luatexja}.}
-% \changes{v0.1.4}{2026/12/06}{A font's \keys{LetterSpace} no longer indents a
+% \changes{v0.2.0}{2026/12/06}{A font's \keys{LetterSpace} no longer indents a
 %   line: the kern that letterspacing adds stands in front of the
 %   \keys{CJKglue} it follows, so a break at the glue discards it with the glue
 %   and the first character of a line sits at the edge.}
@@ -3675,7 +3675,7 @@ abc汉字abc
 % \changes{v0.0.3}{2026/11/19}{An explicit |\ | or \tn{nobreakspace} between
 %   two CJK characters keeps its advance: a space from the source is retimed
 %   to the inter-character glue, and one the document wrote itself is not.}
-% \changes{v0.1.4}{2026/12/06}{An explicit |\ | or \tn{nobreakspace} that
+% \changes{v0.2.0}{2026/12/06}{An explicit |\ | or \tn{nobreakspace} that
 %   begins a paragraph starts it with the space, and inside a formula it keeps
 %   the space.}
 % The space the document asked for is marked.
@@ -4800,7 +4800,7 @@ abc汉字abc
 % \changes{v0.1.1}{2026/11/26}{\cs{LuaCJKdisable} and \cs{LuaCJKenable} end the
 %   value of the attribute they set, so a digit that follows either command
 %   stays in the text instead of joining the value.}
-% \changes{v0.1.4}{2026/12/06}{A CJK character in a formula keeps the CJK math
+% \changes{v0.2.0}{2026/12/06}{A CJK character in a formula keeps the CJK math
 %   font while the adjustments are suspended: suspension stops the adjustments
 %   and not the font selection, so a subscript in the \texttt{mathescape} of an
 %   \env{lstlisting} block is set instead of dropping out of it.}
@@ -4867,7 +4867,7 @@ abc汉字abc
 %   the span around it.}
 % \changes{v0.1.1}{2026/11/26}{The span identifier of \cs{LuaCJKnobreak} ends
 %   its value, so an argument that begins with a digit keeps it.}
-% \changes{v0.1.4}{2026/12/06}{\cs{LuaCJKnobreak} forbids the break at a
+% \changes{v0.2.0}{2026/12/06}{\cs{LuaCJKnobreak} forbids the break at a
 %   penalty inside its argument, so an inline formula there no longer breaks
 %   after a binary operator or a relation.}
 % Keep the argument on one line.
@@ -7029,13 +7029,13 @@ end
 % \changes{v0.0.1}{2026/11/05}{Provide \keys{CJLineBreak}, which forbids a
 %   line break before the characters whose Unicode \texttt{Line\_Break}
 %   property is \texttt{CJ}.}
-% \changes{v0.1.5}{2026/12/10}{A character whose Unicode \texttt{Line\_Break}
+% \changes{v0.2.0}{2026/12/10}{A character whose Unicode \texttt{Line\_Break}
 %   property is \texttt{NS} belongs to the character in front of it: no glue is
 %   inserted in front of it, so justification cannot pull it away and no break
 %   is offered there, and a break at a source space in front of it is
 %   forbidden, so the halfwidth kana U+FF76 is never split from the voiced
 %   sound mark U+FF9E that follows it.}
-% \changes{v0.1.5}{2026/12/10}{A Bopomofo tone mark is a nonstarter by the
+% \changes{v0.2.0}{2026/12/10}{A Bopomofo tone mark is a nonstarter by the
 %   package's own policy: U+02EA and U+02EB take no glue in front of them and
 %   may not begin a line, although \file{LineBreak.txt} classes them
 %   \texttt{AL} rather than \texttt{NS}.}
@@ -7118,7 +7118,7 @@ end
 % \end{variable}
 %
 % \begin{macro}[int]{hangul_joined}
-% \changes{v0.1.5}{2026/12/10}{A Hangul syllable written as its conjoining
+% \changes{v0.2.0}{2026/12/10}{A Hangul syllable written as its conjoining
 %   jamo stays on one line: no glue is inserted between the leading, the vowel,
 %   and the trailing letter of one syllable, so no break is offered there, and
 %   a break at a source space between them is forbidden as UAX \#14 rule LB26
@@ -8056,11 +8056,11 @@ end
 % \changes{v0.1.1}{2026/11/25}{The \keys{Baseline} of a family lifts a CJK
 %   character that is already set in the family's own font, which is what a
 %   document that selects that font itself with \cs{fontspec} gets.}
-% \changes{v0.1.5}{2026/12/10}{A base and its combining mark record no
+% \changes{v0.2.0}{2026/12/10}{A base and its combining mark record no
 %   character: an attribute list on either of them stops \pkg{luaotfload} from
 %   composing them in a font whose composition is the shaper's, as in Yinshui
 %   Song.}
-% \changes{v0.1.5}{2026/12/10}{A Bopomofo tone mark takes the font, and the
+% \changes{v0.2.0}{2026/12/10}{A Bopomofo tone mark takes the font, and the
 %   \keys{Baseline} shift, of the character in front of it, so U+02EA and U+02EB
 %   are no longer a missing character in the text font; a mark with nothing in
 %   front of it takes the family's font.}
@@ -8488,7 +8488,7 @@ M.is_cjk_node = is_cjk_node
 %   read past its \texttt{local\_par} marker: \tn{parbox} takes the
 %   \keys{CJKecglue} at the edge its first character reaches, while its last
 %   edge stays empty, because \tn{parfillskip} does not let the text reach it.}
-% \changes{v0.1.4}{2026/12/06}{A box that holds nothing has no class whatever
+% \changes{v0.2.0}{2026/12/06}{A box that holds nothing has no class whatever
 %   its dimensions, so \tn{phantom} keeps the advance of its argument without
 %   taking glue on either side: it no longer spaces the text around it, and a
 %   line no longer breaks at it.}
@@ -9014,7 +9014,7 @@ end
 %   between: the space in front of the box becomes the inter-character glue, so
 %   an \cs{mbox} between two CJK characters takes no \keys{CJKglue} of its own,
 %   and two spaces on either side of it are one space.}
-% \changes{v0.1.4}{2026/12/07}{A penalty that prohibits the break no longer
+% \changes{v0.2.0}{2026/12/07}{A penalty that prohibits the break no longer
 %   ends the boundary search when a node that carries no text comes between it
 %   and the character: the source space behind such a run is still the
 %   boundary, and the penalty moves in front of it, so the inline anchor
@@ -10643,7 +10643,7 @@ end
 % \end{macro}
 %
 % \begin{macro}[int]{rewrite_noad}
-% \changes{v0.1.4}{2026/12/06}{A CJK character in the degree of a radical,
+% \changes{v0.2.0}{2026/12/06}{A CJK character in the degree of a radical,
 %   such as the index of \cs{sqrt}|[三]{8}|, is set in the CJK math font, and
 %   one with \keys{CJKmath} off raises the warning.}
 % Point the nucleus of one noad at the math family of its CJK family, or at
@@ -12247,7 +12247,7 @@ end
 % \end{macro}
 %
 % \begin{macro}[int]{kind}
-% \changes{v0.1.4}{2026/12/06}{The \keys{skip} of a decoration reads a
+% \changes{v0.2.0}{2026/12/06}{The \keys{skip} of a decoration reads a
 %   character with the font of its glyph, so a symbol that a legacy font
 %   encodes as a punctuation slot keeps its rule: the arrow of a formula is
 %   slot 0x21 of its math font and is no exclamation mark.}
@@ -12874,7 +12874,7 @@ end
 % \end{macro}
 %
 % \begin{macro}[int]{replace_pair}
-% \changes{v0.1.4}{2026/12/06}{The pieces of a rule take the stretch and the
+% \changes{v0.2.0}{2026/12/06}{The pieces of a rule take the stretch and the
 %   shrink of the text they cover, so a \tn{hfill} inside a decorated span
 %   stretches the rule with the text instead of moving the rule pieces away
 %   from it.}
@@ -13887,7 +13887,7 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 %   accepts \keys{subtract} (inset at both ends) and \keys{skip} (leave out
 %   the punctuation). \cs{CJKsout} strikes at \texttt{height = 0.3em}, through
 %   the middle of a CJK glyph; \texttt{0.5ex} gives the Latin position.}
-% \changes{v0.1.4}{2026/12/06}{A bare \keys{subtract} keeps at most a quarter
+% \changes{v0.2.0}{2026/12/06}{A bare \keys{subtract} keeps at most a quarter
 %   of the decorated span on either side, so the rule keeps at least half of
 %   it and a line that holds one character is still underlined; a length is
 %   taken as written.}
@@ -14005,7 +14005,7 @@ luatexbase.add_to_callback("pre_append_to_vlist_filter",
 % \changes{v0.0.4}{2026/11/22}{\keys{format} is resolved at every call, so a
 %   color that \cs{colorlet} redefines between two decorations is followed by
 %   the second one instead of keeping the color of the first.}
-% \changes{v0.1.4}{2026/12/06}{The double rule keeps both of its lines under
+% \changes{v0.2.0}{2026/12/06}{The double rule keeps both of its lines under
 %   \keys{hidden}: the two lines are one call, so hiding the text does not take
 %   the second line with it.}
 % Two parallel rules. The optional argument takes the whole key set of the

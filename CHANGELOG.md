@@ -1,23 +1,18 @@
 ## [LuaCJK-v0.2.0](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.0)
 
+- A font's `LetterSpace` no longer indents a line: the kern that letterspacing adds stands in front of the `CJKglue` it follows, so a break at the glue discards it with the glue and the first character of a line sits at the edge.
+- An explicit `\ ` or `\nobreakspace` that begins a paragraph starts it with the space, and inside a formula it keeps the space.
 - Provide `CJKLanguage`, which names the document's CJK language and region with a BCP 47 tag: the CJK fonts declared afterwards take the language's OpenType feature, and the language sets the line-break defaults it asks for, while a key the document set itself keeps its value.
-- Provide `HangulBreak`, which chooses whether a line may break between two syllables of a Korean word: `word` keeps a word on one line, and `syllable` breaks between two whole syllables as before. A break at a source space stays either way, and the letters of one syllable stay joined.
-
-## [LuaCJK-v0.1.5](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.5)
-
+- A CJK character in a formula keeps the CJK math font while the adjustments are suspended: suspension stops the adjustments and not the font selection, so a subscript in the `mathescape` of an `lstlisting` block is set instead of dropping out of it.
+- `\LuaCJKnobreak` forbids the break at a penalty inside its argument, so an inline formula there no longer breaks after a binary operator or a relation.
 - A character whose Unicode `Line_Break` property is `NS` belongs to the character in front of it: no glue is inserted in front of it, so justification cannot pull it away and no break is offered there, and a break at a source space in front of it is forbidden, so the halfwidth kana U+FF76 is never split from the voiced sound mark U+FF9E that follows it.
 - A Bopomofo tone mark is a nonstarter by the package's own policy: U+02EA and U+02EB take no glue in front of them and may not begin a line, although `LineBreak.txt` classes them `AL` rather than `NS`.
 - A Hangul syllable written as its conjoining jamo stays on one line: no glue is inserted between the leading, the vowel, and the trailing letter of one syllable, so no break is offered there, and a break at a source space between them is forbidden as UAX #14 rule LB26 requires.
+- A base and its combining mark record no character: an attribute list on either of them stops `luaotfload` from composing them in a font whose composition is the shaper's, as in Yinshui Song.
 - A Bopomofo tone mark takes the font, and the `Baseline` shift, of the character in front of it, so U+02EA and U+02EB are no longer a missing character in the text font; a mark with nothing in front of it takes the family's font.
-
-## [LuaCJK-v0.1.4](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.1.4)
-
-- A font's `LetterSpace` no longer indents a line: the kern that letterspacing adds stands in front of the `CJKglue` it follows, so a break at the glue discards it with the glue and the first character of a line sits at the edge.
-- An explicit `\ ` or `\nobreakspace` that begins a paragraph starts it with the space, and inside a formula it keeps the space.
-- A CJK character in a formula keeps the CJK math font while the adjustments are suspended: suspension stops the adjustments and not the font selection, so a subscript in the `mathescape` of an `lstlisting` block is set instead of dropping out of it.
-- `\LuaCJKnobreak` forbids the break at a penalty inside its argument, so an inline formula there no longer breaks after a binary operator or a relation.
 - A box that holds nothing has no class whatever its dimensions, so `\phantom` keeps the advance of its argument without taking glue on either side: it no longer spaces the text around it, and a line no longer breaks at it.
 - A penalty that prohibits the break no longer ends the boundary search when a node that carries no text comes between it and the character: the source space behind such a run is still the boundary, and the penalty moves in front of it, so the inline anchor `hyperref` writes for `\hypertarget` no longer doubles the `CJKecglue` in front of it.
+- Provide `HangulBreak`, which chooses whether a line may break between two syllables of a Korean word: `word` keeps a word on one line, and `syllable` breaks between two whole syllables as before. A break at a source space stays either way, and the letters of one syllable stay joined.
 - A CJK character in the degree of a radical, such as the index of `\sqrt[三]{8}`, is set in the CJK math font, and one with `CJKmath` off raises the warning.
 - The `skip` of a decoration reads a character with the font of its glyph, so a symbol that a legacy font encodes as a punctuation slot keeps its rule: the arrow of a formula is slot 0x21 of its math font and is no exclamation mark.
 - The pieces of a rule take the stretch and the shrink of the text they cover, so a `\hfill` inside a decorated span stretches the rule with the text instead of moving the rule pieces away from it.
