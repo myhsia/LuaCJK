@@ -60,7 +60,7 @@ Entry points:
 | --- | --- |
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
-| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.2.0`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor of the installed `docext` package (`docext-extract-changes.lua`, located through kpathsea), a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
+| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.2.1`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor of the installed `docext` package (`docext-extract-changes.lua`, located through kpathsea), a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
 | `testfiles/NN.lvt` + `.tlg` | 92 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = yinshui`, and the one file that names a Fandol face directly to the Yinshui face |
@@ -859,6 +859,17 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   character, so the ink of an `\llap`, an `\rlap`, or a `\clap` inside the
   argument is hidden like the text around it, while an overlay after the
   argument keeps its ink.
+- **A discretionary is measured by its no-break branch and hidden in every
+  branch.**  A `disc` node has no `width` field; its advance is the sum of the
+  `replace` list it puts on the page when no break occurs, so `node_width` reads
+  that list (`pre` is the end of the line, `post` the start of the next) and the
+  walks that measure a span count the ligature or hyphenated text it holds.
+  `hidden` empties all three branches through `hide_list`, and the greatest
+  height and depth of their glyphs joins the rule that keeps the span's
+  dimensions.  Without the width a hidden Latin word such as `office`, whose
+  hyphenation discretionary carries the ffi ligature in `replace`, kept that
+  glyph and ran past the end of its span into the text after it
+  (`decoration01`).
 - **A drawn decoration stays out of the line metrics.**  The wave and the
   xout slash are built at use time in
   `\l_@@_fntef_pattern_box`, which is then set to zero height and depth.
@@ -1188,7 +1199,7 @@ manual, not for releasing.
   new release edits that table and nothing else.
   `pkg` is `string.lower(module)`, the id the archive's top directory must
   carry, and `version` is the tag's version as written followed by the release
-  date, `v0.2.0 2026-12-13`: CTAN drops the leading `v` when it displays the
+  date, `v0.2.1 2026-12-18`: CTAN drops the leading `v` when it displays the
   record, and its maintainers ask that the date found in the package files be
   repeated there.  `date` is the one source of it, so `scripts/check-docs.sh`
   keeps the record and the `\changes` history in step.

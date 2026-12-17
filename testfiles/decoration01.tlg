@@ -268,7 +268,16 @@ width: 20.0pt, height: 8.38pt, depth: 2.39996pt
 NODES leaders:1310720 glue:-1310720 kern:655360 glue:0 kern:655360
 ============================================================
 ============================================================
-TEST 18: hidden takes the ink of a formula out and keeps its dimensions
+TEST 18: hidden covers the branches of a discretionary
+============================================================
+visible: 22.21pt, 7.05pt, 2.39996pt
+INK glyph 7 rule 0
+hidden: 22.21pt, 7.05pt, 2.39996pt
+INK glyph 0 rule 0
+INK glyph 5 rule 0
+============================================================
+============================================================
+TEST 19: hidden takes the ink of a formula out and keeps its dimensions
 ============================================================
 width: 6.38612pt, height: 8.44843pt, depth: 3.44841pt
 INK glyph 0 rule 0
@@ -276,7 +285,7 @@ width: 6.38612pt, height: 8.44843pt, depth: 3.44841pt
 INK glyph 2 rule 1
 ============================================================
 ============================================================
-TEST 19: hidden takes the ink of an overlay out as well
+TEST 20: hidden takes the ink of an overlay out as well
 ============================================================
 width: 20.0pt, height: 8.39pt, depth: 2.39996pt
 INK glyph 0 rule 0
@@ -286,7 +295,7 @@ INK glyph 1 rule 0
 INK glyph 0 rule 0
 ============================================================
 ============================================================
-TEST 20: hidden keeps both lines of the double rule
+TEST 21: hidden keeps both lines of the double rule
 ============================================================
 hidden: 20.0pt, 8.38pt, 3.89996pt
 NODES leaders:1310720 glue:-1310720 leaders:1310720 glue:-1310720 kern:655360 glue:0 kern:655360
@@ -297,7 +306,7 @@ INK glyph 2 rule 0
 NODES leaders:1310720 glue:-1310720 leaders:1310720 glue:-1310720 kern:655360 glue:0 kern:655360 glue:0 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 21: drawn decorations do not add height or depth
+TEST 22: drawn decorations do not add height or depth
 ============================================================
 plain: 8.38pt, 0.81pt
 dots: 8.38pt, 0.81pt
@@ -305,75 +314,75 @@ wave: 8.38pt, 0.81pt
 slash: 8.38pt, 0.81pt
 ============================================================
 ============================================================
-TEST 22: each decoration keeps its own settings
+TEST 23: each decoration keeps its own settings
 ============================================================
 NODES kern:327680 leaders:655360 kern:327680 glue:-1310720 glyph glue:0 glyph glue:218430 glyph glue:218430 leaders:655360 glue:-655360 glyph
 ============================================================
 ============================================================
-TEST 23: a decoration after a plain one keeps its own settings
+TEST 24: a decoration after a plain one keeps its own settings
 ============================================================
 NODES leaders:655360 glue:-655360 glyph glue:218430 glyph glue:218430 kern:327680 leaders:655360 kern:327680 glue:-1310720 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 24: a nested decoration does not cut the inset short
+TEST 25: a nested decoration does not cut the inset short
 ============================================================
 NODES kern:655360 leaders:655360 kern:655360 glue:-1966080 leaders:1966080 glue:-1966080 glyph glue:0 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 25: commuting decorations share one ink height
+TEST 26: commuting decorations share one ink height
 ============================================================
 INKPOS rule -131070/157284 box 0/0/0
 INKPOS box 0/0/0 rule -131070/157284
 ============================================================
 ============================================================
-TEST 26: commute = false puts the ink a decoration covers below its own
+TEST 27: commute = false puts the ink a decoration covers below its own
 ============================================================
 INKPOS rule -131070/157284 box 0/0/0
 INKPOS box 0/0/0 rule -183499/209713
 ============================================================
 ============================================================
-TEST 27: commute = false stacks two rules of one kind
+TEST 28: commute = false stacks two rules of one kind
 ============================================================
 INKPOS rule -131070/157284 rule -157284/183498
 ============================================================
 ============================================================
-TEST 28: commute = false packs a group into the band its inks make
+TEST 29: commute = false packs a group into the band its inks make
 ============================================================
 INKPOS rule -170393/196607 box 0/0/0
 ============================================================
 ============================================================
-TEST 29: the commute key is local to its group
+TEST 30: the commute key is local to its group
 ============================================================
 INKPOS rule -131070/157284 box 0/0/0
 INKPOS rule -131070/157284 box 0/0/0
 INKPOS rule -131070/157284 box 0/0/0
 ============================================================
 ============================================================
-TEST 30: a decoration ends at the last character it covers
+TEST 31: a decoration ends at the last character it covers
 ============================================================
 argument: 21.8pt
 NODES glyph glue:218430 leaders:1428685 glue:-1428685 glyph glyph glyph glue:218430 glyph
 ============================================================
 ============================================================
-TEST 31: the boundary inside a decoration keeps it whole
+TEST 32: the boundary inside a decoration keeps it whole
 ============================================================
 argument: 34.16595pt
 NODES glyph glue:0 leaders:2239100 glue:-2239100 glyph glue:218430 glyph glue:218430 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 32: a wave ends at the last character it covers
+TEST 33: a wave ends at the last character it covers
 ============================================================
 argument: 21.8pt
 NODES glyph glue:218430 leaders:1428685 glue:-1428685 glyph glyph glyph glue:218430 glyph
 ============================================================
 ============================================================
-TEST 33: settings do not leak to another decoration
+TEST 34: settings do not leak to another decoration
 ============================================================
 span: 20.0pt
 LEADERS 1310720
 ============================================================
 ============================================================
-TEST 34: a decoration keeps the width, stretch, and shrink of its text
+TEST 35: a decoration keeps the width, stretch, and shrink of its text
 ============================================================
 DIM w=3276800 st=262144 sh=0
 DIM w=3276800 st=262144 sh=0
@@ -382,13 +391,13 @@ DIM w=3276800 st=262144 sh=0
 DIM w=3276800 st=262144 sh=0
 ============================================================
 ============================================================
-TEST 35: a kern inside the text moves the cut of skip
+TEST 36: a kern inside the text moves the cut of skip
 ============================================================
 NODES leaders:1310720 kern:655360 leaders:655360 glue:-2621440 glyph kern:655360 glue:0 glyph glue:0 glyph
 NODES leaders:1310720 kern:655360 leaders:655360 glue:-2621440 glyph glue:655360 glyph glue:0 glyph
 ============================================================
 ============================================================
-TEST 36: a pattern built from em units is rebuilt per font size
+TEST 37: a pattern built from em units is rebuilt per font size
 ============================================================
 > \box...=
 \hbox(8.38+1.99997)x10.0, direction TLT
@@ -421,7 +430,7 @@ l. ...}
 l. ...}
 ============================================================
 ============================================================
-TEST 37: a rule sized in em keeps its thickness when the size changes
+TEST 38: a rule sized in em keeps its thickness when the size changes
 ============================================================
 > \box...=
 \hbox(8.38+0.78)x10.0, direction TLT
@@ -444,7 +453,7 @@ l. ...}
 l. ...}
 ============================================================
 ============================================================
-TEST 38: a drawn pattern is repeated with leaders
+TEST 39: a drawn pattern is repeated with leaders
 ============================================================
 > \box...=
 \hbox(8.38+0.81)x40.0, direction TLT
@@ -522,7 +531,7 @@ l. ...}
 l. ...}
 ============================================================
 ============================================================
-TEST 39: a decoration is divided into whole patterns when its width is final
+TEST 40: a decoration is divided into whole patterns when its width is final
 ============================================================
 > \box...=
 \vbox(8.38+0.81)x41.0, direction TLT
@@ -673,13 +682,13 @@ TEST 39: a decoration is divided into whole patterns when its width is final
 l. ...}
 ============================================================
 ============================================================
-TEST 40: the copies of a drawn pattern start where its span starts
+TEST 41: the copies of a drawn pattern start where its span starts
 ============================================================
 copies 8, width 674474
 the span starts -1 sp from the first copy
 ============================================================
 ============================================================
-TEST 41: the copies of a symbol start where its span starts
+TEST 42: the copies of a symbol start where its span starts
 ============================================================
 copies 3, width 655360
 the span starts 0 sp from the first copy

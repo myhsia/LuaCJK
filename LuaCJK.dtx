@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.2.0 2026-12-13 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.2.1 2026-12-18 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -12144,6 +12144,7 @@ local HLIST    = node.id("hlist")
 local VLIST    = node.id("vlist")
 local RULE     = node.id("rule")
 local WHATSIT  = node.id("whatsit")
+local DISC     = node.id("disc")
 
 M.attr            = M.attr     or nil
 M.settings        = M.settings or {}
@@ -12272,10 +12273,26 @@ end
 % The horizontal extent of a node, whether it stores it as a width or as a
 % kern: a \texttt{kern} node has no |width| field in \LuaTeX, and reading a
 % nil where a dimension belongs put every later interval in the wrong place.
+% A discretionary stores no width of its own either; its extent is the sum of
+% the no-break branch it replaces at shipout, so the walk reads that list.
 %    \begin{macrocode}
-local function node_width (n)
+local node_width
+
+local function list_width (head)
+  local w = 0
+  local n = head
+  while n do
+    w = w + node_width(n)
+    n = n.next
+  end
+  return w
+end
+
+node_width = function (n)
   if n.id == KERN then
     return n.kern or 0
+  elseif n.id == DISC then
+    return list_width(n.replace)
   end
   return n.width or 0
 end
@@ -12589,15 +12606,21 @@ end
 % A glyph becomes a kern of the same width and a rule is dropped, because the
 % box recorded its dimensions when it was packed and only the ink has to go;
 % a box inside it is walked in turn, so the numerator of a fraction and the
-% rule of its bar are hidden like a plain number.
+% rule of its bar are hidden like a plain number.  A discretionary is walked
+% through all three of its branches, since any of them can reach the page, and
+% the greatest height and depth of the hidden glyphs is returned for the rule
+% that keeps the dimensions of a hidden span.
 % A box of the emphasis dots is left alone: its rule is the ink of the
 % decoration, which \keys{hidden} keeps, not of the text it covers.
 %    \begin{macrocode}
 local function hide_list (head)
+  local height, depth = 0, 0
   local prev, n = nil, head
   while n do
     local nxt = n.next
     if n.id == GLYPH then
+      height = math.max(height, n.height or 0)
+      depth  = math.max(depth,  n.depth  or 0)
       local k = node.new("kern")
       k.kern  = n.width or 0
       k.next  = nxt
@@ -12616,18 +12639,38 @@ local function hide_list (head)
         head = nxt
       end
       node.free(n)
+    elseif n.id == DISC then
+      local h, d
+      if n.pre then
+        n.pre, h, d = hide_list(n.pre)
+        height = math.max(height, h)
+        depth  = math.max(depth,  d)
+      end
+      if n.post then
+        n.post, h, d = hide_list(n.post)
+        height = math.max(height, h)
+        depth  = math.max(depth,  d)
+      end
+      if n.replace then
+        n.replace, h, d = hide_list(n.replace)
+        height = math.max(height, h)
+        depth  = math.max(depth,  d)
+      end
+      prev = n
     elseif n.id == HLIST
            and node.has_attribute(n, M.dot_attr) ~= nil then
       prev = n
     elseif n.id == HLIST or n.id == VLIST then
       n.head = hide_list(n.head)
+      height = math.max(height, n.height or 0)
+      depth  = math.max(depth,  n.depth  or 0)
       prev   = n
     else
       prev = n
     end
     n = nxt
   end
-  return head
+  return head, height, depth
 end
 
 %    \end{macrocode}
@@ -12656,12 +12699,21 @@ end
 %   end of the span, so the ink of an \cs{llap}, an \cs{rlap}, or a \cs{clap}
 %   inside the argument is hidden like the text around it, while an overlay
 %   after the argument keeps its ink.}
+% \changes{v0.2.1}{2026/12/18}{\keys{hidden} hides the text in every branch of
+%   a discretionary and measures the node by its no-break branch, so a hidden
+%   Latin ligature leaves no glyph behind and the hidden span keeps the width
+%   of the visible one.}
 % Take the ink out of a decorated span and keep its dimensions.
 % Every glyph becomes a kern of the same width, so the text still occupies the
 % same space and the line breaks of the paragraph are the ones TeX found
 % before the pass ran; one rule of no width carries the height and the depth,
 % because a kern has neither.  The span is the text the leaders pair covers,
 % so the walk stops at the width of that pair.
+% A discretionary takes its width from the no-break branch, so the walk counts
+% that branch and not zero, and \texttt{hide_list} empties all three branches:
+% a ligature the line breaker left in the no-break branch is ink like any
+% glyph, and the span must neither keep it nor run past its width into the
+% text after the argument.
 % A node of no advance after that width still belongs to the call: \cs{llap},
 % \cs{rlap}, and \cs{clap} overlay the text without advancing it, so their ink
 % is covered by the hidden span as well.  Past the width the walk therefore
@@ -12745,6 +12797,24 @@ local function hide_text (start, w, settings)
         end
         node.free(n)
         prev = k
+      elseif n.id == DISC then
+        local h, d
+        if n.pre then
+          n.pre, h, d = hide_list(n.pre)
+          height = math.max(height, h)
+          depth  = math.max(depth,  d)
+        end
+        if n.post then
+          n.post, h, d = hide_list(n.post)
+          height = math.max(height, h)
+          depth  = math.max(depth,  d)
+        end
+        if n.replace then
+          n.replace, h, d = hide_list(n.replace)
+          height = math.max(height, h)
+          depth  = math.max(depth,  d)
+        end
+        prev = n
       else
         if n.id == HLIST or n.id == VLIST then
           height = math.max(height, n.height or 0)
