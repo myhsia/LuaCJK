@@ -730,6 +730,15 @@ like the text around it, while an overlay after the argument keeps its ink.
 The two tests cannot take in a visible call: an entry names one setting of
 `hidden`, and `lua-ul` gives one value to one decoration type.
 
+A discretionary has no `width` field, so `node_width` sums its no-break
+(`replace`) branch: that is what the node advances by when no break occurs, and
+the walks that measure a span count the ligature or hyphenated text it holds.
+`hidden` runs `hide_list` over all three branches (`pre`, `post`, `replace`) and
+keeps the greatest glyph height and depth they carry for the zero-width rule.
+A hidden Latin word such as `office` leaves the ffi ligature in the `replace`
+branch, so without this its ink survived and the zero width let the hidden span
+run into the text after it (`decoration01`).
+
 A colored rule cannot use `\color`, which emits whatsits in front of
 `\leaders`; it goes through `luacolor`'s attribute coloring
 (`\luaul_set_color:n` plus `\luaul_apply_color:`),
