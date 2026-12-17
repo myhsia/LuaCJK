@@ -1,3 +1,7 @@
+## [LuaCJK-v0.2.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.1)
+
+- `hidden` hides the text in every branch of a discretionary and measures the node by its no-break branch, so a hidden Latin ligature leaves no glyph behind and the hidden span keeps the width of the visible one.
+
 ## [LuaCJK-v0.2.0](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.0)
 
 - A font's `LetterSpace` no longer indents a line: the kern that letterspacing adds stands in front of the `CJKglue` it follows, so a break at the glue discards it with the glue and the first character of a line sits at the edge.
