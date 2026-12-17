@@ -99,9 +99,13 @@
 \newbox\explicitspacebox
 \newbox\nobreakspacebox
 \newbox\latinspacebox
+\newbox\explicitboldbox
+\newbox\explicitnobreakboldbox
 \setbox\explicitspacebox=\hbox{中\ 中}
 \setbox\nobreakspacebox=\hbox{中~中}
 \setbox\latinspacebox=\hbox{a\ b}
+\setbox\explicitboldbox=\hbox{中\ \textbf{中}}
+\setbox\explicitnobreakboldbox=\hbox{中~\textbf{中}}
 
 % An explicit space at the start of a paragraph, and one in a formula: the
 % control space is a spacer there, while a space token is ignored.
@@ -188,6 +192,15 @@
 \TEST{an explicit space between Latin characters is unchanged}{
   \report{\number\latinspacebox}
   \TYPE{latin: \the\wd\latinspacebox}
+}
+
+\TEST{an explicit space in front of a text font command keeps its advance}{
+  \report{\number\explicitboldbox}
+  \report{\number\explicitnobreakboldbox}
+  \report{\number\explicitspacebox}
+  \TYPE{explicit:     \the\wd\explicitboldbox}
+  \TYPE{nobreakspace: \the\wd\explicitnobreakboldbox}
+  \TYPE{direct:       \the\wd\explicitspacebox}
 }
 
 \TEST{an explicit space begins a paragraph with its advance}{

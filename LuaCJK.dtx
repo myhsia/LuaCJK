@@ -3683,6 +3683,9 @@ abc汉字abc
 % \changes{v0.2.0}{2026/12/06}{An explicit |\ | or \tn{nobreakspace} that
 %   begins a paragraph starts it with the space, and inside a formula it keeps
 %   the space.}
+% \changes{v0.2.1}{2026/12/18}{An explicit |\ | or \tn{nobreakspace} in front
+%   of \cs{textbf} and the other text font commands keeps its advance: the
+%   mark travels across the move \LaTeX\ makes for the italic correction.}
 % The space the document asked for is marked.
 % The node level cannot tell the two apart: a source space and |\ | reach
 % the spacing pass as the same \texttt{spaceskip} glue with the same
@@ -3728,6 +3731,55 @@ abc汉字abc
   \cs_gset_eq:NN \ \@@_explicit_space:
   \cs_gset_eq:NN \nobreakspace \@@_explicit_nobreak_space:
 \group_end:
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{variable}[int]{\l_@@_sw_explicit_int}
+% Whether the glue \cs{@@_sw_slant:} removed carried the mark of an explicit
+% space.
+%    \begin{macrocode}
+\int_new:N \l_@@_sw_explicit_int
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{macro}[int]{\@@_sw_slant:}
+% Keep the mark of an explicit space across \LaTeX's italic-correction move.
+% A text font command such as \cs{textbf} runs \tn{maybe@ic}, which for a
+% font without an italic correction calls \tn{sw@slant}: that macro saves
+% \tn{lastskip}, removes the glue with \tn{unskip}, applies the italic
+% correction, and puts the glue back with \tn{hskip}.  The re-added glue is a
+% new node and loses the attribute the explicit space set, so the spacing pass
+% can no longer tell it from a source space and retimes it to the
+% inter-character glue.
+% The glue at the tail of the current list is read before it is removed, and
+% the count registers the answer of the Lua module.
+% The replacement follows the original step by step, and puts the new
+% \tn{hskip} inside the attribute group only when the removed glue carried
+% the mark; a source space in front of the text font command stays unmarked.
+% \tn{cs_if_exist:NT} guards the replacement, since the macro belongs to the
+% \LaTeX\ kernel.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sw_slant:
+  {
+    \dim_compare:nNnTF { \tex_lastskip:D } = \c_zero_dim
+      { \fix@penalty }
+      {
+        \skip_set_eq:NN \skip@ \tex_lastskip:D
+        \lua_now:e { LuaCJK.sw_explicit() }
+        \tex_unskip:D
+        \fix@penalty
+        \int_compare:nNnTF \l_@@_sw_explicit_int = \c_zero_int
+          { \tex_hskip:D \skip@ }
+          {
+            \group_begin:
+              \g_@@_explicit_space_attr = 1 \scan_stop:
+              \tex_hskip:D \skip@
+            \group_end:
+          }
+      }
+  }
+\cs_if_exist:NT \sw@slant
+  { \cs_set_eq:NN \sw@slant \@@_sw_slant: }
 %    \end{macrocode}
 % \end{macro}
 %
@@ -6686,6 +6738,7 @@ abc汉字abc
     LuaCJK.attr_shifted     =  \int_use:N   \c_@@_shifted_attr_int ;
     LuaCJK.name_ccglue      = "\cs_to_str:N \l_@@_ccglue_skip" ;
     LuaCJK.name_ecglue      = "\cs_to_str:N \l_@@_ecglue_skip" ;
+    LuaCJK.name_sw_explicit = "\cs_to_str:N \l_@@_sw_explicit_int" ;
   }
 \bool_gset_true:N \g_@@_lua_loaded_bool
 %    \end{macrocode}
@@ -9484,6 +9537,21 @@ end
 local function explicit_space (n)
   return M.attr_explicit_space ~= nil
      and (has_attribute(n, M.attr_explicit_space) or 0) ~= 0
+end
+
+%    \end{macrocode}
+% \end{macro}
+% \begin{macro}[int]{sw_explicit}
+% Record in the count register whether the glue at the end of the current
+% list is an explicit space.  \LaTeX's text font commands remove that glue
+% and add it again with \tn{hskip}; the TeX side reads this answer before the
+% move and marks the new glue as the old one was.
+%    \begin{macrocode}
+function M.sw_explicit ()
+  local nest = tex.nest[tex.nest.ptr]
+  local tail = nest and nest.tail
+  local value = tail ~= nil and explicit_space(tail)
+  tex.count[M.name_sw_explicit] = value and 1 or 0
 end
 
 %    \end{macrocode}

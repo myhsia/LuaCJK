@@ -463,6 +463,13 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   marked, because it is the form messages use and it has to expand.  The
   aliasing restores the catcode of the space inside a group, since `expl3`
   ignores a space and a control space cannot be written in its syntax.
+  `\textbf` and the other text font commands move the glue across the italic
+  correction: LaTeX's `\maybe@ic` calls `\sw@slant`, which saves `\lastskip`,
+  unskips it, and re-adds it with `\hskip`, so the new node loses the mark.
+  `\@@_sw_slant:` replaces that macro and asks Lua whether the removed glue
+  carried the attribute, then puts the new glue inside the attribute group only
+  when it did; an explicit space therefore keeps its advance in front of `\textbf`
+  while a source space still becomes the inter-character glue (`boundary03`).
   A whatsit, a mark, an insertion, or an adjustment between the space and the
   next character is passed over, so the color change `\textcolor` inserts does
   not hide the space: it stays the boundary, and no second glue joins it

@@ -126,7 +126,12 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    glue with the same dimensions.  The TeX side therefore marks the one it
    wrote itself with the `explicit_space` attribute, and the pass leaves a
    marked glue alone, so the space keeps the advance of the font it came from
-   instead of becoming the inter-character glue (`boundary03`).  A whatsit,
+   instead of becoming the inter-character glue (`boundary03`).  The mark
+   survives a text font command as well: `\sw@slant` removes the glue and
+   re-adds it with `\hskip`, so LuaCJK replaces it and reads the removed
+   glue's attribute before the move, marking the new glue only when the old
+   one carried it, which keeps an explicit space's advance before `\textbf`
+   while a source space there stays the inter-character glue (`boundary03`).  A whatsit,
    mark, insertion, or adjustment between that glue and the next character is
    passed over, so the color change `\textcolor` inserts does not hide the
    space and no second glue joins it; a penalty that prohibits the break is
