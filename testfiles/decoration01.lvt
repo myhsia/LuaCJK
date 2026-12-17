@@ -60,6 +60,10 @@
           ru = ru + 1
         elseif list.id == node.id("hlist") or list.id == node.id("vlist") then
           walk(list.head)
+        elseif list.id == node.id("disc") then
+          walk(list.pre)
+          walk(list.post)
+          walk(list.replace)
         end
         list = list.next
       end
@@ -191,6 +195,17 @@
   \setbox0=\hbox{\CJKunderline[hidden]{中文}}
   \TYPE{width: \the\wd0, height: \the\ht0, depth: \the\dp0}
   \nodes
+}
+
+\TEST{hidden covers the branches of a discretionary}{
+  \setbox0=\hbox{\CJKunderline{office}}
+  \TYPE{visible: \the\wd0, \the\ht0, \the\dp0}
+  \ink
+  \setbox0=\hbox{\CJKunderline[hidden]{office}}
+  \TYPE{hidden: \the\wd0, \the\ht0, \the\dp0}
+  \ink
+  \setbox0=\hbox{\CJKunderline[hidden]{office}after}
+  \ink
 }
 
 \TEST{hidden takes the ink of a formula out and keeps its dimensions}{
