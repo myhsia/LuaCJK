@@ -1,6 +1,7 @@
 ## [LuaCJK-v0.2.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.1)
 
 - An explicit `\ ` or `\nobreakspace` in front of `\textbf` and the other text font commands keeps its advance: the mark travels across the move LaTeX makes for the italic correction.
+- `LoadYinshui` replaces `LoadFandol` and supplies the Yinshui family when the document declares no CJK font.
 - A rule that carries only an advance is a Latin atom, so the zero-width box and the width-carrying rule an inline `\lstinline` sets take the `CJKecglue` on both sides instead of letting the boundary pass look through to the CJK text around them.
 - A source space in front of a suspended run is the boundary itself even when a box of no advance stands between them: `\verb` behind a space takes that space once, as `\texttt` does, instead of a second `CJKecglue` beside it.
 - `hidden` hides the text in every branch of a discretionary and measures the node by its no-break branch, so a hidden Latin ligature leaves no glyph behind and the hidden span keeps the width of the visible one.
@@ -75,7 +76,6 @@
 - `\LuaCJKnobreak` forbids the breaks inside its argument alone: a break at either edge of the argument is the business of the text around it, and the glue the package inserts behind the last character no longer carries the prohibition.
 - `\CJKfontspec` switches the text to its font even when `PunctFamily` names a family, which used to replace the family name the command was about to select.
 - The initial list holds the two characters it documents, the slash and the hyphen: the list is read as a sequence of characters, so the commas that separated them used to be normal-spaced as well, and so did the space between two of them. A backslash is not in it, because beside a CJK character it usually begins a printed command name, which takes the glue on both of its sides like any other Latin character.
-- `LoadYinshui` replaces `LoadFandol` and supplies the Yinshui family when the document declares no CJK font.
 - A CJK--Latin boundary takes the settings of the CJK character it touches, so `CJKecglue` follows the size of the CJK text: a Latin run set with `\scriptsize` or `\large` keeps the space of the surrounding text on both of its sides.
 - The ASCII closing marks are a punctuation group of their own: a `!`, `,`, `.`, `:`, `;`, `?`, `%`, `"`, or `'` takes the zero-width boundary glue beside a CJK character and may not start a line, and it keeps the advance the Latin font gave it, which no compression style, no hang, and no `PunctWidth` touches.
 - A box takes the class of the text nearest its edge, so a kern, a spacing glue, or a rule inside it no longer hides that text: `\mbox` around an italic `\textit` keeps the `CJKecglue` beside its last letter, a box that holds no text takes the glue on both sides, and a filling glue still leaves the edge empty, which keeps the titles of a table of contents aligned.
