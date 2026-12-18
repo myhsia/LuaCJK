@@ -8,8 +8,8 @@ PSNAME YinshuiSong-Regular
 ============================================================
 TEST 2: the bold shape is Yinshui Song Bold
 ============================================================
-LaTeX Font Info:    Font shape `TU/YinshuiSong-Regular.ttf(1)/bx/n' in size <10> not available
-(Font)              Font shape `TU/YinshuiSong-Regular.ttf(1)/b/n' tried instead on input line ....
+LaTeX Font Info:    Font shape `TU/YinshuiSong-Regular(1)/bx/n' in size <10> not available
+(Font)              Font shape `TU/YinshuiSong-Regular(1)/b/n' tried instead on input line ....
 PSNAME YinshuiSong-Bold
 ============================================================
 ============================================================

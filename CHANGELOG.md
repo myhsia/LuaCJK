@@ -2,6 +2,7 @@
 
 - An explicit `\ ` or `\nobreakspace` in front of `\textbf` and the other text font commands keeps its advance: the mark travels across the move LaTeX makes for the italic correction.
 - `LoadYinshui` replaces `LoadFandol` and supplies the Yinshui family when the document declares no CJK font.
+- Every family the base set declares names its extension as `.ttf` itself, so a document's global font `Extension` (set for its Western fonts) does not change the file the Yinshui faces are looked up with and stops them being found.
 - A rule that carries only an advance is a Latin atom, so the zero-width box and the width-carrying rule an inline `\lstinline` sets take the `CJKecglue` on both sides instead of letting the boundary pass look through to the CJK text around them.
 - A source space in front of a suspended run is the boundary itself even when a box of no advance stands between them: `\verb` behind a space takes that space once, as `\texttt` does, instead of a second `CJKecglue` beside it.
 - A penalty that prohibits the break no longer stops the collapse of two source spaces: `\hypertarget` and `\phantomsection` between CJK characters with a space on each side keep one boundary instead of leaving a second space.

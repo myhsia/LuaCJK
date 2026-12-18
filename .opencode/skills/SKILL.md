@@ -1097,11 +1097,11 @@ driver's redefinition of l3doc's `\__codedoc_get_hyper_target:nN`, of every
 pages of a documented name into one entry, because the index key is the name
 alone.
 
-The Chinese prose is set by LuaCJK itself: the driver's Noto Serif CJK SC gives
-it its CJK font (with Yinshui WenKai as the CJK italic and the kai
-family, Noto Sans CJK SC as the hei family, and Yinshui ZhuqueFang as the
-monospaced and fangsong face, which falls back to Noto Serif CJK SC for a
-character it does not hold), full-width punctuation is CJK punctuation and
+The Chinese prose is set by LuaCJK itself: the driver's Yinshui Song gives it
+its CJK font (with its bold face and Yinshui WenKai as the CJK italic and the
+kai family, Yinshui Hei as the hei family, and Yinshui ZhuqueFang as the
+monospaced and fangsong face, which falls back to Yinshui Song for a character
+it does not hold), full-width punctuation is CJK punctuation and
 is compressed and hung by the punctuation passes.  The manual is a `ctex`
 document, though: its driver loads `ctex` with `engine = luacjk` and
 `linespread = 1`, so the glue defaults come from the engine file — the
@@ -1162,7 +1162,7 @@ The module is loaded by any `\DocumentMetadata`, so a document that tags gets
 the structure without the package knowing whether tagging is on.
 
 The reader's selection height comes from the font's `hhea` ascent and descent,
-not from the em box. For Noto Serif CJK SC that is 1.437em, so the selection
+not from the em box. For Yinshui Song that is 1.437em, so the selection
 is taller than the 1em square even when the highlight is right. Tagging does
 not change it; the manual documents the limitation.
 

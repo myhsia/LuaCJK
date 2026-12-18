@@ -3,6 +3,9 @@
 \documentclass{article}
 \usepackage{LuaCJK}
 
+% A global CJK default extension is overridden by the base set's own.
+\defaultCJKfontfeatures{Script = CJK, Extension = .otf}
+
 \def\psname#1{%
   \directlua{
     local n = tex.box[#1].head

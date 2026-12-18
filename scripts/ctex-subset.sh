@@ -32,8 +32,8 @@ ctex_kit=${CTEX_KIT:-"$root/../ctex-kit"}
 if [ ! -d "$ctex_kit/ctex/test/testfiles" ]; then
   ctex_kit="$root/build/ctex-kit"
   rm -rf "$ctex_kit"
-  echo "== cloning ctex-kit at ctex-v2.6.5 =="
-  git clone --depth 1 --branch ctex-v2.6.5 \
+  echo "== cloning ctex-kit at ctex-v2.6.8 =="
+  git clone --depth 1 --branch ctex-v2.6.8 \
     https://github.com/CTeX-org/ctex-kit.git "$ctex_kit"
 fi
 
@@ -45,18 +45,9 @@ cp build/unpacked/*.sty "$run/"
 cp build/unpacked/ctex-engine-luacjk.def "$run/"
 cp build/unpacked/*.lua "$run/"
 cp "$ctex_kit"/ctex/test/support/* "$run/"
-# The test tree of ctex brings its own ctexopts.cfg, and nearly every .lvt of it
-# names `fontset = fandol`; Fandol is obsoleted on CTAN and this repository no
-# longer depends on it, so the fontset is moved to the yinshui one, which the
-# `yinshui` TeX Live package ships.  One test names the Fandol face directly
-# instead of going through the fontset, so the face is moved as well.
-use_yinshui() {
-  sed -i.bak -e 's/fontset *= *fandol/fontset = yinshui/g' \
-            -e 's/FandolSong-Regular\.otf/YinshuiSong-Regular.ttf/g' "$1" &&
-    rm -f "$1.bak"
-}
-use_yinshui "$run/ctexopts.cfg"
-# Append the engine choice so that both settings apply.
+# The test tree of ctex brings its own ctexopts.cfg, which names the yinshui
+# fontset since ctex 2.6.8 as the tests themselves do; append the engine
+# choice so that both settings apply.
 printf '%s\n' '\keys_set:nn { ctex / option } { engine = luacjk }' \
   >> "$run/ctexopts.cfg"
 
@@ -80,7 +71,6 @@ cd "$run"
 for name in $tests; do
   total=$((total + 1))
   cp "$ctex_kit/ctex/test/testfiles/$name.lvt" .
-  use_yinshui "$name.lvt"
   echo "== $name =="
   if ! lualatex -interaction=nonstopmode -halt-on-error \
        "$name.lvt" >"$name.out" 2>&1; then

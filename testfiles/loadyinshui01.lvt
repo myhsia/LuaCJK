@@ -3,6 +3,9 @@
 \documentclass{article}
 \usepackage[LoadYinshui = true]{LuaCJK}
 
+% Western font defaults must not change the extension of the CJK fonts.
+\defaultfontfeatures{Extension = .otf}
+
 \def\psname#1{%
   \directlua{
     local n = tex.box[#1].head

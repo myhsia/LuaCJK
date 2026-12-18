@@ -192,22 +192,29 @@ The Current Maintainer of this work is **Mingyu Xia**.
   {
     \LuaCJKsetup
       {AutoFakeBold = false, AutoFakeSlant = false, CJKLanguage = zh-Hans}
-    \setCJKmainfont[
-      ItalicFont = YinshuiWenKai-Regular.ttf
-    ]{Noto Serif CJK SC}
-    \setCJKsansfont{Noto Sans CJK SC}
-    \setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}
-    \setCJKfamilyfont{zhsong}{Noto Serif CJK SC}
-    \setCJKfamilyfont{zhhei}{Noto Sans CJK SC}
-    \setCJKfamilyfont{zhkai}{YinshuiWenKai-Regular.ttf}
-    \setCJKfamilyfont{zhfs}{YinshuiZhuqueFang-Regular.ttf}
+    \setCJKmainfont{YinshuiSong-Regular}
+      [ Extension = .ttf,
+        BoldFont = YinshuiSong-Bold,
+        ItalicFont = YinshuiWenKai-Regular ]
+    \setCJKsansfont{YinshuiHei-Regular}
+      [ Extension = .ttf, BoldFont = YinshuiHei-Bold ]
+    \setCJKmonofont{YinshuiZhuqueFang-Regular}
+      [ Extension = .ttf ]
+    \setCJKfamilyfont{zhsong}{YinshuiSong-Regular}
+      [ Extension = .ttf, BoldFont = YinshuiSong-Bold ]
+    \setCJKfamilyfont{zhhei}{YinshuiHei-Regular}
+      [ Extension = .ttf, BoldFont = YinshuiHei-Bold ]
+    \setCJKfamilyfont{zhkai}{YinshuiWenKai-Regular}
+      [ Extension = .ttf ]
+    \setCJKfamilyfont{zhfs}{YinshuiZhuqueFang-Regular}
+      [ Extension = .ttf ]
   }
 \LuaCJKdocsetup
-\setCJKfallbackfamilyfont{\CJKttdefault}{Noto Serif CJK SC}
+\setCJKfallbackfamilyfont{\CJKttdefault}{YinshuiSong-Regular.ttf}
 \AddToHook{env/codemo/after}{\LuaCJKdocsetup}
 \usepackage{LuaCJKfntef}
 \LuaCJKsetup{CJKmath = true, LatinPunct = true}
-\setCJKmathfont{Noto Serif CJK SC}
+\setCJKmathfont{YinshuiSong-Regular.ttf}
 \renewcommand \contentsname
   {\texorpdfstring{目录\quad Contents}{目录 Contents}}
 \renewcommand \abstractname {摘要 \texttt\textbar\ Abstract}
@@ -431,7 +438,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 % 在 \cls{l3doc} 文档中还要载入 \pkg{latex-lab-testphase-l3doc}，
 % 本手册就是这样生成的。
 % 选区的高度由 PDF 阅读器按字体的 \texttt{hhea} 上伸部和下伸部决定，
-% 对 \texttt{Noto Serif CJK SC} 是 1.437em，所以选区比 1em 的方块更高；
+% 对 \texttt{Yinshui Song} 是 1.437em，所以选区比 1em 的方块更高；
 % 这不是 \pkg{LuaCJK} 能改变的，也不影响字形本身。
 %
 % \section{字体}
@@ -1369,10 +1376,10 @@ a’a\quad 不亦说乎！
 \begin{codemo}
 \LuaCJKsetup{CJKLanguage = ja}
 \setCJKfamilyfont{jademo}
-  {Noto Serif CJK SC}
+  {YinshuiSong-Regular.ttf}
 \LuaCJKsetup{CJKLanguage = zh-Hant-HK}
 \setCJKfamilyfont{hkdemo}
-  {Noto Serif CJK SC}
+  {YinshuiSong-Regular.ttf}
 \CJKfamily{jademo}直骨次\quad
 \CJKfamily{hkdemo}直骨次
 \end{codemo}
@@ -1977,7 +1984,7 @@ abc汉字abc
 % this manual is built that way.
 % A PDF reader derives the height of a selection from the font's
 % \texttt{hhea} ascent and descent, which is 1.437em for
-% \texttt{Noto Serif CJK SC}; the selection is therefore taller than the 1em
+% \texttt{Yinshui Song}; the selection is therefore taller than the 1em
 % square.  \pkg{LuaCJK} cannot change that, and it does not affect the glyph.
 %
 % \section{Fonts}
@@ -3002,10 +3009,10 @@ a’a\quad 不亦说乎！
 \begin{codemo}
 \LuaCJKsetup{CJKLanguage = ja}
 \setCJKfamilyfont{jademo}
-  {Noto Serif CJK SC}
+  {YinshuiSong-Regular.ttf}
 \LuaCJKsetup{CJKLanguage = zh-Hant-HK}
 \setCJKfamilyfont{hkdemo}
-  {Noto Serif CJK SC}
+  {YinshuiSong-Regular.ttf}
 \CJKfamily{jademo}直骨次\quad
 \CJKfamily{hkdemo}直骨次
 \end{codemo}
@@ -6678,6 +6685,10 @@ abc汉字abc
 %   \cs{itshape} set the text in Kai instead of leaving it upright.}
 % \changes{v0.2.1}{2026/12/18}{\keys{LoadYinshui} replaces \keys{LoadFandol} and
 %   supplies the Yinshui family when the document declares no CJK font.}
+% \changes{v0.2.1}{2026/12/18}{Every family the base set declares names its
+%   extension as \texttt{.ttf} itself, so a document's global font
+%   \texttt{Extension} (set for its Western fonts) does not change the file
+%   the Yinshui faces are looked up with and stops them being found.}
 % When the \keys{LoadYinshui} option is on and the document
 % did not declare any CJK font, fall back to the Yinshui faces.
 % This runs at |\begin{document}| so that a family declared anywhere
@@ -6690,21 +6701,30 @@ abc汉字abc
 % Yinshui Song and Yinshui Hei each have a bold face, and emphasis in Chinese
 % is set in Kai, so the italic shape of the roman family is Yinshui WenKai;
 % WenKai and Zhuque Fang have no bold or italic face of their own.
+% Each declaration names its extension as \texttt{.ttf} and the font without
+% one, so that the \texttt{Extension} of a document's global font features
+% (\cs{defaultfontfeatures}, set for its Western fonts) does not change the
+% file the face is looked up with: the value in the family's own options is
+% the later one and wins.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_load_yinshui:
   {
-    \setCJKmainfont{YinshuiSong-Regular.ttf}
-      [ BoldFont   = YinshuiSong-Bold.ttf,
-        ItalicFont = YinshuiWenKai-Regular.ttf ]
-    \setCJKsansfont{YinshuiHei-Regular.ttf}
-      [ BoldFont = YinshuiHei-Bold.ttf ]
-    \setCJKmonofont{YinshuiZhuqueFang-Regular.ttf}
-    \setCJKfamilyfont{zhsong}{YinshuiSong-Regular.ttf}
-      [ BoldFont = YinshuiSong-Bold.ttf ]
-    \setCJKfamilyfont{zhhei}{YinshuiHei-Regular.ttf}
-      [ BoldFont = YinshuiHei-Bold.ttf ]
-    \setCJKfamilyfont{zhkai}{YinshuiWenKai-Regular.ttf}
-    \setCJKfamilyfont{zhfs}{YinshuiZhuqueFang-Regular.ttf}
+    \setCJKmainfont{YinshuiSong-Regular}
+      [ Extension = .ttf,
+        BoldFont   = YinshuiSong-Bold,
+        ItalicFont = YinshuiWenKai-Regular ]
+    \setCJKsansfont{YinshuiHei-Regular}
+      [ Extension = .ttf, BoldFont = YinshuiHei-Bold ]
+    \setCJKmonofont{YinshuiZhuqueFang-Regular}
+      [ Extension = .ttf ]
+    \setCJKfamilyfont{zhsong}{YinshuiSong-Regular}
+      [ Extension = .ttf, BoldFont = YinshuiSong-Bold ]
+    \setCJKfamilyfont{zhhei}{YinshuiHei-Regular}
+      [ Extension = .ttf, BoldFont = YinshuiHei-Bold ]
+    \setCJKfamilyfont{zhkai}{YinshuiWenKai-Regular}
+      [ Extension = .ttf ]
+    \setCJKfamilyfont{zhfs}{YinshuiZhuqueFang-Regular}
+      [ Extension = .ttf ]
   }
 %    \end{macrocode}
 % \end{macro}

@@ -24,16 +24,15 @@ punctuation model, the decoration mechanism, or the `ctex` adapter.
 
 TeX Live 2026 with LuaLaTeX; no conda. Every command runs from the
 repository root, where `build.lua` lives. The maintenance scripts are bash;
-Python 3 is available when a task needs it. The manual sets its CJK text in
-Noto Serif/Sans CJK SC (a system font, installed by CI's Linux leg from
-`.github/font-urls.txt`), with Yinshui WenKai for the italic and the kai
-family and Yinshui ZhuqueFang for the monospaced text and the fangsong family;
-both come from the `yinshui` TeX Live package. The tests set their text in
-the Yinshui faces — Song as the main font, with Hei, WenKai, and
-ZhuqueFang — from that same package, and the Hangul test takes UnDotum
-from `unfonts-core`, which holds the conjoining jamo; no test depends on
-Fandol, which is obsoleted on CTAN.
-The monospaced family falls back to Noto Serif CJK SC for a character Yinshui
+Python 3 is available when a task needs it. The manual and the tests set their
+CJK text in the Yinshui faces of the `yinshui` TeX Live package: Song as the
+main font, with its bold face and WenKai as its italic, Hei with its bold face,
+and WenKai and ZhuqueFang for the kai and fangsong families.  No system font is
+downloaded for the manual, whose driver sets the same faces in
+`\LuaCJKdocsetup`.  The Hangul test takes UnDotum from `unfonts-core`, which
+holds the conjoining jamo; no test depends on Fandol, which is obsoleted on
+CTAN.
+The monospaced family falls back to Yinshui Song for a character Yinshui
 ZhuqueFang does not hold — the Hangul of the introduction demo is the one case —
 which is why the driver passes `AutoFallBack = true` to LuaCJK: a `codemo`
 sets its source panel by re-reading the file in the monospaced family, so the
@@ -63,17 +62,16 @@ Entry points:
 | `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.2.1`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor of the installed `docext` package (`docext-extract-changes.lua`, located through kpathsea), a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
 | `testfiles/NN.lvt` + `.tlg` | 92 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
-| `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree and moves every `fontset = fandol` in that tree to `fontset = yinshui`, and the one file that names a Fandol face directly to the Yinshui face |
+| `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), and appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree; the tree has named the yinshui fontset since ctex 2.6.8 |
 | `scripts/check-charclass.lua` | compares the `CJK_RANGES` table of the `dtx` with `Scripts.txt`: it reports every code point whose script is Han, Hiragana, Katakana, Bopomofo, or Hangul that the table does not list, merging the code points into ranges.  The combining Bopomofo tone marks U+02EA and U+02EB are allowed to stay outside the table.  Exit 0 covered, 1 missing (the ranges are printed), 2 cannot run |
 | `scripts/check-bilingual.lua` | compares the two `documentation` parts of the `dtx`: the ordered structure (environment nesting, the documented objects and their arguments, section levels, list items) and the multiset of interface references (`\cs`, `\keys`, `\pkg`, `\file`, `\env`, `\tn`, `\val`, `\texttt`, `\meta`, `\oarg`, `\marg`, `\parg` and the `|…|` spans), and refuses a part in the wrong order.  Prose and section titles are not compared.  Exit 0 agree, 1 differ (the differences are printed), 2 cannot run |
 | `scripts/check-docs.sh` | compares the facts in the two guides with their sources: the layout table against `git ls-files` (both directions), version, test count, DocStrip blocks, installed file types, attribute and decoration counts, `\RequirePackage` against `DEPENDS.txt` (a package loaded from the listings guard must be `soft`), `DEPENDS.txt` against `.github/tl_packages`, the subset count, the changelog facts (the newest `\changes` version against `build.lua`'s, and its latest date no later than the release date; the first line of `CHANGELOG.md` against the released version), the `\GetIdInfo` version and date against `build.lua`, the ranges of the listings character table against `CJK_RANGES`, and the two languages of the user part through `scripts/check-bilingual.lua`.  A `\RequirePackage` name is resolved to its TeX Live package with `tlmgr search --global --file`, falling back to `expl3 -> l3kernel` and `l3draw -> l3experimental` when `tlmgr` is absent |
 | `scripts/check-test-logs.sh` | reports every TeX error the last `l3build check` left in `build/check/*.log`, one `file:line:text` record per line; exit 0 when every log is clean, 1 when something is printed, 2 when there is no log to read.  The `.tlg` comparison cannot see an error: `nonstopmode` skips the undefined token and the run continues, so a test passes with `! Undefined control sequence` in its log.  Three headlines are expected and allowed, because a test provokes each on purpose: `! OK.` from `\showbox`, the unknown `luaul` key of `fntefopts01`, and the preamble paragraph of `verb02` and `boundary03` |
 | `scripts/triage-issues.sh` | lists the open issues that carry no subsystem label.  The type of an issue is GitHub's native issue type (`Bug`, `Feature`, `Task`), which is not a label, so an issue is reported when none of its labels is one of the twenty-one subsystems.  Exit 0 none left, 1 some reported, 2 cannot ask GitHub (no `gh`, no `jq`, not authenticated, no remote, no network).  `--explain` prints the label an ordered keyword table suggests for every open issue, labelled or not, and exits 0; `--apply` adds the suggestion to each issue that has no subsystem label yet and exits 0, or 2 when GitHub refuses an edit; `--number <n>` restricts the run to one issue, which is what the workflow uses so that two runs cannot race.  The table reads the title only, and an issue that matches no rule is printed as `unclassified` and keeps no label |
 | `scripts/session-check.sh` | the declared session check: it runs `triage-issues.sh` and prints one summary line when it needs attention, so the `upkeep` plugin reports it.  Exit 0 silent, 1 with the line, 2 when the check cannot run.  The changelog extractor's comparison against ctex-kit is docext's CI job now |
-| `.github/font-urls.txt` | the Noto CJK release URLs the Linux leg of the `l3build` job downloads for the manual; the hash of the file is the cache key, so changing a URL invalidates the cache |
 | `.github/workflows/test.yaml` | the CI workflow |
 | `.github/workflows/ctan.yaml` | the manual re-upload path: `workflow_dispatch` only, since a release created with the workflow token cannot start a workflow; it checks out the given tag, refuses unless `build.lua`'s version is the tag's, downloads that release's `luacjk-ctan.zip` and runs `l3build upload` |
-| `.github/workflows/release.yaml` | the release itself, on `push` of `LuaCJK-v*`: guards the version against the tag, installs TeX Live and the Noto fonts, runs `l3build ctan`, judges the manual and the archive, uploads to CTAN, and publishes the GitHub release with the same `luacjk-ctan.zip` and `build/doc/LuaCJK.pdf`; a manual run only builds and prints |
+| `.github/workflows/release.yaml` | the release itself, on `push` of `LuaCJK-v*`: guards the version against the tag, installs TeX Live, runs `l3build ctan`, judges the manual and the archive, uploads to CTAN, and publishes the GitHub release with the same `luacjk-ctan.zip` and `build/doc/LuaCJK.pdf`; a manual run only builds and prints |
 | `.github/workflows/triage.yaml` | labels and types a new issue: on `issues: opened` and `reopened` it runs `scripts/triage-issues.sh --apply --number <n>`, and once a day (`schedule`) it runs `--apply` over every open issue, filling only what is missing; it needs the default token, `issues: write`; an issue the label table cannot place keeps no label, and the session check reports it |
 | `.github/tl_packages` | the package list CI installs; a dependency must be added **or removed** here or the Ubuntu job fails first; the tagged manual and `tagging01` need `latex-lab` and `tagpdf`, `emoji01` renders `NotoColorEmoji.ttf`, which is `noto-emoji`, and `hangul01` sets its text in `UnDotum.ttf`, which is `unfonts-core` |
 | `CHANGELOG.md` | user-visible changes, newest first, generated from the `\changes` entries by `l3build changelog` with the extractor of the installed `docext` |
@@ -558,7 +556,12 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   `YinshuiSong-Bold.ttf` as its bold face and `YinshuiWenKai-Regular.ttf` as
   its italic face, which is what gives `\emph` and `\itshape` an effect on CJK
   text, and the family is declared twice — as the main family and as `zhsong`
-  — so both declarations carry the option.  Yinshui Song and Yinshui Hei have
+  — so both declarations carry the option.  Each declaration names
+  `Extension = .ttf` and the face without one, so the `Extension` of a
+  document's global font features (set for its Western fonts) does not change
+  the file the Yinshui faces are looked up with; `loadyinshui01` pins a Western
+  `\defaultfontfeatures{Extension = .otf}` and `loadyinshui02` a global CJK
+  default.  Yinshui Song and Yinshui Hei have
   bold faces of their own, so no fake bold is needed, and WenKai and
   ZhuqueFang have neither bold nor italic.  Yinshui is the base set because
   Fandol was obsoleted on CTAN; the six faces arrive with TeX Live's `yinshui`
@@ -1020,7 +1023,7 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   the paragraph after it — so the package opens no MC of its own and leaves the
   paragraph hooks alone.
 - **The selection rectangle is not ours.**  A PDF reader derives its height
-  from the font's `hhea` ascent and descent.  For Noto Serif CJK SC that is
+  from the font's `hhea` ascent and descent.  For Yinshui Song that is
   1.437em, so the reader's box is taller than the 1em square even though the
   highlight is correct.  Tagging does not change this; do not add code that
   tries to make the selection square.
@@ -1175,7 +1178,7 @@ what is under test.  The global `repo-rules` skill states the rule and its reaso
 `l3build doc`, `l3build tag` and `l3build changelog` all write into the
 working tree: review and commit the README, the `\GetIdInfo` date and
 `CHANGELOG.md` with the change that caused them.
-`scripts/ctex-subset.sh` clones `ctex-kit` at tag `ctex-v2.6.5` into
+`scripts/ctex-subset.sh` clones `ctex-kit` at tag `ctex-v2.6.8` into
 `build/ctex-kit` when `../ctex-kit` is absent, so the first run in a fresh
 checkout needs the network. `l3build ctex-manual` fetches the six ctex sources
 from ctex-kit master, so it needs the network as well (or `CTEX_SRC=<dir>`); the
@@ -1353,13 +1356,10 @@ with the same files.  A local `l3build ctan` is for debugging the manual only.
 - `bash scripts/ctex-subset.sh` must print `ctex subset: 21/21 passed`, every
   log must be free of `luatexja`, and the script additionally greps for the
   glue strings that prove the `ctex` option plumbing reached LuaCJK.  It is a
-  CI job only: it needs a `ctex` checkout and three minutes.  The 21 files name
-  `fontset = fandol` in their own source, so the script rewrites that option to
-  `fontset = yinshui` in the run directory before compiling, and `punct.lvt`
-  names `FandolSong-Regular.otf` directly, so its face is moved to the Yinshui
-  main face as well; this repository depends on `yinshui` and not on Fandol,
-  and the substitution is the second adaptation of that test tree, beside the
-  appended engine option.
+  CI job only: it needs a `ctex` checkout and three minutes.  The tree names
+  `fontset = yinshui` in its own source since ctex 2.6.8, and `punct.lvt` names
+  `YinshuiSong-Regular.ttf` directly, so the only adaptation is the appended
+  engine option; this repository depends on `yinshui` and not on Fandol.
 - `l3build ctex-manual` must print `ctex-manual: N pages, …` after applying the
   manual's five criteria to its log, plus two checks the manual's own build does
   not need: no `No file ctex.ind` or `No file ctex.gls` (the index and the
@@ -1430,10 +1430,6 @@ and a third runs on Ubuntu only:
   The manual is built on the Linux leg only, and only if the check passed:
   it is one artifact judged once, while what the other platforms add is the
   behaviour of the package, not the appearance of its documentation.
-  That leg alone downloads the Noto CJK collections listed in
-  `.github/font-urls.txt` (cached under the file's hash, copied into the
-  system font directory, then `fc-cache -f`), because the manual is their only
-  consumer and the tests take their own faces from `yinshui`.
   The doc step does not trust latexmk's exit code: latexmk counts LuaTeX's
   `unreferenced destination` warning as a broken reference, and
   `latex-lab-testphase-l3doc` creates four such destinations for the name
@@ -1444,18 +1440,17 @@ and a third runs on Ubuntu only:
   `multiply defined`, no `duplicate destination`;
 - `ctex-subset`: install TeX Live, then `l3build unpack`, then
   `bash scripts/ctex-subset.sh --skip-unpack`.
-- `manuals`: install TeX Live and the same Noto CJK collections as the
-  `l3build` job (the cache key is shared, so the fonts download once), install
-  zhmakeindex `v1.2.1-rc4` from its release — the same binary ctex-kit's own doc
-  job uses, so the Chinese index sorts alike; the target falls back to
-  `makeindex` — then `l3build ctex-manual` and `l3build install-guide`, each of
-  which fetches its repository's master itself and prints the commit it
-  resolved.  The job uploads `build/ctex-manual/ctex.pdf` and `.log` and
+- `manuals`: install TeX Live, install zhmakeindex `v1.2.1-rc4` from its
+  release — the same binary ctex-kit's own doc job uses, so the Chinese index
+  sorts alike; the target falls back to `makeindex` — then `l3build
+  ctex-manual` and `l3build install-guide`, each of which fetches its
+  repository's master itself and prints the commit it resolved.  The job
+  uploads `build/ctex-manual/ctex.pdf` and `.log` and
   `build/install-guide/install-latex-guide-zh-cn.pdf` and `.log` on every
   outcome.  It is Ubuntu only for the same reason as the manual step: it is one
-  artifact judged once, and it needs the Noto CID fonts and zhmakeindex; the
-  extra TeX Live packages are the `ctex manual` and `install-latex-guide-zh-cn`
-  blocks of `.github/tl_packages`.
+  artifact judged once, and it needs zhmakeindex; the extra TeX Live packages
+  are the `ctex manual` and `install-latex-guide-zh-cn` blocks of
+  `.github/tl_packages`.
 
 CI is the authority for the slow ones — the full suite, the manual, the `ctex`
 subset and the external manuals — so a session pushes and reads that run rather
@@ -1484,14 +1479,13 @@ On failure the `l3build` job uploads `build/**/*.diff`, `build/**/*.fc` and
 proxy (see the `network-access` skill). CI and a local full run work from the
 same tooling once the local ctex is the same 2.6.6 or later; the remaining
 parity risks are a missing or surplus entry in `.github/tl_packages` and the
-fonts the manual needs (Noto CJK from `.github/font-urls.txt`, the Yinshui faces
-from `yinshui`).
+Yinshui faces the manual needs from `yinshui`.
 
 A third workflow, `release.yaml`, is not a test either: pushing a `LuaCJK-v*`
 tag starts it, and it builds, uploads and publishes the release.
 It refuses to run unless `build.lua`'s version is the tag with the `LuaCJK-`
-prefix removed, installs TeX Live and the Noto fonts, runs
-`l3build ctan`, applies the manual's five criteria and `check-test-logs.sh`,
+prefix removed, installs TeX Live, runs `l3build ctan`, applies the manual's
+five criteria and `check-test-logs.sh`,
 then runs `l3build upload` with `y` on stdin — the upload confirmation is the
 only prompt a complete form still has — and finally `gh release create` with
 `luacjk-ctan.zip` and `build/doc/LuaCJK.pdf`.  The archive CTAN receives is
