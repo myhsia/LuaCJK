@@ -71,6 +71,7 @@
 \newbox\hfillboldbox
 \newbox\overlapbox
 \newbox\plainbox
+\newbox\scratchbox
 
 \begin{document}
 
@@ -363,6 +364,49 @@
   \report0
   \setbox0=\hbox{中\rlap{*}A}
   \report0
+}
+
+\TEST{a prohibiting penalty does not stop the collapse of two spaces}{
+  \setbox0=\hbox{中文}
+  \TYPE{direct:       \the\wd0}
+  \setbox0=\hbox{中 \mbox{} 文}
+  \TYPE{mbox:         \the\wd0}
+  \setbox0=\hbox{中 \hypertarget{ht1}{} 文}
+  \TYPE{hypertarget:  \the\wd0}
+  \setbox0=\hbox{中 \phantomsection{} 文}
+  \TYPE{phantom:      \the\wd0}
+  \setbox0=\hbox{中 \textcolor{red}{} 文}
+  \TYPE{color:        \the\wd0}
+  \begingroup
+    \LuaCJKsetup{xCJKecglue=true}
+    \global\setbox0=\hbox{中 \hypertarget{ht2}{} 文}
+    \global\setbox2=\hbox{中文}
+  \endgroup
+  \TYPE{ecglue anchor: \the\wd0}
+  \TYPE{ecglue direct: \the\wd2}
+}
+
+\TEST{nested boxes and footnotes inside a link keep the direct spacing}{
+  \setbox0=\hbox{中\href{u}{\hbox{y}}文}
+  \setbox2=\hbox{中\hbox{y}文}
+  \TYPE{href hbox:   \the\wd0}
+  \TYPE{direct:      \the\wd2}
+  \setbox0=\hbox{中\href{u}{\parbox{2em}{y}}文}
+  \setbox2=\hbox{中\parbox{2em}{y}文}
+  \TYPE{href parbox: \the\wd0}
+  \TYPE{direct:      \the\wd2}
+  \setbox0=\hbox{中\mbox{\hbox{y}}文}
+  \setbox2=\hbox{中\hbox{y}文}
+  \TYPE{mbox hbox:   \the\wd0}
+  \TYPE{direct:      \the\wd2}
+  \setbox0=\hbox{x\href{u}{\footnote{y}}中}
+  \setbox2=\hbox{x\footnote{y}中}
+  \TYPE{href note:   \the\wd0}
+  \TYPE{direct:      \the\wd2}
+  \setbox0=\hbox{x\href{u}{\setbox\scratchbox=\hbox{y}文}x}
+  \setbox2=\hbox{x\setbox\scratchbox=\hbox{y}文x}
+  \TYPE{href setbox: \the\wd0}
+  \TYPE{direct:      \the\wd2}
 }
 
 \END

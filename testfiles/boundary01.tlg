@@ -228,3 +228,32 @@ TEST 34: a colour box keeps its background out of the glue
 LIST: g u b b
 LIST: g b u g
 ============================================================
+============================================================
+TEST 35: a prohibiting penalty does not stop the collapse of two spaces
+============================================================
+direct: 30.0pt
+mbox: 30.0pt
+hypertarget: 30.0pt
+phantom: 30.0pt
+color: 30.0pt
+ecglue anchor: 30.0pt
+ecglue direct: 30.0pt
+============================================================
+============================================================
+TEST 36: nested boxes and footnotes inside a link keep the direct spacing
+============================================================
+href hbox: 35.28pt
+direct: 35.28pt
+href parbox: 45.0pt
+direct: 45.0pt
+mbox hbox: 35.28pt
+direct: 35.28pt
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <8> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <6> on input line ....
+href note: 19.763pt
+direct: 19.763pt
+href setbox: 30.56pt
+direct: 30.56pt
+============================================================

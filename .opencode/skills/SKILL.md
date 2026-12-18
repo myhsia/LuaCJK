@@ -176,7 +176,10 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    no class itself the text behind it is the text nearest the edge: the frame
    `xcolor` draws over a box as a second, classless sibling does not hide the
    content it encloses, so `\fbox`, `\framebox`, `\fcolorbox` and `\colorbox`
-   all take the glue on both sides (`boundary01`).  The background a colour box
+   all take the glue on both sides (`boundary01`).  A nested box or a footnote
+   inside a link reads the same as its direct form, because the boundary pass
+   sees the node list after `hyperref` inserts the content, with no command
+   capture layer to misread the nested list (`boundary01`).  The background a colour box
    draws is part of the box it colours: it is a zero-advance box holding a rule
    of the height, depth, and width of that box, and `boundary_start` puts the
    glue in front of it, so the highlight covers the content and its padding and
@@ -191,7 +194,10 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    behind it, and `collapse_earlier_spaces` gives up the advance of a source
    space that another one stands in front of with nothing visible between, so a
    space on each side of the box is one space as it is when the box is absent;
-   an explicit `\ ` or `~` keeps its own advance (`boundary03`).
+   an explicit `\ ` or `~` keeps its own advance (`boundary03`).  A penalty
+   that prohibits the break is passed over by that same walk, so
+   `中 \hypertarget{a}{} 文` and `中 \phantomsection{} 文` collapse to one
+   boundary; a priced penalty ends the walk (`boundary01`).
    A box whose own baseline TeX has shifted is attached to the character in
    front of it: the run ends at it, so it takes no glue on either side and
    offers no break.  That is the box `\textsuperscript` and `\textsubscript`

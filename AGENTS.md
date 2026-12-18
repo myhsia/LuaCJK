@@ -486,7 +486,11 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   `collapse_earlier_spaces` zeroes the advance of a source space that another
   one stands in front of, so two spaces around such a box are one space — an
   explicit `\ ` or `~` keeps its own.  `中 \mbox{} 文` is therefore spaced as
-  `中文`, and an empty box adds no `CJKglue` of its own (`boundary03`).
+  `中文`, and an empty box adds no `CJKglue` of its own (`boundary03`).  A
+  penalty that prohibits the break is passed over by the same walk, so
+  `中 \hypertarget{a}{} 文` and `中 \phantomsection{} 文` keep one boundary
+  rather than leaving a second space; a priced penalty ends the walk
+  (`boundary01`).
 - **A width-only rule is a Latin atom, and an inline listing is one beside a
   box of no advance.**  `listings` sets `\lstinline` as a zero-width box with a
   rule that carries the width of the code (`height` and `depth` zero), so
@@ -530,6 +534,9 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   the script scanner expects: `$\operatorname{opt}_\textit{mid}(r)$` and every
   `\text…` command compile and measure as their braced form (`mathdefault01`).
   Do not add the command wrapper `xeCJK` uses for its boundary capture.
+  For the same reason a nested box or a footnote inside a link reads the same
+  as its direct form, since the boundary pass sees the node list after
+  `hyperref` inserts the content (`boundary01`).
 - **A `\mathchoice` is a `choice` node, and its four branches are math
   lists.**  It is not a noad: `display`, `text`, `script`, and `scriptscript`
   each hold the head of a math list rather than a `sub_mlist` noad, so a walk

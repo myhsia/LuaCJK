@@ -9597,12 +9597,21 @@ end
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}[int]{collapse_earlier_spaces}
+% \changes{v0.2.1}{2026/12/18}{A penalty that prohibits the break no longer
+%   stops the collapse of two source spaces: \tn{hypertarget} and
+%   \tn{phantomsection} between CJK characters with a space on each side keep
+%   one boundary instead of leaving a second space.}
 % Give up the advance of a source space that stands in front of another one,
 % with nothing visible between the two.
 % Two source spaces are one space, and \TeX\ makes one glue of them when they
 % are adjacent; a whatsit, a mark, or a box that occupies no advance is
 % invisible to the boundary rules, so the collapse applies across it as well,
 % and the space nearest the character is the one that carries the boundary.
+% A penalty that prohibits the break is passed over in the same way, so the
+% anchor \pkg{hyperref} puts between the two spaces does not keep both of
+% them; a smaller penalty prices a break and ends the walk.  The cancelling
+% pair of skips \cs{lastskip} restoration writes behind an anchor is stepped
+% over as well, with no advance of its own.
 % The advance is dropped rather than the node, so the boundary keeps the break
 % opportunity of both spaces, and the node is marked as one this package has
 % dealt with, so a list that is packed twice is not collapsed twice.
@@ -9610,10 +9619,19 @@ end
 local function collapse_earlier_spaces (glue)
   local n = glue.prev
   while n do
-    if n.id == PENALTY then
+    if n.id == PENALTY and n.penalty < 10000 then
       return
     elseif skippable(n) then
       n = n.prev
+    elseif n.id == GLUE and n.subtype ~= SPACESKIP
+           and n.prev and n.prev.id == GLUE
+           and n.prev.subtype ~= SPACESKIP
+           and n.width + n.prev.width == 0
+           and n.stretch + n.prev.stretch == 0
+           and n.shrink + n.prev.shrink == 0
+           and n.stretch_order == n.prev.stretch_order
+           and n.shrink_order == n.prev.shrink_order then
+      n = n.prev.prev
     elseif n.id == GLUE and n.subtype == SPACESKIP
            and not explicit_space(n) and not is_inserted(n) then
       n.width   = 0

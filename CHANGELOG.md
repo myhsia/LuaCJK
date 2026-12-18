@@ -4,6 +4,7 @@
 - `LoadYinshui` replaces `LoadFandol` and supplies the Yinshui family when the document declares no CJK font.
 - A rule that carries only an advance is a Latin atom, so the zero-width box and the width-carrying rule an inline `\lstinline` sets take the `CJKecglue` on both sides instead of letting the boundary pass look through to the CJK text around them.
 - A source space in front of a suspended run is the boundary itself even when a box of no advance stands between them: `\verb` behind a space takes that space once, as `\texttt` does, instead of a second `CJKecglue` beside it.
+- A penalty that prohibits the break no longer stops the collapse of two source spaces: `\hypertarget` and `\phantomsection` between CJK characters with a space on each side keep one boundary instead of leaving a second space.
 - `hidden` hides the text in every branch of a discretionary and measures the node by its no-break branch, so a hidden Latin ligature leaves no glyph behind and the hidden span keeps the width of the visible one.
 
 ## [LuaCJK-v0.2.0](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.0)
