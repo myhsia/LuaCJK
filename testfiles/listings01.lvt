@@ -122,6 +122,29 @@ aaab
 x1 = 12
 \end{lstlisting}}
 
+% An inline listing is a box of no width beside a rule that carries the width
+% of the code.  Both edges must see that material as Latin, so the listing is
+% spaced as the same code in a text font.
+\newbox\inlinespacedbox
+\newbox\inlinenospacebox
+\newbox\inlinetextbox
+\newbox\inlinetextnospacebox
+\newbox\inlinesymbolbox
+\newbox\inlinesymboltextbox
+\newbox\inlineecbox
+\newbox\inlineectextbox
+\setbox\inlinespacedbox=\hbox{中 \lstinline|abc| 中}
+\setbox\inlinenospacebox=\hbox{中\lstinline|abc|中}
+\setbox\inlinetextbox=\hbox{中 \texttt{abc} 中}
+\setbox\inlinetextnospacebox=\hbox{中\texttt{abc}中}
+\setbox\inlinesymbolbox=\hbox{中 \lstinline|\centerline| 中}
+\setbox\inlinesymboltextbox=\hbox{中 \texttt{\textbackslash centerline} 中}
+\begingroup
+  \LuaCJKsetup{xCJKecglue = true}
+  \global\setbox\inlineecbox=\hbox{中 \lstinline|abc| 中}
+  \global\setbox\inlineectextbox=\hbox{中 \texttt{abc} 中}
+\endgroup
+
 \START
 
 \TEST{LuaCJK-listings is loaded together with listings}{
@@ -159,6 +182,20 @@ x1 = 12
 
 \TEST{a word block keeps the number that follows it with fullflexible}{
   \listingorder{\number\flexbox}
+}
+
+\TEST{an inline listing takes the inter-script glue on both sides}{
+  \TYPE{listing:  \the\wd\inlinespacedbox}
+  \TYPE{texttt:   \the\wd\inlinetextbox}
+  \TYPE{joined:   \the\wd\inlinenospacebox}
+  \TYPE{textfont: \the\wd\inlinetextnospacebox}
+  \TYPE{symbol:   \the\wd\inlinesymbolbox}
+  \TYPE{symbol text: \the\wd\inlinesymboltextbox}
+}
+
+\TEST{xCJKecglue retimes the source spaces beside an inline listing}{
+  \TYPE{listing: \the\wd\inlineecbox}
+  \TYPE{texttt:  \the\wd\inlineectextbox}
 }
 
 \TEST{lstinline is left alone}{

@@ -46,11 +46,23 @@ TEST 8: a word block keeps the number that follows it with fullflexible
 ORDER 120,49,61,49,50
 ============================================================
 ============================================================
-TEST 9: lstinline is left alone
+TEST 9: an inline listing takes the inter-script glue on both sides
 ============================================================
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <7> on input line ....
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <5> on input line ....
+listing: 42.41pt
+texttt: 42.41pt
+joined: 42.41595pt
+textfont: 42.41595pt
+symbol: 84.41pt
+symbol text: 84.41pt
+============================================================
+============================================================
+TEST 10: xCJKecglue retimes the source spaces beside an inline listing
+============================================================
+listing: 42.41595pt
+texttt: 42.41595pt
+============================================================
+============================================================
+TEST 11: lstinline is left alone
+============================================================
 survived
 ============================================================

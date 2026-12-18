@@ -1036,6 +1036,14 @@ $\sqrt[三]{8}$
 %   所以 |PunctStyle = plain| 时它们仍然有效。
 % \end{keyval}
 %
+% 默认归入 \texttt{latin-close} 的 ASCII 收尾标点是
+% U+0021、U+0022、U+0025、U+0027、U+002C、U+002E、U+003A、U+003B 与 U+003F。
+% 直引号 U+0022 与撇号 U+0027 不分左右，
+% 所以用在引文开头时，它与前面的汉字之间也没有 \keys{CJKecglue}；
+% 需要固定的间隔时写 |~|。
+% 源文件里写下的空格仍按 \keys{xCJKecglue} 处理：
+% 默认保留它自己的宽度，打开 \keys{xCJKecglue} 时换成 \keys{CJKecglue}。
+%
 % \iffalse
 %<*example>
 % \fi
@@ -2622,6 +2630,15 @@ $\sqrt[三]{8}$
 %   The prohibitions are independent of \texttt{PunctStyle},
 %   so they stay active with |PunctStyle = plain|.
 % \end{keyval}
+%
+% By default the ASCII closing marks of \texttt{latin-close} are
+% U+0021, U+0022, U+0025, U+0027, U+002C, U+002E, U+003A, U+003B, and U+003F.
+% The straight quotation mark U+0022 and the apostrophe U+0027 are not left
+% or right, so even when one opens a quotation there is no \keys{CJKecglue}
+% between it and the CJK character in front; write |~| for a fixed gap.
+% A source space between the two still follows \keys{xCJKecglue}: it keeps its
+% own width by default and becomes \keys{CJKecglue} when \keys{xCJKecglue} is
+% on.
 %
 % \iffalse
 %<*example>
@@ -8545,6 +8562,10 @@ M.is_cjk_node = is_cjk_node
 %   its dimensions, so \tn{phantom} keeps the advance of its argument without
 %   taking glue on either side: it no longer spaces the text around it, and a
 %   line no longer breaks at it.}
+% \changes{v0.2.1}{2026/12/18}{A rule that carries only an advance is a Latin
+%   atom, so the zero-width box and the width-carrying rule an inline
+%   \tn{lstinline} sets take the \keys{CJKecglue} on both sides instead of
+%   letting the boundary pass look through to the CJK text around them.}
 % Return the class at both edges of a node. A box carries the class of the text
 % nearest its edge, so a kern, a spacing glue, or a rule between the last
 % character and the edge does not hide it; a filling glue does, since the text
@@ -8554,7 +8575,11 @@ M.is_cjk_node = is_cjk_node
 % box of no size is: \tn{phantom} keeps the advance of its argument and takes
 % no glue. A box that holds no text but carries content and ink of its
 % own is a Latin atom, because an object box is not CJK material; formulas
-% count as Latin. A vertical box is read the same way, whichever
+% count as Latin. A rule that carries only an advance, with no height or
+% depth, is a Latin atom as well: the width-carrying rule of an inline listing
+% is set that way, so the rule spaces the code from the CJK text around it,
+% while the frame of a \cs{fbox} has height or depth and stays part of its
+% box. A vertical box is read the same way, whichever
 % of its edges faces the text: an underline is a vertical box whose last node
 % is the rule, and the text it lies under is what the edge holds.
 % A box the edge reaches is read in turn, and when it has no class itself the
@@ -8848,6 +8873,9 @@ local function class_of_node (n)
     return first, last
   elseif n.id == MATH then
     return "LATIN", "LATIN"
+  elseif n.id == RULE and n.width > 0
+     and n.height == 0 and n.depth == 0 then
+    return "LATIN", "LATIN"
   end
   return nil, nil
 end
@@ -9073,6 +9101,10 @@ end
 %   boundary, and the penalty moves in front of it, so the inline anchor
 %   \pkg{hyperref} writes for \tn{hypertarget} no longer doubles the
 %   \keys{CJKecglue} in front of it.}
+% \changes{v0.2.1}{2026/12/18}{A source space in front of a suspended run is
+%   the boundary itself even when a box of no advance stands between them:
+%   \cs{verb} behind a space takes that space once, as \cs{texttt} does,
+%   instead of a second \keys{CJKecglue} beside it.}
 % Decide what to do at the boundary between two visible nodes.
 % Only source-generated glue is a candidate for replacement;
 % other glue is left alone, and a discretionary is opaque, so neither is
@@ -9101,7 +9133,10 @@ end
 % A boundary that touches a suspended run takes the glue its two classes give,
 % because \keys{Verb} leaves the material alone and not the text around it:
 % the edge is spaced as the same characters would be in a text font, and the
-% interior keeps its own advance.  The mark rules are applied by hand there,
+% interior keeps its own advance.  A source space at that edge is converted by
+% the same rules as any other boundary, with the box of no advance in front of
+% the run passed over, so the run is never given a second glue beside a space
+% the document wrote.  The mark rules are applied by hand there,
 % because the kinsoku pass cannot see a prohibition across a suspended node:
 % no break follows an opening mark, none precedes a closing, middle, or long
 % mark that begins a run, and two Latin words are never parted.
@@ -9763,10 +9798,24 @@ local function handle_boundary (head, prev, prev_visible, prev_end,
     return head
   end
   if disabled(prev_visible) or disabled(cur) then
-    local occupied = prev
-      and (prev.id == GLUE or prev.id == KERN
-           or prev.id == PENALTY or prev.id == DISC)
-    if not occupied and disabled(prev_visible) ~= disabled(cur)
+    local before = prev
+    local occupied = before
+      and (before.id == GLUE or before.id == KERN
+           or before.id == PENALTY or before.id == DISC)
+    while not occupied and before and skippable(before) do
+      before = before.prev
+      occupied = before
+        and (before.id == GLUE or before.id == KERN
+             or before.id == PENALTY or before.id == DISC)
+    end
+    if occupied then
+      if before.id == GLUE and not is_inserted(before) then
+        head = handle_source_space(
+          head, before, prev_visible, prev_end, cur, start_class, settings)
+      end
+      return head
+    end
+    if disabled(prev_visible) ~= disabled(cur)
        and suspended_break(prev_visible, cur, prev_end, start_class)
     then
       local source = disabled(cur) and prev_visible or cur

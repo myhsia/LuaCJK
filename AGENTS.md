@@ -487,6 +487,15 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   one stands in front of, so two spaces around such a box are one space — an
   explicit `\ ` or `~` keeps its own.  `中 \mbox{} 文` is therefore spaced as
   `中文`, and an empty box adds no `CJKglue` of its own (`boundary03`).
+- **A width-only rule is a Latin atom, and an inline listing is one beside a
+  box of no advance.**  `listings` sets `\lstinline` as a zero-width box with a
+  rule that carries the width of the code (`height` and `depth` zero), so
+  `class_of_node` reading such a rule as Latin spaces the listing from the CJK
+  text around it as the same code in `\texttt` is spaced; without that class
+  the boundary pass looks through to the surrounding CJK glyphs, and the right
+  source space becomes a zero-width `CJKglue` (`listings01`).  A frame rule
+  has height or depth and stays part of its box, so `\fbox{甲}` keeps its width
+  (`boundary04`).
 - **Options and `\LuaCJKsetup` share one key path.**  Every key is defined in
   `LuaCJK / options` and read by `\ProcessKeyOptions`, so a new key is a
   package option for free. Do not add a second path or a separate option
@@ -515,6 +524,12 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   the mark for CJK text and set it in the CJK text font.  The walk therefore
   runs with `CJKmath` off as well, and an explicit
   `\LuaCJKDeclareCharClass{CJK}` still wins (`cjkmath01`).
+- **Boundary detection never wraps the text font commands.**  The boundary is
+  read from nodes, not by redefining `\textit` and its siblings, so an
+  ungrouped text font command in a math subscript still expands to the group
+  the script scanner expects: `$\operatorname{opt}_\textit{mid}(r)$` and every
+  `\text…` command compile and measure as their braced form (`mathdefault01`).
+  Do not add the command wrapper `xeCJK` uses for its boundary capture.
 - **A `\mathchoice` is a `choice` node, and its four branches are math
   lists.**  It is not a noad: `display`, `text`, `script`, and `scriptscript`
   each hold the head of a math list rather than a `sub_mlist` noad, so a walk
@@ -773,7 +788,11 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   beside a suspended run takes the glue its two classes give, so `\verb|…|`
   beside a CJK character is spaced exactly as `\texttt` is and `Verb = false`
   changes only what is inside (`verb02`).  `boundary_spec` is the single
-  decision the ordinary boundary and that edge share.  A mark that may not
+  decision the ordinary boundary and that edge share.  A source space beside
+  the run is the boundary itself: `handle_boundary` walks back over the box of
+  no advance in front of it and converts that glue once, so `\verb` behind a
+  space takes one space, not a second `CJKecglue` beside it, and `xCJKecglue`
+  retimes both edges (`verb02`).  A mark that may not
   begin or end a line gets the zero-width glue of a mark or none at all,
   because the kinsoku pass skips a break that involves suspended material, so
   the prohibition is applied when the glue is inserted.
@@ -850,6 +869,12 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   The `lua-ul` context is the constant `LuaCJKfntef`: the type name already
   carries a counter, while a context that expands again at use time rebuilds
   the type with whatever color is current then.
+- **Color placed inside a decoration covers every character.**  `lua-ul`
+  keeps the text of a decoration inline under `luacolor`'s attribute, unlike
+  `ulem`'s segment boxes, so `\CJKunderwave{\textcolor{red}{红字}}` and
+  `\CJKunderline{\textcolor{red}{红字}}` color both characters while the rule
+  or wave stays black; `format` colors the ink and `textformat` colors the
+  text (`fntefcolor01`).
 - **A span is measured with a nested decoration stepped over.**  `lua-ul`
   inserts the pair of an inner decoration inside the span of the outer one, and
   the leaders glue and the glue that gives its width back cancel, so the walks

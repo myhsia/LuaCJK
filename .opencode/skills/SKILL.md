@@ -165,7 +165,12 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    given the size of its argument, so it keeps that advance, takes no glue on
    either side, and offers no break there (`boundary01`).  A box that
    holds no text but has ink is a Latin atom, so `\mbox{\vrule}` takes the
-   glue on both sides; a box that occupies no advance is passed over, so
+   glue on both sides; a width-only rule (`height` and `depth` zero) is a Latin
+   atom in a bare list as well, so the rule that carries the width of an inline
+   `\lstinline` beside its zero-width box spaces the listing from CJK text,
+   while a frame rule of `\fbox` has height or depth and stays part of its box
+   (`listings01`, `boundary04`).  A box that occupies no advance is passed
+   over, so
    `\rlap`, `\llap` and `\clap` overlay the run instead of splitting it
    (`boundary01`).  The box the edge reaches is read in turn, and when it has
    no class itself the text behind it is the text nearest the edge: the frame
@@ -652,7 +657,10 @@ no compression, no hang, no inter-character glue — but the boundary between th
 run and the text around it takes what the two classes give, through the same
 `boundary_spec` the ordinary boundary uses: a `\verb` beside a CJK character is
 spaced as the same characters in a text font are, and `Verb = false` differs
-only inside.  A mark at the edge still takes the zero-width glue of a mark or
+only inside.  A source space beside the run is that boundary too: the walk
+back in `handle_boundary` passes over the box of no advance in front of the
+run and converts the glue once, so `\verb` behind a space takes the one space,
+not a second `CJKecglue`, and `xCJKecglue` retimes the space at either edge.  A mark at the edge still takes the zero-width glue of a mark or
 none at all, and the mark prohibitions are applied when the glue is inserted
 (`suspended_break`), because the kinsoku pass skips a break that involves
 suspended material: no break follows an opening mark or precedes a closing,
@@ -962,6 +970,10 @@ characters are defined once through the `lccode` of two helper characters and
 `\lowercase`, which leaves the body token at category code 12, so it can be
 stored in a token list and typeset later. `\lstinline` reads its argument with
 changed category codes, so the patch is limited to the block environments.
+The inline command still sets its code as a zero-width box beside a rule that
+carries the width of the code; the spacing pass takes that rule as a Latin
+atom, which is what puts the CJK/Latin glue on both sides of the listing as it
+does for `\texttt` (`listings01`).
 
 The range list repeats `CJK_RANGES` whole, supplementary planes included, and
 `scripts/check-docs.sh` compares the two. The cost is an entry of the string

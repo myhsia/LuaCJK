@@ -1,6 +1,8 @@
 ## [LuaCJK-v0.2.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.1)
 
 - An explicit `\ ` or `\nobreakspace` in front of `\textbf` and the other text font commands keeps its advance: the mark travels across the move LaTeX makes for the italic correction.
+- A rule that carries only an advance is a Latin atom, so the zero-width box and the width-carrying rule an inline `\lstinline` sets take the `CJKecglue` on both sides instead of letting the boundary pass look through to the CJK text around them.
+- A source space in front of a suspended run is the boundary itself even when a box of no advance stands between them: `\verb` behind a space takes that space once, as `\texttt` does, instead of a second `CJKecglue` beside it.
 - `hidden` hides the text in every branch of a discretionary and measures the node by its no-break branch, so a hidden Latin ligature leaves no glyph behind and the hidden span keeps the width of the visible one.
 
 ## [LuaCJK-v0.2.0](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.0)

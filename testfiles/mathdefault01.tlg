@@ -24,4 +24,34 @@ LaTeX Font Info:    Font shape `TU/YinshuiSong-Regular.ttf(0)/bx/n' in size <10>
 same font: yes
 same font: yes
 ============================================================
+============================================================
+TEST 4: a text font command in a math script keeps its expansion
+============================================================
+PASS: \textrm
+Package LuaCJK Warning: Unknown CJK family `zhhei' is being ignored.
+PASS: \textsf
+Package LuaCJK Warning: Unknown CJK family `zhfs' is being ignored.
+PASS: \texttt
+PASS: \textnormal
+PASS: \textbf
+PASS: \textmd
+LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular.ttf(0)/m/it' undefined
+(Font)              using `TU/YinshuiSong-Regular.ttf(0)/m/n' instead on input line ....
+PASS: \textit
+LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular.ttf(0)/m/sl' undefined
+(Font)              using `TU/YinshuiSong-Regular.ttf(0)/m/n' instead on input line ....
+PASS: \textsl
+LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular.ttf(0)/m/sc' undefined
+(Font)              using `TU/YinshuiSong-Regular.ttf(0)/m/n' instead on input line ....
+PASS: \textsc
+PASS: \textup
+PASS: \emph
+============================================================
+============================================================
+TEST 5: an ungrouped text command in a math subscript scans like a group
+============================================================
+width: 40.91899pt
+inline: same
+============================================================
 (mathdefault01.aux)
+LaTeX Font Warning: Some font shapes were not available, defaults substituted.

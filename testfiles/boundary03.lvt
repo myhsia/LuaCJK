@@ -144,6 +144,16 @@
 \setbox\penaltyspacelatinbox=\hbox{中 \penalty10000\hbox{}A}
 \setbox\penaltyspacenospacebox=\hbox{中\penalty10000\hbox{}A}
 
+% A width-only rule is a Latin atom.  The empty box \tn{ref} ends with does
+% not hide the boundary beside the number it prints.
+\newbox\inkedrulebox
+\newbox\nullrefbox
+\newbox\directrefbox
+\def\refprobe#1{#1\null}
+\setbox\inkedrulebox=\hbox{中{\vrule width 1em height 0pt depth 0pt}中}
+\setbox\nullrefbox=\hbox{第\refprobe{1}章}
+\setbox\directrefbox=\hbox{第1章}
+
 \begin{document}
 
 \START
@@ -259,6 +269,17 @@
   \TYPE{direct:   \the\wd\plainlatinbox}
   \report{\number\penaltyspacenospacebox}
   \TYPE{no space: \the\wd\penaltyspacenospacebox}
+}
+
+\TEST{a width-only rule takes the inter-script glue}{
+  \report{\number\inkedrulebox}
+  \TYPE{width: \the\wd\inkedrulebox}
+}
+
+\TEST{the empty box a reference ends with does not hide the boundary}{
+  \report{\number\nullrefbox}
+  \TYPE{with null: \the\wd\nullrefbox}
+  \TYPE{direct:    \the\wd\directrefbox}
 }
 
 \END

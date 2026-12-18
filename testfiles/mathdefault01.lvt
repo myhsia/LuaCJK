@@ -3,7 +3,13 @@
 \documentclass{article}
 \usepackage{LuaCJK}
 \setCJKmainfont{YinshuiSong-Regular.ttf}[AutoFakeBold]
+\usepackage{amsmath}
 \usepackage{unicode-math}
+
+\newcommand\CheckScript[1]{%
+  \setbox0=\hbox{$x_#1{mid}^#1{top}$}%
+  \setbox2=\hbox{$x_{#1{mid}}^{#1{top}}$}%
+  \ifdim\wd0=\wd2 \TYPE{PASS: \string#1}\else\TYPE{FAIL: \string#1}\fi}
 
 \makeatletter
 \def\samefont{%
@@ -64,6 +70,28 @@
   \samefont
   \normalfont \selectfont
   \samefont
+}
+
+\TEST{a text font command in a math script keeps its expansion}{
+  \CheckScript\textrm
+  \CheckScript\textsf
+  \CheckScript\texttt
+  \CheckScript\textnormal
+  \CheckScript\textbf
+  \CheckScript\textmd
+  \CheckScript\textit
+  \CheckScript\textsl
+  \CheckScript\textsc
+  \CheckScript\textup
+  \CheckScript\emph
+}
+
+\TEST{an ungrouped text command in a math subscript scans like a group}{
+  \setbox0=\hbox{$\operatorname{opt}_\textit{mid}(r)$}
+  \TYPE{width: \the\wd0}
+  \setbox0=\hbox{前\textit{$x$}后}
+  \setbox2=\hbox{前$x$后}
+  \ifdim\wd0=\wd2 \TYPE{inline: same}\else\TYPE{inline: differs}\fi
 }
 
 \end{document}

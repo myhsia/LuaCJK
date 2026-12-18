@@ -132,6 +132,24 @@
   \global\setbox\verbedgefalsebox=\hbox{甲\verb!Esc!乙}
 \endgroup
 
+% A source space in front of the run is the boundary itself; a box of no
+% advance between them must not make the run add a second glue beside it.
+\newbox\verbspacebox
+\newbox\textspacebox
+\newbox\verbtiebox
+\newbox\texttiebox
+\newbox\verbecbox
+\newbox\textttspacebox
+\setbox\verbspacebox=\hbox{甲 \verb|Esc| 乙}
+\setbox\textspacebox=\hbox{甲 \texttt{Esc} 乙}
+\setbox\verbtiebox=\hbox{甲~\verb|Esc|~乙}
+\setbox\texttiebox=\hbox{甲~\texttt{Esc}~乙}
+\begingroup
+  \LuaCJKsetup{xCJKecglue = true}
+  \global\setbox\verbecbox=\hbox{甲 \verb|Esc| 乙}
+  \global\setbox\textttspacebox=\hbox{甲 \texttt{Esc} 乙}
+\endgroup
+
 \begin{document}
 
 \START
@@ -183,6 +201,18 @@
 
 \TEST{a line ends at the right of suspended text}{
   \lastglyph{\number\verblinebox}
+}
+
+\TEST{a source space before a suspended run is kept once}{
+  \TYPE{verb:   \the\wd\verbspacebox}
+  \TYPE{texttt: \the\wd\textspacebox}
+  \TYPE{tied verb:   \the\wd\verbtiebox}
+  \TYPE{tied texttt: \the\wd\texttiebox}
+}
+
+\TEST{xCJKecglue retimes the source space beside a suspended run}{
+  \TYPE{verb:   \the\wd\verbecbox}
+  \TYPE{texttt: \the\wd\textttspacebox}
 }
 
 \END

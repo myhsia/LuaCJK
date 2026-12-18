@@ -35,8 +35,26 @@
     end
     texio.write_nl("term and log", "rules: " .. table.concat(out, " "))
   end
+  function luacjk_text_colors()
+    local out, i = {}, 0
+    local function walk(list)
+      while list do
+        if list.id == node.id("glyph") then
+          i = i + 1
+          local v = node.has_attribute(list, attr)
+          out[i] = v and (names[v] or tostring(v)) or "none"
+        elseif list.id == node.id("hlist") or list.id == node.id("vlist") then
+          walk(list.head)
+        end
+        list = list.next
+      end
+    end
+    walk(tex.box[0].head)
+    texio.write_nl("term and log", "text: " .. table.concat(out, " "))
+  end
 }
 \newcommand\rulecolors{\directlua{luacjk_rule_colors()}}
+\newcommand\textcolors{\directlua{luacjk_text_colors()}}
 \showboxbreadth = 100
 \showboxdepth = 100
 
@@ -135,6 +153,15 @@
   \colorlet{mark}{blue}
   \setbox0=\hbox{\CJKunderwave[format = mark]{中}}
   \showbox0
+}
+
+\TEST{a color inside the decoration covers both characters}{
+  \setbox0=\hbox{\CJKunderwave{\textcolor{red}{红字}}}
+  \textcolors
+  \rulecolors
+  \setbox0=\hbox{\CJKunderline{\textcolor{red}{红字}}}
+  \textcolors
+  \rulecolors
 }
 
 \END

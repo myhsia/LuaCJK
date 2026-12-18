@@ -28,6 +28,13 @@
     Verbatim: \the\envwd, UseVerbatim: \the\savedwd}%
 }
 
+% A mixed CJK and Latin run inside an inline verb stays without spacing, as
+% it does inside \verb and \Verb alike.
+\newbox\mixedverb
+\newbox\mixedVerb
+\setbox\mixedverb=\hbox{\verb|前X后|}
+\setbox\mixedVerb=\hbox{\Verb|前X后|}
+
 \begin{document}
 
 \START
@@ -117,6 +124,11 @@
 
 \TEST{Verb=env+ keeps the adjustments everywhere}{
   \report{kept}
+}
+
+\TEST{a mixed CJK and Latin run takes no spacing inside an inline verb}{
+  \TYPE{verb: \the\wd\mixedverb}
+  \TYPE{Verb: \the\wd\mixedVerb}
 }
 
 \END
