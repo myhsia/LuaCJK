@@ -59,8 +59,8 @@ Entry points:
 | --- | --- |
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
-| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.2.1`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor of the installed `docext` package (`docext-extract-changes.lua`, located through kpathsea), a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
-| `testfiles/NN.lvt` + `.tlg` | 92 regression tests and their baselines, one pair per feature |
+| `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.2.2`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor of the installed `docext` package (`docext-extract-changes.lua`, located through kpathsea), a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
+| `testfiles/NN.lvt` + `.tlg` | 93 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), and appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree; the tree has named the yinshui fontset since ctex 2.6.8 |
 | `scripts/check-charclass.lua` | compares the `CJK_RANGES` table of the `dtx` with `Scripts.txt`: it reports every code point whose script is Han, Hiragana, Katakana, Bopomofo, or Hangul that the table does not list, merging the code points into ranges.  The combining Bopomofo tone marks U+02EA and U+02EB are allowed to stay outside the table.  Exit 0 covered, 1 missing (the ranges are printed), 2 cannot run |
@@ -654,6 +654,13 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   text font: `\usepackage[T1]{fontenc}` then sets every CJK character in the T1
   font and reports it missing, and `pifont`'s `U` encoding does the same inside
   its own group.  Resolve a family in `TU`, never in `\f@encoding`.
+  Before `\selectfont` it also checks that the current series and shape have a
+  definition in that family: an undefined combination (an icon font's `solid`
+  series, or an italic shape the CJK family does not declare) is replaced by
+  the same series with `\shapedefault`, then by `\mddefault` with the current
+  shape, then by `\mddefault` and `\shapedefault`.  Doing so keeps the NFSS
+  resolution on a defined face, so an unrelated `\selectfont` does not make
+  LaTeX warn about a CJK family the document is not setting in that style.
 - **The CJK font is applied before the text is shaped.**  `M.pre_shaping` is
   installed on luaotfload's `pre_shaping_filter`, so the font is set on the
   glyph in place and the font's own features apply: a combining mark attaches
@@ -1156,7 +1163,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite, the manual and the ctex integrations
-l3build check           # ~3 min, 92 tests, both test runs
+l3build check           # ~3 min, 93 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack
@@ -1241,7 +1248,7 @@ manual, not for releasing.
   new release edits that table and nothing else.
   `pkg` is `string.lower(module)`, the id the archive's top directory must
   carry, and `version` is the tag's version as written followed by the release
-  date, `v0.2.1 2026-12-18`: CTAN drops the leading `v` when it displays the
+  date, `v0.2.2 2026-12-19`: CTAN drops the leading `v` when it displays the
   record, and its maintainers ask that the date found in the package files be
   repeated there.  `date` is the one source of it, so `scripts/check-docs.sh`
   keeps the record and the `\changes` history in step.

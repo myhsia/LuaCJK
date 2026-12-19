@@ -35,14 +35,8 @@ PASS: \texttt
 PASS: \textnormal
 PASS: \textbf
 PASS: \textmd
-LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular.ttf(0)/m/it' undefined
-(Font)              using `TU/YinshuiSong-Regular.ttf(0)/m/n' instead on input line ....
 PASS: \textit
-LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular.ttf(0)/m/sl' undefined
-(Font)              using `TU/YinshuiSong-Regular.ttf(0)/m/n' instead on input line ....
 PASS: \textsl
-LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular.ttf(0)/m/sc' undefined
-(Font)              using `TU/YinshuiSong-Regular.ttf(0)/m/n' instead on input line ....
 PASS: \textsc
 PASS: \textup
 PASS: \emph
@@ -54,4 +48,3 @@ width: 40.91899pt
 inline: same
 ============================================================
 (mathdefault01.aux)
-LaTeX Font Warning: Some font shapes were not available, defaults substituted.

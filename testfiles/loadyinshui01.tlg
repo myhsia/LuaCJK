@@ -30,8 +30,6 @@ PSNAME YinshuiZhuqueFang-Regular
 ============================================================
 TEST 6: the italic shape is Yinshui WenKai
 ============================================================
-LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular(1)/m/it' undefined
-(Font)              using `TU/YinshuiSong-Regular(1)/m/n' instead on input line ....
 PSNAME YinshuiSong-Regular
 ============================================================
 ============================================================
@@ -47,7 +45,5 @@ PSNAME YinshuiSong-Regular
 ============================================================
 TEST 9: the heiti family has no italic face
 ============================================================
-LaTeX Font Warning: Font shape `TU/YinshuiHei-Regular(0)/m/it' undefined
-(Font)              using `TU/YinshuiHei-Regular(0)/m/n' instead on input line ....
 PSNAME YinshuiHei-Regular
 ============================================================

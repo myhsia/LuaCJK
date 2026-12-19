@@ -127,7 +127,7 @@ The Current Maintainer of this work is **Mingyu Xia**.
 %<*package|fntef|listings|ctex>
 \NeedsTeXFormat{LaTeX2e}[2026/06/01]
 \RequirePackage { expl3 }
-\GetIdInfo $Id: LuaCJK.dtx v0.2.1 2026-12-18 myhsia<myhsia@outlook.com>$
+\GetIdInfo $Id: LuaCJK.dtx v0.2.2 2026-12-19 myhsia<myhsia@outlook.com>$
 %<package>  {A LuaTeX CJK typesetting package}
 %<package>\ProvidesExplPackage {\ExplFileName}
 %<fntef>  {Font effects for LuaCJK (CTEX)}
@@ -695,7 +695,8 @@ English 中文字体\\
 % \texttt{ItalicFont} 时不生效。它们是全局的：
 % 分组不会改变一个已经注册的字族所用的设置。
 % 一个既没有设置 \texttt{ItalicFont} 也没有打开 \keys{AutoFakeSlant} 的字族
-% 没有斜体形状：强调的文字保持正体，\pkg{fontspec} 会报告缺少这个形状。
+% 没有斜体形状：强调的文字保持正体。若请求的字重或字形在字族中没有声明，
+% 则退回最接近的可用字形，不会给出缺少字形的警告。
 %
 % \begin{keyval}
 %   \item[\keys{AutoFakeBold}]\val{\TFF, number}
@@ -2250,8 +2251,9 @@ English 中文字体\\
 % family itself sets \texttt{BoldFont} or \texttt{ItalicFont}. They are
 % global: a group does not change what an already registered family uses.
 % A family that names neither \texttt{ItalicFont} nor \keys{AutoFakeSlant} has
-% no italic shape: emphasized text keeps its upright face, and
-% \pkg{fontspec} reports the shape as missing.
+% no italic shape: emphasized text keeps its upright face. A requested series
+% or shape that the family does not declare falls back to the nearest available
+% face without a missing-shape warning.
 %
 % \begin{keyval}
 %   \item[\keys{AutoFakeBold}]\val{\TFF, number}
@@ -5241,18 +5243,55 @@ abc汉字abc
 % \changes{v0.0.4}{2026/11/21}{The font of a CJK family is resolved in the
 %   Unicode encoding: a document that sets its Latin text in an 8-bit encoding
 %   with \pkg{fontenc} keeps its CJK text.}
+% \changes{v0.2.2}{2026/12/19}{A requested series or shape that a CJK family
+%   does not declare falls back to the nearest defined face without a
+%   missing-shape warning.}
 % Choose the font of a CJK family without selecting it.
 % \pkg{fontspec} declares a family under the Unicode encoding, so a lookup
 % made in another encoding finds no such shape, warns that the shape is
 % undefined, and falls back to the Latin font: with \pkg{fontenc}'s
 % \texttt{T1} option the CJK text would be set in the T1 text font, and inside
 % \pkg{pifont}'s \texttt{U} encoding in the symbol font.
+% A series or shape that the family does not define (for example the
+% \texttt{solid} series of an icon font selected inside a CJK family, or an
+% italic shape that the family lacks) is replaced before \tn{selectfont} by
+% the nearest defined face, keeping the series first and then the default
+% series, so no unrelated font selection triggers an NFSS missing-shape
+% warning.
 % Every place that resolves the font identifier of a family goes through this
 % command, and \tn{selectfont} stays with the caller, which also sets the
 % series, the shape, and the size where it needs them.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_family_font:n #1
-  { \fontencoding { TU } \fontfamily {#1} }
+  {
+    \fontencoding { TU } \fontfamily {#1}
+    \cs_if_exist:cTF
+      {
+        \use:c { f@encoding } / #1 /
+        \use:c { f@series   } / \use:c { f@shape }
+      }
+      { }
+      {
+        \cs_if_exist:cTF
+          {
+            \use:c { f@encoding } / #1 /
+            \use:c { f@series   } / \shapedefault
+          }
+          { \fontshape { \shapedefault } }
+          {
+            \cs_if_exist:cTF
+              {
+                \use:c { f@encoding } / #1 /
+                \mddefault / \use:c { f@shape }
+              }
+              { \fontseries { \mddefault    } }
+              {
+                \fontseries { \mddefault    }
+                \fontshape  { \shapedefault }
+              }
+          }
+      }
+  }
 %    \end{macrocode}
 % \end{macro}
 %

@@ -1,0 +1,24 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: an undefined series falls back to the normal face
+============================================================
+PSNAME YinshuiHei-Regular
+============================================================
+============================================================
+TEST 2: an undefined shape keeps an available bold face
+============================================================
+LaTeX Font Info:    Font shape `TU/YinshuiHei-Regular(0)/bx/n' in size <10> not available
+(Font)              Font shape `TU/YinshuiHei-Regular(0)/b/n' tried instead on input line ....
+PSNAME YinshuiHei-Bold
+============================================================
+============================================================
+TEST 3: an available bold face is still selected
+============================================================
+PSNAME YinshuiHei-Bold
+============================================================
+============================================================
+TEST 4: an undefined shape falls back to the upright regular face
+============================================================
+PSNAME YinshuiZhuqueFang-Regular
+============================================================

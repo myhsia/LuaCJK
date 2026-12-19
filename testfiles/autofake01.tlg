@@ -3,8 +3,6 @@ Don't change this file in any respect.
 ============================================================
 TEST 1: without fake bold the bold shape reuses the regular font
 ============================================================
-LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular.ttf(0)/bx/n' undefined
-(Font)              using `TU/YinshuiSong-Regular.ttf(0)/m/n' instead on input line ....
 COMPARE same
 ============================================================
 ============================================================
@@ -61,7 +59,5 @@ Package fontspec Info:
 (fontspec)              
 (fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[YinshuiSong-Regular.ttf]:mode=node;script=hani;language=dflt;"
 (fontspec)             - 'italic' (m/it) with NFSS spec.: <->"[YinshuiSong-Regular.ttf]:mode=node;script=hani;language=dflt;slant=0.167;"
-LaTeX Font Warning: Font shape `TU/YinshuiSong-Regular.ttf(4)/bx/n' undefined
-(Font)              using `TU/YinshuiSong-Regular.ttf(4)/m/n' instead on input line ....
 COMPARE same
 ============================================================

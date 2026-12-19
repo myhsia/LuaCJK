@@ -1,0 +1,47 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage[LoadYinshui = true]{LuaCJK}
+\usepackage{fontawesome7}
+
+\def\psnameof#1{%
+  \directlua{
+    local n = tex.box[#1].head
+    while n do
+      if n.id == node.id("glyph") then
+        local f = font.getfont(n.font)
+        texio.write_nl("term and log", "PSNAME " .. tostring(f and f.psname))
+        break
+      end
+      n = n.next
+    end
+  }%
+}
+
+\begin{document}
+
+\START
+
+\TEST{an undefined series falls back to the normal face}{
+  \setbox0=\hbox{\heiti 中\faIcon{newspaper}}
+  \psnameof{0}
+}
+
+\TEST{an undefined shape keeps an available bold face}{
+  \setbox0=\hbox{\heiti\bfseries\itshape 中}
+  \psnameof{0}
+}
+
+\TEST{an available bold face is still selected}{
+  \setbox0=\hbox{\heiti\bfseries 中}
+  \psnameof{0}
+}
+
+\TEST{an undefined shape falls back to the upright regular face}{
+  \setbox0=\hbox{\fangsong\itshape 中}
+  \psnameof{0}
+}
+
+\END
+
+\end{document}

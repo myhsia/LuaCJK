@@ -1,3 +1,7 @@
+## [LuaCJK-v0.2.2](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.2)
+
+- A requested series or shape that a CJK family does not declare falls back to the nearest defined face without a missing-shape warning.
+
 ## [LuaCJK-v0.2.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.1)
 
 - An explicit `\ ` or `\nobreakspace` in front of `\textbf` and the other text font commands keeps its advance: the mark travels across the move LaTeX makes for the italic correction.
