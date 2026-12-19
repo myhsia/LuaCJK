@@ -48,13 +48,13 @@ excludefiles        = {"*~"}
 textfiles           = {"README.md", "LICENSE"}
 local tdsname = pkg
 tdslocations        = {
-  "tex/latex/"  .. tdsname .. "/" .. module .. ".sty",
-  "tex/latex/"  .. tdsname .. "/" .. module .. "fntef.sty",
-  "tex/latex/"  .. tdsname .. "/" .. module .. "-listings.sty",
-  "tex/latex/"  .. tdsname .. "/ctex-engine-luacjk.def",
-  "tex/luatex/" .. tdsname .. "/" .. module .. ".lua",
-  "tex/luatex/" .. tdsname .. "/" .. module .. "-core.lua",
-  "tex/luatex/" .. tdsname .. "/" .. module .. "fntef.lua"
+  "tex/lualatex/" .. tdsname .. "/" .. module .. ".sty",
+  "tex/lualatex/" .. tdsname .. "/" .. module .. "fntef.sty",
+  "tex/lualatex/" .. tdsname .. "/" .. module .. "-listings.sty",
+  "tex/lualatex/" .. tdsname .. "/ctex-engine-luacjk.def",
+  "tex/lualatex/" .. tdsname .. "/" .. module .. ".lua",
+  "tex/lualatex/" .. tdsname .. "/" .. module .. "-core.lua",
+  "tex/lualatex/" .. tdsname .. "/" .. module .. "fntef.lua"
 }
 
 --[================== "Hacks" to `l3build` | Do not Modify ==================]--

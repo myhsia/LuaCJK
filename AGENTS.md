@@ -109,11 +109,15 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   assigns it unconditionally, after `build.lua` — so the tds tree's `doc/` and
   `source/` directories are `doc/latex/LuaCJK/` and `source/latex/LuaCJK/`,
   while the `tex/` trees follow `tdslocations` and stay lower case.
+  All installed files live under `tex/lualatex/luacjk/`: LuaLaTeX searches
+  `tex/lualatex/` in every tree before `tex/latex/`, so a local install under
+  `tex/latex/` is shadowed by the TeX Live copy of the package.
   That tree is built on every `l3build ctan` and left in `build/tds/`, since
   `packtdszip = false` stops it from being published.
   For the same reason a file that is installed but missing from
   `tdslocations` lands in `tex/latex/LuaCJK/` beside the others instead of
-  being left out, and the extension check in `scripts/check-docs.sh` cannot
+  being left out, where LuaLaTeX will not find it ahead of the TeX Live copy,
+  and the extension check in `scripts/check-docs.sh` cannot
   see it: name every installed file in `tdslocations`.  A case change in the
   package name breaks `\usepackage`; one in the tree breaks `l3build zap` or
   the install path, silently.
@@ -168,7 +172,7 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   `<name>` from its `engine` option, so `engine = luacjk` is what selects
   LuaCJK. `ctex` installs a file named `ctex-engine-luatex.def`, CTAN rejects
   a duplicate, and that file is the one every `ctex` document loads when the
-  option is absent, so a same-named copy in `tex/latex/LuaCJK/` either
+  option is absent, so a same-named copy in `tex/lualatex/LuaCJK/` either
   collides or silently describes the wrong backend.
 - **The engine file refuses `CJKfntef`.**  `ctex`'s own
   `ctex-engine-luatex.def` bans it, because it loads the legacy `CJK` package
@@ -1227,13 +1231,13 @@ manual, not for releasing.
   `luacjk/` with `LuaCJK.dtx`, `LuaCJK.ins`, `README.md`, `LICENSE` and
   `LuaCJK.pdf`, and nothing else.  `packtdszip = false` keeps the tds archive
   out of the upload and out of the release; CTAN's TDS guidelines make it
-  optional, and a package that spans two `tex/` trees is the case where it is
-  useful rather than the case where it is needed.
+  optional, and a package whose files live in a format-specific `tex/` tree is
+  the case where it is useful rather than the case where it is needed.
   The tree itself is still built on every run, from `tdslocations`, and left
   in `build/tds/luacjk.tds.zip`: `l3build-ctan.lua` zips `tdsdir` before it
   consults `packtdszip`, which only decides whether the archive is copied into
   the upload and beside the repository.  It holds the seven installed files
-  under `tex/latex/luacjk/` and `tex/luatex/luacjk/`, the sources under
+  under `tex/lualatex/luacjk/`, the sources under
   `source/latex/LuaCJK/`, and the documentation under `doc/latex/LuaCJK/`, so
   it is one `cp` away if a distribution ever asks for it.
 - `tdslocations` earns its keep without the archive: `l3build install` and
