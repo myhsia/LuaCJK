@@ -788,17 +788,23 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   there, so `\fbox` built by `xcolor` (content box then an overlaid frame
   sibling) keeps its frame on the measure even though `first_punct` never sees
   the later frame rule, and nested `\parbox` boxes no longer compound the hang
-  of their first line at each outer level (`hang02`).  The two hand-bracketed
-  boundaries are skipped when `\leftskip`
+  of their first line at each outer level (`hang02`).  A closing mark hangs
+  before a line the document forces a break at as well, where the glue of an
+  ordinary break is absent: the rule goes between the mark's last node and the
+  `-10000` penalty, while the opening mark after the penalty still hangs only
+  when `\leftskip` is finite.  Those opening rules are skipped when `\leftskip`
   carries a fill: a centered or flush-right paragraph starts its lines at the
   centering position rather than at the edge of the measure, so the rule would
   move the whole line instead of leaving the blank in a margin that is not
   there.  The hang at a break stays in every case, because the line breaker
   has already counted it when it decides that the mark fits, and it is what
-  keeps the ink of a line end on the right edge there.  The last line of such
-  a paragraph is the fourth boundary: no glue ends it, so the bare rule goes
-  behind the last mark when `\leftskip` carries a fill, since otherwise the
-  trailing fill absorbs it and the ink does not move (`hang01`).
+  keeps the ink of a line end on the right edge there.  The last line is the
+  fourth boundary: no glue ends it, so the bare rule goes behind the last mark
+  when either `\leftskip` or `\rightskip` carries a fill.  A centered or
+  flush-right paragraph then keeps its last ink on the alignment edge, and a
+  ragged-right paragraph counts the hang in its last line's width so a closing
+  mark fits there as it does at an ordinary break; a justified paragraph is
+  left alone, where the trailing fill would absorb the rule (`hang01`).
 - **A Type 2 charstring number belongs to the charstring that holds it.**
   `cff_box` hands the charstring being interpreted to the number reader,
   because a subroutine carries its own operands; read from the outer
