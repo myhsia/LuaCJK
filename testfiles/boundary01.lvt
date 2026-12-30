@@ -151,7 +151,7 @@
   \TYPE{width: \the\wd\hfillboldbox}
 }
 
-\TEST{box last edge reads the text past spacing}{
+\TEST{box last edge reads the text past spacing and stops at a skip of an em}{
   \setbox0=\hbox{A\hbox{1}中}
   \setbox2=\hbox{A\hbox{1\kern0pt}中}
   \setbox4=\hbox{A\hbox{1\kern1em}中}
@@ -162,6 +162,17 @@
   \TYPE{trailing kern: \the\wd4}
   \TYPE{trailing hskip: \the\wd6}
   \TYPE{glyph edge Latin: \the\wd8}
+}
+
+\TEST{a box edge ending in a quad takes no glue}{
+  \setbox0=\hbox{A\hbox{1\quad}中}
+  \setbox2=\hbox{A\hbox{1\quad}I}
+  \setbox4=\hbox{A\hbox{1\hskip 0.5em}中}
+  \setbox6=\hbox{A\hbox{\quad 1}中}
+  \TYPE{trailing quad: \the\wd0}
+  \TYPE{quad Latin: \the\wd2}
+  \TYPE{half em skip: \the\wd4}
+  \TYPE{leading quad: \the\wd6}
 }
 
 \TEST{a filling glue ends the text at the edge}{

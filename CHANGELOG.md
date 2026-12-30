@@ -1,6 +1,9 @@
 ## [LuaCJK-v0.2.2](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.2)
 
 - A requested series or shape that a CJK family does not declare falls back to the nearest defined face without a missing-shape warning.
+- A skip of an em or more at a box edge ends the text there, so a section number box ending in `\quad` takes no `CJKecglue` beside the title.
+- A face of a TrueType collection carries its blank as well, selected by the `subfont` of the font object, so the hanging punctuation of a `.ttc` font such as SimSun keeps its ink on the measure.
+- A face of a TrueType collection carries its two blanks as well, selected by the `subfont` of the font object, so a fixed-width style places the ink of a `.ttc` font such as SimSun by its outline.
 
 ## [LuaCJK-v0.2.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.1)
 

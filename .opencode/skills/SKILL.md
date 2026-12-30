@@ -152,15 +152,17 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    inter-character glue and taking the fill of the line with it (`boundary01`),
    and a `\quad`, a `\qquad` or an `\hspace` keeps its width (`boundary03`).
    A box is an atom, and the class at its edge is the class of the text
-   nearest that edge: a kern, a spacing glue, or a rule inside the box does
-   not hide that text, so the boundary glue is added by the class of the text
-   and not by a skip the document wrote inside the box (`boundary01`).  That
-   holds for a vertical box as well, so the rule under `\underline`'s text does
-   not hide it and `中\underline{ABC}文` takes the glue on both sides, like the
-   run `\mbox` or `\CJKunderline` holds.  A
-   filling glue is the exception: the text does not reach the edge of a box it
-   stretches, so `\numberline`'s `\hfil` leaves the edge without a class and a
-   Chinese TOC title stays aligned with its English counterpart.  A box that
+   nearest that edge: a kern, a spacing glue narrower than an em, or a rule
+   inside the box does not hide that text, so the boundary glue is added by the
+   class of the text and not by a skip the document wrote inside the box
+   (`boundary01`).  That holds for a vertical box as well, so the rule under
+   `\underline`'s text does not hide it and `中\underline{ABC}文` takes the
+   glue on both sides, like the run `\mbox` or `\CJKunderline` holds.  A
+   filling glue and a skip of an em or more are the exception: the text does
+   not reach the edge of a box it stretches or is spaced away from, so
+   `\numberline`'s `\hfil` leaves the edge without a class, a Chinese TOC title
+   stays aligned with its English counterpart, and a heading number box ending
+   in `\quad` takes no `CJKecglue` beside the title.  A box that
    holds nothing has no class whatever its dimensions: `\phantom` is `\null`
    given the size of its argument, so it keeps that advance, takes no glue on
    either side, and offers no break there (`boundary01`).  A box that
@@ -641,17 +643,21 @@ because a kern after a character is a
 break opportunity of its own and would take a kinsoku penalty; character
 protrusion would not either, because `\rpcode` leaves the ink where it was. The
 amount is the blank the mark's font carries, read from the outline by
-`mark_blank` (`CFF` charstring or `glyf` header, cached per file and glyph, the
-file never held whole), or half of the advance the style gives it when the file
-cannot be read; `PunctBoundWidth` replaces it by the part that stays inside.
-The box is taken at the extremum of a curve, not at its control points, because
-a handle lies outside the ink the curve paints; the alternating curve operators
-read their third point's abscissa from the operand that carries it, and the
-four operators of the flex family draw the two curves they describe.  LuaTeX has
-no `\XeTeXglyphbounds`, which is why xeCJK's one-line query is a small font
-reader here; `fontloader` would be exact too, but `to_table` costs a second and
-a hundred megabytes on a CJK collection.  `hang01` pins the pair and the fit,
-`boundw01` the amount, and `punct01` the compressed style.
+`mark_blank` (`CFF` charstring or `glyf` header, cached per file and face, the
+file never held whole; a TrueType collection is entered at the table directory
+of the face `font.subfont` names), or half of the advance the style gives it
+when the file cannot be read; `PunctBoundWidth` replaces it by the part that
+stays inside.  The box is taken at the extremum of a curve, not at its control
+points, because a handle lies outside the ink the curve paints; the alternating
+curve operators read their third point's abscissa from the operand that carries
+it, and the four operators of the flex family draw the two curves they
+describe.  LuaTeX has no `\XeTeXglyphbounds`, which is why xeCJK's one-line
+query is a small font reader here; `fontloader` would be exact too, but
+`to_table` costs a second and a hundred megabytes on a CJK collection, so the
+reader stays; `ASANA.TTC` from `asana-math` is the two-face collection
+`punctgeom01` reads.  `hang01` pins the pair and the fit, `boundw01` the
+amount, `punctgeom01` the fixed-width geometry and the collection face, and
+`punct01` the compressed style.
 
 Suspension stops at the edge of the material, and it stops the adjustments, not
 the font.  `pre_shaping` and the math pass read the character whatever the

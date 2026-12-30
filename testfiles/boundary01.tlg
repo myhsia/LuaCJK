@@ -71,37 +71,45 @@ FILL=1
 width: 50.0pt
 ============================================================
 ============================================================
-TEST 12: box last edge reads the text past spacing
+TEST 12: box last edge reads the text past spacing and stops at a skip of an em
 ============================================================
 glyph edge: 27.5pt
 zero kern: 27.5pt
 trailing kern: 37.5pt
-trailing hskip: 37.5pt
+trailing hskip: 32.5pt
 glyph edge Latin: 16.11pt
 ============================================================
 ============================================================
-TEST 13: a filling glue ends the text at the edge
+TEST 13: a box edge ending in a quad takes no glue
+============================================================
+trailing quad: 32.5pt
+quad Latin: 26.11pt
+half em skip: 32.5pt
+leading quad: 37.5pt
+============================================================
+============================================================
+TEST 14: a filling glue ends the text at the edge
 ============================================================
 trailing fill: 22.5pt
 boxed fill: 30.0pt
 boxed fill alone: 20.0pt
 ============================================================
 ============================================================
-TEST 14: an italic correction does not hide the last letter
+TEST 15: an italic correction does not hide the last letter
 ============================================================
 with CJK: 42.15335pt
 box alone: 27.15335pt
 glue: 5.0pt
 ============================================================
 ============================================================
-TEST 15: a box that holds no text is Latin
+TEST 16: a box that holds no text is Latin
 ============================================================
 with CJK: 32.0pt
 box alone: 2.0pt
 glue: 10.0pt
 ============================================================
 ============================================================
-TEST 16: a box that holds nothing keeps its advance without glue
+TEST 17: a box that holds nothing keeps its advance without glue
 ============================================================
 with CJK: 30.0pt
 box alone: 20.0pt
@@ -109,19 +117,19 @@ phantom: 0.0pt
 hphantom: 0.0pt
 ============================================================
 ============================================================
-TEST 17: a box that holds nothing offers no break
+TEST 18: a box that holds nothing offers no break
 ============================================================
 LINES: 1
 ============================================================
 ============================================================
-TEST 18: a numberline filling glue takes no glue
+TEST 19: a numberline filling glue takes no glue
 ============================================================
 with CJK: 40.0pt
 box alone: 30.0pt
 difference: 10.0pt
 ============================================================
 ============================================================
-TEST 19: box first edge without text
+TEST 20: box first edge without text
 ============================================================
 glyph edge: 20.0pt
 leading fill: 15.0pt
@@ -129,45 +137,45 @@ Latin: 18.61pt
 leading kern: 30.0pt
 ============================================================
 ============================================================
-TEST 20: zero-advance box boundary
+TEST 21: zero-advance box boundary
 ============================================================
 rlap: 30.0pt
 llap: 30.0pt
 direct: 30.0pt
 ============================================================
 ============================================================
-TEST 21: parbox last edge
+TEST 22: parbox last edge
 ============================================================
 CJK: 27.5pt
 Latin: 21.11pt
 ============================================================
 ============================================================
-TEST 22: an underline takes the glue on both sides
+TEST 23: an underline takes the glue on both sides
 ============================================================
 underline: 51.8pt
 box alone: 21.8pt
 direct: 51.8pt
 ============================================================
 ============================================================
-TEST 23: an underline of CJK text keeps the inter-character glue
+TEST 24: an underline of CJK text keeps the inter-character glue
 ============================================================
 underline: 70.0pt
 box alone: 30.0pt
 ============================================================
 ============================================================
-TEST 24: a vertical box that holds no text is Latin
+TEST 25: a vertical box that holds no text is Latin
 ============================================================
 with CJK: 32.0pt
 box alone: 2.0pt
 ============================================================
 ============================================================
-TEST 25: sbox measurement
+TEST 26: sbox measurement
 ============================================================
 sbox: 30.0pt
 direct: 30.0pt
 ============================================================
 ============================================================
-TEST 26: punctuation takes no CJK--Latin glue
+TEST 27: punctuation takes no CJK--Latin glue
 ============================================================
 Latin-CJK: 22.5pt
 Latin-close: 17.5pt
@@ -175,33 +183,33 @@ close-Latin: 17.5pt
 Latin-open: 17.5pt
 ============================================================
 ============================================================
-TEST 27: LatinPunct characters keep the glue
+TEST 28: LatinPunct characters keep the glue
 ============================================================
 CJK-quote: 19.72pt
 ============================================================
 ============================================================
-TEST 28: punctuation inside a box takes no glue
+TEST 29: punctuation inside a box takes no glue
 ============================================================
 direct: 17.5pt
 boxed-last: 17.5pt
 boxed-first: 17.5pt
 ============================================================
 ============================================================
-TEST 29: a formula that is one delimiter is that bracket
+TEST 30: a formula that is one delimiter is that bracket
 ============================================================
 pair: 47.7778pt
 open: 28.8889pt
 close: 28.8889pt
 ============================================================
 ============================================================
-TEST 30: a formula that is not one delimiter keeps its glue
+TEST 31: a formula that is not one delimiter keeps its glue
 ============================================================
 two atoms: 43.49307pt
 control: 35.71527pt
 binary: 37.7778pt
 ============================================================
 ============================================================
-TEST 31: a framed box takes the glue on both sides
+TEST 32: a framed box takes the glue on both sides
 ============================================================
 fbox first: 5.0pt
 fbox last: 5.0pt
@@ -209,7 +217,7 @@ framebox first: 5.0pt
 framebox last: 5.0pt
 ============================================================
 ============================================================
-TEST 32: a colour box takes the glue on both sides
+TEST 33: a colour box takes the glue on both sides
 ============================================================
 colorbox first: 5.0pt
 colorbox last: 5.0pt
@@ -217,19 +225,19 @@ fcolorbox first: 5.0pt
 fcolorbox last: 5.0pt
 ============================================================
 ============================================================
-TEST 33: a parbox reads the edge its text reaches
+TEST 34: a parbox reads the edge its text reaches
 ============================================================
 first: 5.0pt
 last: 0.0pt
 ============================================================
 ============================================================
-TEST 34: a colour box keeps its background out of the glue
+TEST 35: a colour box keeps its background out of the glue
 ============================================================
 LIST: g u b b
 LIST: g b u g
 ============================================================
 ============================================================
-TEST 35: a prohibiting penalty does not stop the collapse of two spaces
+TEST 36: a prohibiting penalty does not stop the collapse of two spaces
 ============================================================
 direct: 30.0pt
 mbox: 30.0pt
@@ -240,7 +248,7 @@ ecglue anchor: 30.0pt
 ecglue direct: 30.0pt
 ============================================================
 ============================================================
-TEST 36: nested boxes and footnotes inside a link keep the direct spacing
+TEST 37: nested boxes and footnotes inside a link keep the direct spacing
 ============================================================
 href hbox: 35.28pt
 direct: 35.28pt
