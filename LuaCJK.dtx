@@ -911,9 +911,10 @@ $\sqrt[三]{8}$
 % 盒边的类别取自盒内最靠近这条边的文字：
 % 盒内的字距、窄于一个 em 的间距胶与标尺都不遮住它，
 % 所以中西文胶按文字本身的类别加在盒外；
-% 无限伸长的胶（目录里 \cs{numberline} 的 \cs{hfil}）与不窄于一个 em 的
-% 间距胶（例如标题编号后面的 \cs{quad}）让文字到不了盒边，
-% 那时盒外不加胶。
+% 只有盒子真正伸展的无限伸长胶（目录里 \cs{numberline} 的 \cs{hfil}）
+% 与不窄于一个 em 的间距胶（例如标题编号后面的 \cs{quad}）让文字到不了盒边，
+% 那时盒外不加胶；不伸展的填充胶与为了缩到零宽而收缩的填充胶
+% （例如 \cs{scalebox} 包裹盒的 \cs{hss}）都不与文字隔开，仍按文字计。
 % 竖排的盒子同样按这条边读：|\underline| 这样的盒子末尾是它下面的标尺，
 % 标尺不遮住它盖着的文字，所以这条文字两侧都加胶。
 % 盒边上的另一个盒子自己读不出类别时，它后面的文字就是最靠近这条边的文字：
@@ -2493,10 +2494,13 @@ $\sqrt[三]{8}$
 % of the text nearest its edge: a kern, a spacing glue narrower than an em, or
 % a rule inside it does not hide that text, so the glue is added by the class of
 % the text and not by the skip the document wrote inside the box. A filling
-% glue, such as the \cs{hfil} of \cs{numberline}, and a skip of an em or more,
-% such as the \cs{quad} behind a section number, leave the edge without text,
-% which keeps the titles of a table of contents aligned and gives a heading
-% title only the space its number box already carries. A vertical box is read at
+% glue the box actually stretches, such as the \cs{hfil} of \cs{numberline},
+% and a skip of an em or more, such as the \cs{quad} behind a section number,
+% leave the edge without text, which keeps the titles of a table of contents
+% aligned and gives a heading title only the space its number box already
+% carries; an idle fill glue and one the box shrinks to zero width, such as the
+% \cs{hss} of a \cs{scalebox} wrapper, leave no gap and do not hide the text. A
+% vertical box is read at
 % its edge by the same rule, so the rule under the text of an |\underline| does
 % not hide that text and the underlined run takes the glue on both sides. A box
 % that the edge reaches is read in turn, and one that has no class of its own
@@ -8631,15 +8635,19 @@ M.is_cjk_node = is_cjk_node
 % \changes{v0.2.2}{2026/12/30}{A skip of an em or more at a box edge ends the
 %   text there, so a section number box ending in \cs{quad} takes no
 %   \keys{CJKecglue} beside the title.}
+% \changes{v0.2.2}{2026/12/30}{A filling glue hides the edge only when its box
+%   actually stretches it, so an idle fill or the shrinking \cs{hss} of a
+%   \cs{scalebox} wrapper no longer drops the box's edge class and the scaled
+%   box takes \keys{CJKecglue} on both sides.}
 % Return the class at both edges of a node. A box carries the class of the text
 % nearest its edge, so a kern, a spacing glue narrower than an em, or a rule
-% between the last character and the edge does not hide it; a filling glue and
-% a skip of an em or more do, since the text does not reach the edge of a box
-% it stretches or is spaced away from, and that is what keeps
-% \cs{numberline}'s \cs{hfil} from spacing a CJK title away from the English
-% ones and keeps the \cs{quad} of a heading number box from taking
-% \keys{CJKecglue} beside the title. A box that holds nothing is transparent
-% whatever its dimensions, as a
+% between the last character and the edge does not hide it; a filling glue the
+% box actually stretches and a skip of an em or more do, since the text does
+% not reach the edge of a box it stretches or is spaced away from, and that is
+% what keeps \cs{numberline}'s \cs{hfil} from spacing a CJK title away from the
+% English ones and keeps the \cs{quad} of a heading number box from taking
+% \keys{CJKecglue} beside the title; a fill the box leaves idle or shrinks away
+% leaves no gap and keeps the text at the edge. A box that holds nothing is transparent whatever its dimensions, as a
 % box of no size is: \tn{phantom} keeps the advance of its argument and takes
 % no glue. A box that holds no text but carries content and ink of its
 % own is a Latin atom, because an object box is not CJK material; formulas
@@ -8856,15 +8864,22 @@ end
 %    \end{macrocode}
 % \end{macro}
 %    \begin{macrocode}
-local function filling_glue (n)
-  return n.id == GLUE
-     and ((n.stretch_order or 0) ~= 0 or (n.shrink_order or 0) ~= 0)
+local function filling_glue (n, box)
+  if n.id ~= GLUE then
+    return false
+  end
+  local order = n.stretch_order or 0
+  if order == 0 or not box then
+    return false
+  end
+  return box.glue_sign == 1 and box.glue_order == order
+     and (box.glue_set or 0) ~= 0
 end
 
-local function edge_transparent (n)
+local function edge_transparent (n, box)
   return transparent_node(n) or n.id == KERN or n.id == RULE
       or n.id == LOCAL_PAR
-      or (n.id == GLUE and not filling_glue(n))
+      or (n.id == GLUE and not filling_glue(n, box))
 end
 
 local function glyph_em (n)
@@ -8887,8 +8902,8 @@ local function has_text (list)
   return false
 end
 
-local function first_box_class (list)
-  local n    = list
+local function first_box_class (box)
+  local n    = box.head
   local skip = nil
   while n do
     if n.id == GLYPH then
@@ -8899,7 +8914,7 @@ local function first_box_class (list)
       end
       return c, em
     elseif n.id == HLIST or n.id == VLIST then
-      local c, em = first_box_class(n.head)
+      local c, em = first_box_class(n)
       if c then
         if skip ~= nil and em and skip >= em then
           return nil
@@ -8908,13 +8923,13 @@ local function first_box_class (list)
       end
     elseif n.id == MATH then
       return "LATIN"
-    elseif filling_glue(n) then
+    elseif filling_glue(n, box) then
       return nil
     elseif n.id == GLUE then
       if skip == nil or n.width > skip then
         skip = n.width
       end
-    elseif not edge_transparent(n) then
+    elseif not edge_transparent(n, box) then
       return nil
     end
     n = n.next
@@ -8922,8 +8937,8 @@ local function first_box_class (list)
   return nil
 end
 
-local function last_box_class (list)
-  local n    = list
+local function last_box_class (box)
+  local n    = box.head
   local last = nil
   local em   = nil
   while n do
@@ -8931,19 +8946,19 @@ local function last_box_class (list)
       last = class_of_char(char_of(n), settings_of(n), n.font)
       em   = glyph_em(n)
     elseif n.id == HLIST or n.id == VLIST then
-      local c, e = last_box_class(n.head)
+      local c, e = last_box_class(n)
       if c then
         last, em = c, e
       end
     elseif n.id == MATH then
       last, em = "LATIN", nil
-    elseif filling_glue(n) then
+    elseif filling_glue(n, box) then
       last, em = nil, nil
     elseif n.id == GLUE then
       if last and em and n.width >= em then
         last, em = nil, nil
       end
-    elseif not edge_transparent(n) then
+    elseif not edge_transparent(n, box) then
       last, em = nil, nil
     end
     n = n.next
@@ -8956,8 +8971,8 @@ local function class_of_node (n)
     local c = is_cjk_node(n) and "CJK" or "LATIN"
     return c, c
   elseif n.id == HLIST or n.id == VLIST then
-    local first = first_box_class(n.head)
-    local last  = last_box_class(n.head)
+    local first = first_box_class(n)
+    local last  = last_box_class(n)
     if not first and not last and n.head
        and (n.height ~= 0 or n.depth ~= 0) and not has_text(n.head) then
       return "LATIN", "LATIN"
@@ -9142,11 +9157,13 @@ end
 % text nearest that edge: a kern, a spacing glue narrower than an em, or a rule
 % between the last character and the edge does not hide it, so the boundary
 % glue is added by the class of the text itself and not by a skip the document
-% wrote inside the box. A filling glue and a skip of an em or more, such as the
-% \cs{quad} behind a heading number, hide the text, because the text does not
-% reach the edge of a box it stretches or is spaced away from, and that is what
-% keeps a \cs{numberline}'s \cs{hfil} from spacing a CJK title away from an
-% English one and gives a heading title no extra glue beside the skip. A box
+% wrote inside the box. A filling glue the box actually stretches and a skip of
+% an em or more, such as the \cs{quad} behind a heading number, hide the text,
+% because the text does not reach the edge of a box it stretches or is spaced
+% away from, and that is what keeps a \cs{numberline}'s \cs{hfil} from spacing
+% a CJK title away from an English one and gives a heading title no extra glue
+% beside the skip; a fill the box leaves idle or shrinks away leaves no gap and
+% keeps the text at the edge. A box
 % that holds no text and has ink is a Latin atom, so a rule box
 % takes the glue on both sides. A box that occupies no advance is passed
 % over, so an empty box inside CJK text does not break the run, and the ink

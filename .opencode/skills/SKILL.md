@@ -158,11 +158,16 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    (`boundary01`).  That holds for a vertical box as well, so the rule under
    `\underline`'s text does not hide it and `中\underline{ABC}文` takes the
    glue on both sides, like the run `\mbox` or `\CJKunderline` holds.  A
-   filling glue and a skip of an em or more are the exception: the text does
-   not reach the edge of a box it stretches or is spaced away from, so
-   `\numberline`'s `\hfil` leaves the edge without a class, a Chinese TOC title
-   stays aligned with its English counterpart, and a heading number box ending
-   in `\quad` takes no `CJKecglue` beside the title.  A box that
+   filling glue the box actually stretches and a skip of an em or more are the
+   exception: the text does not reach the edge of a box it stretches or is
+   spaced away from, so `\numberline`'s `\hfil` leaves the edge without a class,
+   a Chinese TOC title stays aligned with its English counterpart, and a
+   heading number box ending in `\quad` takes no `CJKecglue` beside the title.
+   The stretch is read from the box's own `glue_sign`, `glue_order`, and
+   `glue_set`: an idle fill with no stretch, or a fill the box shrinks to zero
+   width such as the `\hss` of a `\scalebox` wrapper, leaves no gap and keeps
+   the edge class, so `\scalebox` takes the glue on both sides like `\mbox`
+   (`boundary01`).  A box that
    holds nothing has no class whatever its dimensions: `\phantom` is `\null`
    given the size of its argument, so it keeps that advance, takes no glue on
    either side, and offers no break there (`boundary01`).  A box that
