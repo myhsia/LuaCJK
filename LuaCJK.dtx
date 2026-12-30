@@ -1004,6 +1004,9 @@ $\sqrt[三]{8}$
 %   标点在一个盒子里时，盒子在标点之后若有墨迹（例如 \cs{fbox} 的框线），
 %   行的边就是盒子自己的边，标点不悬挂；
 %   盒子正好止于标点的进距时悬挂照旧，\cs{mbox} 即属此类。
+%   盒子若是竖直盒子（例如 \cs{parbox}，或 \cs{fbox} 里的内容盒），
+%   它自己有成行的文字，只在它内部第一行悬挂该标点，
+%   外层行不再挪动整个盒子，嵌套的竖直盒子也不会逐层累积偏移。
 %   \texttt{0pt} 把整个进距都悬挂出去，\texttt{false} 恢复这个默认值。
 %   \item[\keys{LatinPunct}]\val{\TFF}: 把引号
 %   （U+2018、U+2019、U+201C、U+201D）、间隔号（U+00B7）、
@@ -2597,10 +2600,13 @@ $\sqrt[三]{8}$
 %   the rule would move the whole line; the end of a line still hangs, and so
 %   does the last line of the paragraph, which puts the ink of the mark on the
 %   alignment edge and makes every line of it stop at the same place.
-%   A mark inside a box hangs only when nothing inked follows it in that box:
-%   the frame of \cs{fbox} is the edge the line ends at, so the mark it holds
-%   does not hang, while the \cs{mbox} that ends at the mark hangs its blank as
-%   plain text does.
+%   A mark inside a box hangs only when nothing inked falls between it and the
+%   edge of that box: the frame of \cs{fbox} is the edge the line ends at, so
+%   the mark it holds does not hang, while the \cs{mbox} that ends at the mark
+%   hangs its blank as plain text does.  A vertical box, such as a \cs{parbox}
+%   or the content box of \cs{fbox}, has lines of its own, so only its inner
+%   first line hangs the mark; the outer line does not move the block, and
+%   nested vertical boxes do not compound the shift.
 %   \texttt{0pt} hangs the whole advance;
 %   \texttt{false} returns to that default.
 %   \item[\keys{LatinPunct}]\val{\TFF}: Treat the quotation marks
@@ -8794,37 +8800,38 @@ end
 % \end{macro}
 % \begin{macro}[int]{first_punct}
 % The punctuation group of the first visible character of a list, the
-% character itself, whether ink stands in front of it inside the box, and
+% character itself, whether ink stands in front of it inside the box,
 % whether a character was found at all, so that a box with no text can be
-% skipped.  A formula counts as material with no mark.
+% skipped, and whether a vertical box lies on the path to it.  A formula counts
+% as material with no mark.
 %    \begin{macrocode}
 local function first_punct (list)
   local ink = false
   local n   = list
   while n do
     if n.id == GLYPH then
-      return mark_of(n), n, ink, true
+      return mark_of(n), n, ink, true, false
     elseif n.id == HLIST or n.id == VLIST then
-      local p, g, i, found = first_punct(n.head)
+      local p, g, i, found, block = first_punct(n.head)
       if found then
-        return p, g, ink or i, true
+        return p, g, ink or i, true, block or n.id == VLIST
       end
       ink = ink or edge_inked(n.head)
     elseif n.id == MATH then
-      return nil, nil, ink, true
+      return nil, nil, ink, true, false
     elseif n.id == RULE and inked_rule(n) then
       ink = true
     end
     n = n.next
   end
-  return nil, nil, ink, false
+  return nil, nil, ink, false, false
 end
 
 %    \end{macrocode}
 % \end{macro}
 % \begin{macro}[int]{last_punct}
-% The same for the last visible character of a list, and whether ink follows
-% it inside the box.
+% The same for the last visible character of a list, whether ink follows it
+% inside the box, and whether a vertical box lies on the path to it.
 %    \begin{macrocode}
 local function last_punct (list)
   local n     = list
@@ -8832,19 +8839,22 @@ local function last_punct (list)
   local glyph = nil
   local ink   = false
   local found = false
+  local block = false
   while n do
     if n.id == GLYPH then
       punct = mark_of(n)
       glyph = n
       ink   = false
       found = true
+      block = false
     elseif n.id == HLIST or n.id == VLIST then
-      local p, g, i, deep = last_punct(n.head)
+      local p, g, i, deep, b = last_punct(n.head)
       if deep then
         punct = p
         glyph = g
         ink   = i
         found = true
+        block = b or n.id == VLIST
       else
         ink = ink or edge_inked(n.head)
       end
@@ -8853,12 +8863,13 @@ local function last_punct (list)
       glyph = nil
       ink   = false
       found = true
+      block = false
     elseif found and n.id == RULE and inked_rule(n) then
       ink = true
     end
     n = n.next
   end
-  return punct, glyph, ink, found
+  return punct, glyph, ink, found, block
 end
 
 %    \end{macrocode}
@@ -10406,25 +10417,27 @@ end
 % of the character that would start the line, which a box does not carry.
 % Whether ink stands between the mark and the edge of the box is returned as
 % well, because a hang is the mark's own blank and a box that ends in a frame
-% or in another character has its own ink at the edge the line ends at.
+% or in another character has its own ink at the edge the line ends at.  The
+% last value says whether the path to the mark crosses a vertical box, which is
+% a block with lines of its own rather than inline text to hang as a whole.
 %    \begin{macrocode}
 local function edge_mark (n, at_end)
   if n.id == GLYPH then
     local c = char_of(n)
-    return mark_of(n), c, n, false
+    return mark_of(n), c, n, false, false
   elseif n.id == HLIST or n.id == VLIST then
-    local mark, g, ink
+    local mark, g, ink, block
     if at_end then
-      mark, g, ink = last_punct(n.head)
+      mark, g, ink, _, block = last_punct(n.head)
     else
-      mark, g, ink = first_punct(n.head)
+      mark, g, ink, _, block = first_punct(n.head)
     end
     if g then
-      return mark, char_of(g), g, ink
+      return mark, char_of(g), g, ink, block or n.id == VLIST
     end
-    return nil, nil, nil, false
+    return nil, nil, nil, false, false
   end
-  return nil, nil, nil, false
+  return nil, nil, nil, false, false
 end
 
 %    \end{macrocode}
@@ -11841,11 +11854,15 @@ end
 % blank in the indentation exactly as plain text does.
 % A box that carries ink in front of that mark leaves nothing to hang: the ink
 % of a frame is the edge the line starts at, so \tn{fbox} around the mark stops
-% at the indentation instead of moving its frame into it.
+% at the indentation instead of moving its frame into it.  A mark whose path
+% crosses a vertical box is left to the line inside that block, so a \tn{parbox}
+% or the content of \tn{fbox} keeps its block on the measure and only its own
+% first line hangs the mark.
 %    \begin{macrocode}
 local function open_hang (n)
-  local lead, _, glyph, ink = edge_mark(n, false)
-  if not (glyph and not ink and not disabled(glyph) and lead == "open"
+  local lead, _, glyph, ink, block = edge_mark(n, false)
+  if not (glyph and not ink and not block and not disabled(glyph)
+          and lead == "open"
           and style_of(settings_of(glyph)).hang) then
     return 0, nil
   end
@@ -11939,6 +11956,10 @@ end
 %   the document broke keeps the discard of the line head: the rule that
 %   carries the hang stands where the line begins and not at the break, so the
 %   line is no longer set the width of that space further in.}
+% \changes{v0.2.2}{2026/12/30}{A mark reached through a vertical box is not
+%   hung on the outer line, so \tn{fbox} keeps its frame on the measure even
+%   when \pkg{xcolor} draws the frame as an overlaid sibling, and nested
+%   \tn{parbox} boxes no longer compound the hang of their first line.}
 % Bracket every break point that a mark ends or starts, so the line measures
 % the hang and the text inside a line does not move. A break that a preceding
 % penalty already forbids is left alone, so a fixed width does not carry a rule
@@ -11971,7 +11992,10 @@ end
 % frame rule, or another character, is the ink the edge of the line meets, so
 % \tn{fbox} and \tn{framebox} keep their own edge on the measure instead of
 % carrying the whole box past it, while the \cs{mbox} around a mark still
-% leaves its blank in the margin the way plain text does.
+% leaves its blank in the margin the way plain text does.  A path through a
+% vertical box is not an inline box's mark: the block has lines of its own,
+% whose first line hangs its mark there, so the outer line does not shift the
+% block and nested blocks do not compound the shift.
 %    \begin{macrocode}
 local function finite_skip (s)
   return not s or (s.stretch_order == 0 and s.shrink_order == 0)
@@ -12007,14 +12031,15 @@ local function hang_bounds (head)
       end
     elseif is_break_point(cur) and last and cur.id == GLUE
            and not (prev and prev.id == PENALTY and prev.penalty >= 10000) then
-      local nxt, before                   = next_visible(cur.next)
-      local tail, _, tail_glyph, tail_ink = edge_mark(last, true)
-      local w_end                         = 0
-      local w_start, lead_glyph           = 0, nil
+      local nxt, before                          = next_visible(cur.next)
+      local tail, _, tail_glyph, tail_ink, block = edge_mark(last, true)
+      local w_end                                = 0
+      local w_start, lead_glyph                  = 0, nil
       if nxt then
         w_start, lead_glyph = open_hang(nxt)
       end
-      if tail_glyph and not tail_ink and not disabled(tail_glyph)
+      if tail_glyph and not tail_ink and not block
+         and not disabled(tail_glyph)
          and (tail == "close" or tail == "middle")
          and style_of(settings_of(tail_glyph)).hang then
         w_end = hang_amount(tail_glyph, tail, settings_of(tail_glyph))
@@ -12052,8 +12077,8 @@ local function hang_bounds (head)
     cur  = cur.next
   end
   if last and not left then
-    local tail, _, glyph, ink = edge_mark(last, true)
-    if glyph and not ink and not disabled(glyph)
+    local tail, _, glyph, ink, block = edge_mark(last, true)
+    if glyph and not block and not ink and not disabled(glyph)
        and (tail == "close" or tail == "middle")
        and style_of(settings_of(glyph)).hang then
       local w_end = hang_amount(glyph, tail, settings_of(glyph))

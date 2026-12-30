@@ -61,7 +61,7 @@ Entry points:
 | `LuaCJK.dtx` | the single source: user documentation, the `\changes` history, implementation, and the code of every derived file |
 | `LuaCJK.ins` | DocStrip map from the `dtx` blocks to the derived files |
 | `build.lua` | `l3build` configuration: module `LuaCJK`, version `v0.2.2`, `packtdszip = false` with `tdslocations` kept for `l3build install`, `ctanpkg`, the `uploadconfig` table the CTAN form is read from (its announcement is built on first access from the newest `CHANGELOG.md` section and its note from `CTAN-NOTE.md`), the `update_tag` hack, `docinit_hook` (copies the generated README back to the root and trims its trailing whitespace), and `tex()`, which runs `latexmk -pdflua` on the `dtx` directly, sets `LUAINPUTS` so that the documentation can load the generated Lua modules, and registers the `glo`→`gls` custom dependency with `makeindex -s gglo.ist`, the only way the change history gets its `.gls`, plus a `changelog` target that regenerates `CHANGELOG.md` from the `\changes` entries with the extractor of the installed `docext` package (`docext-extract-changes.lua`, located through kpathsea), a `ctex-manual` target that typesets the ctex manual with the engine, and an `install-guide` target that does the same for the install-latex-guide-zh-cn manual (both are described in Validation) |
-| `testfiles/NN.lvt` + `.tlg` | 93 regression tests and their baselines, one pair per feature |
+| `testfiles/NN.lvt` + `.tlg` | 94 regression tests and their baselines, one pair per feature |
 | `testsupport/` | files the tests may `\input`: `luacjk-local.cfg` (for `LocalConfig`), and nothing else |
 | `scripts/ctex-subset.sh` | compiles 21 `ctex` `.lvt` files with the shipped engine file, ignoring their `.tlg` (those are LuaTeX-ja baselines), and appends `engine = luacjk` to the `ctexopts.cfg` of the `ctex` test tree; the tree has named the yinshui fontset since ctex 2.6.8 |
 | `scripts/check-charclass.lua` | compares the `CJK_RANGES` table of the `dtx` with `Scripts.txt`: it reports every code point whose script is Han, Hiragana, Katakana, Bopomofo, or Hangul that the table does not list, merging the code points into ranges.  The combining Bopomofo tone marks U+02EA and U+02EB are allowed to stay outside the table.  Exit 0 covered, 1 missing (the ranges are printed), 2 cannot run |
@@ -783,7 +783,13 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   and a frame rule or another character there ends the line at the box's own
   edge, so `\fbox` and `\framebox` keep their frame on the alignment edge while
   an `\mbox` that ends at the mark still hangs its blank as plain text does
-  (`hang01`).  The two hand-bracketed boundaries are skipped when `\leftskip`
+  (`hang01`).  A mark whose path crosses a vertical box is not hung on the
+  outer line: the block has lines of its own and its inner line hangs the mark
+  there, so `\fbox` built by `xcolor` (content box then an overlaid frame
+  sibling) keeps its frame on the measure even though `first_punct` never sees
+  the later frame rule, and nested `\parbox` boxes no longer compound the hang
+  of their first line at each outer level (`hang02`).  The two hand-bracketed
+  boundaries are skipped when `\leftskip`
   carries a fill: a centered or flush-right paragraph starts its lines at the
   centering position rather than at the edge of the measure, so the rule would
   move the whole line instead of leaving the blank in a margin that is not
@@ -1180,7 +1186,7 @@ texlua scripts/check-charclass.lua     # ~1 s, the CJK range table against Scrip
 texlua scripts/check-bilingual.lua     # ~1 s, the two documentation languages
 
 # CI, on every push: the full suite, the manual and the ctex integrations
-l3build check           # ~3 min, 93 tests, both test runs
+l3build check           # ~3 min, 94 tests, both test runs
 l3build doc             # ~2 min, tagged manual, needs latex-lab and tagpdf
 bash scripts/ctex-subset.sh            # ~3 min, needs ../ctex-kit or network
 bash scripts/ctex-subset.sh --skip-unpack

@@ -288,7 +288,12 @@ substitution, which runs in luaotfload's `pre_shaping_filter`, before either:
    `last_punct` and `first_punct` report that with the mark, and a frame rule
    or another character ends the line at the box's own edge, so `\fbox` keeps
    its frame on the alignment edge, while an `\mbox` that ends at the mark
-   hangs its blank exactly as plain text does.
+   hangs its blank exactly as plain text does.  `first_punct` and `last_punct`
+   also report whether the path to the mark crosses a `vlist`, and a mark that
+   does is not hung on the outer line: a vertical box is a block with its own
+   lines, whose first line hangs the mark there already, so the `xcolor` frame
+   overlaid after the content box and nested `\parbox` boxes keep the block on
+   the measure instead of shifting it at every level (`hang02`).
    Only the `pre_linebreak_filter` path runs it: a box packed by `hpack_filter`
    cannot break a line, and a line box that is packed again would take the pair
    twice.  The two hand-bracketed boundaries are left out when `\leftskip`
@@ -562,8 +567,10 @@ point; the glue the package retimes between two CJK characters is marked as
 inserted and keeps the prohibition through a space. An explicit `nobreak`
 attribute bypasses both keys. The pass
 reads a box at the edge that faces the break, so a mark inside a box is seen;
-`first_punct` and `last_punct` return the group, the glyph that carries it, and
-whether a character was found at all.
+`first_punct` and `last_punct` return the group, the glyph that carries it,
+whether ink lies between the mark and the edge, whether a character was found
+at all, and whether a vertical box lies on the path to it; a hang is refused
+when that last flag is set.
 `CJLineBreak = strict` adds one rule of its own, from the Unicode
 `Line_Break = CJ` set: those characters may not start a line. The key is
 independent of `PunctKinsoku`, and the rule belongs to the character that
@@ -1249,7 +1256,7 @@ The commands are in `AGENTS.md`. For this skill the points that matter are:
 ```bash
 l3build check <name>                # the local loop; must print "All checks passed"
 l3build save <name>                 # only after inspecting why the baseline moved
-l3build check                       # 93 tests, CI on every push
+l3build check                       # 94 tests, CI on every push
 bash scripts/ctex-subset.sh         # 21/21, CI; no log may mention luatexja
 l3build ctex-manual                 # the whole ctex manual, CI, Linux
 l3build install-guide               # install-latex-guide-zh-cn, CI, Linux

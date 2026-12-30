@@ -5,6 +5,7 @@
 - A filling glue hides the edge only when its box actually stretches it, so an idle fill or the shrinking `\hss` of a `\scalebox` wrapper no longer drops the box's edge class and the scaled box takes `CJKecglue` on both sides.
 - A face of a TrueType collection carries its blank as well, selected by the `subfont` of the font object, so the hanging punctuation of a `.ttc` font such as SimSun keeps its ink on the measure.
 - A face of a TrueType collection carries its two blanks as well, selected by the `subfont` of the font object, so a fixed-width style places the ink of a `.ttc` font such as SimSun by its outline.
+- A mark reached through a vertical box is not hung on the outer line, so `\fbox` keeps its frame on the measure even when `xcolor` draws the frame as an overlaid sibling, and nested `\parbox` boxes no longer compound the hang of their first line.
 
 ## [LuaCJK-v0.2.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.1)
 
