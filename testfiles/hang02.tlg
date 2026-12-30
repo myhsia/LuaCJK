@@ -1,0 +1,30 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: a framed box keeps its frame on the measure
+============================================================
+HANG: 
+HANG: 
+HANG: 
+============================================================
+============================================================
+TEST 2: a nested parbox hangs only on its own inner line
+============================================================
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+HANG: 3:426639,3:426639
+HANG: 5:426639,5:426639
+HANG: 7:426639,7:426639
+============================================================
+============================================================
+TEST 3: a paragraph still hangs the mark it begins with
+============================================================
+HANG: 1:426639,1:426639
+============================================================
+============================================================
+TEST 4: an inline box still hangs its opening mark
+============================================================
+HANG: 1:342753
+============================================================

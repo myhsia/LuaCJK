@@ -1,0 +1,73 @@
+\input{regression-test}
+
+\documentclass{article}
+\usepackage{LuaCJK}
+\usepackage{xcolor}
+\setCJKmainfont{YinshuiSong-Regular.ttf}
+\parindent=0pt
+
+% Report every zero-height rule of negative width, the hang rule, with the
+% depth of the box that holds it, so an outer line shifting a whole block is
+% visible beside the hang of the inner line.
+\directlua{
+  function hangrules (n)
+    local out = {}
+    local function walk (head, depth)
+      local cur = head
+      while cur do
+        if cur.id == node.id("rule") and cur.width < 0
+           and cur.height == 0 and cur.depth == 0 then
+          table.insert(out, depth .. ":" .. tostring(-cur.width))
+        end
+        if (cur.id == node.id("hlist") or cur.id == node.id("vlist"))
+           and cur.head then
+          walk(cur.head, depth + 1)
+        end
+        cur = cur.next
+      end
+    end
+    walk(tex.box[n].head, 0)
+    texio.write_nl("term and log", "HANG: " .. table.concat(out, ","))
+  end
+}
+\def\hangrules#1{\directlua{hangrules(\number#1)}}
+
+\begin{document}
+
+\START
+
+\TEST{a framed box keeps its frame on the measure}{
+  \setbox0=\vbox{\hsize=15em \fbox{红楼梦}\par}
+  \setbox2=\vbox{\hsize=15em \fbox{《红楼梦》}\par}
+  \setbox4=\vbox{\hsize=15em \fcolorbox{black}{white}{《红楼梦》}\par}
+  \hangrules0
+  \hangrules2
+  \hangrules4
+}
+
+\TEST{a nested parbox hangs only on its own inner line}{
+  \setbox0=\vbox{\hsize=15em
+    \parbox{8em}{（一）基本信息\\联系电话}\par}
+  \setbox2=\vbox{\hsize=15em
+    \parbox{8em}{\parbox{8em}{（一）基本信息\\联系电话}}\par}
+  \setbox4=\vbox{\hsize=15em
+    \parbox{8em}{\parbox{8em}{\parbox{8em}
+      {（一）基本信息\\联系电话}}}\par}
+  \hangrules0
+  \hangrules2
+  \hangrules4
+}
+
+\TEST{a paragraph still hangs the mark it begins with}{
+  \setbox0=\vbox{\hsize=15em （一）基本信息\par}
+  \hangrules0
+}
+
+\TEST{an inline box still hangs its opening mark}{
+  \setbox0=\vbox{\hsize=15em \mbox{《红楼梦》}\par}
+  \hangrules0
+}
+
+\END
+
+\end{document}
