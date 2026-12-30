@@ -47,3 +47,38 @@ TEST 8: an explicit width still shortens a dash
 ============================================================
 GEOM 8212 x=0 k=-327680
 ============================================================
+============================================================
+TEST 9: a TrueType collection places the ink by its outline
+============================================================
+Package fontspec Info: 
+(fontspec)             Script 'CJK' not explicitly supported within font 'ASANA'. Check the typeset output, and if it is okay then ignore this warning. Otherwise a different font should be chosen.
+Package fontspec Info: 
+(fontspec)             Font family 'ASANA.TTC(0)' created for font 'ASANA.TTC' with options [Script=CJK].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[ASANA.TTC]:mode=node;script=hani;language=dflt;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.: <->"[ASANA.TTC]:mode=node;script=hani;language=dflt;"
+(fontspec)             - 'italic' (m/it) with NFSS spec.: <->"[ASANA.TTC]:mode=node;script=hani;language=dflt;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->"[ASANA.TTC]:mode=node;script=hani;language=dflt;"
+GEOM 8220 x=-640 k=-640
+============================================================
+============================================================
+TEST 10: a TrueType collection reads the selected face
+============================================================
+Package fontspec Info: 
+(fontspec)             Script 'CJK' not explicitly supported within font 'ASANA'. Check the typeset output, and if it is okay then ignore this warning. Otherwise a different font should be chosen.
+BLANKS 9600 13440
+Package fontspec Info: 
+(fontspec)             Script 'CJK' not explicitly supported within font 'ASANA'. Check the typeset output, and if it is okay then ignore this warning. Otherwise a different font should be chosen.
+Package fontspec Info: 
+(fontspec)             Font family 'ASANA.TTC(1)' created for font 'ASANA.TTC' with options [Script=CJK,FontIndex=1].
+(fontspec)              
+(fontspec)              This font family consists of the following NFSS series/shapes:
+(fontspec)              
+(fontspec)             - 'normal' (m/n) with NFSS spec.: <->"[ASANA.TTC](1):mode=node;script=hani;language=dflt;"
+(fontspec)             - 'bold' (b/n) with NFSS spec.: <->"[ASANA.TTC](1):mode=node;script=hani;language=dflt;"
+(fontspec)             - 'italic' (m/it) with NFSS spec.: <->"[ASANA.TTC](1):mode=node;script=hani;language=dflt;"
+(fontspec)             - 'bold italic' (b/it) with NFSS spec.: <->"[ASANA.TTC](1):mode=node;script=hani;language=dflt;"
+BLANKS 9920 13760
+============================================================

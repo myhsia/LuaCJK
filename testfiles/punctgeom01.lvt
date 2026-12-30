@@ -23,6 +23,16 @@
   }%
 }
 
+% Report the two blanks of the first glyph of box 0 in scaled points.
+\def\dumpblanks{%
+  \directlua{
+    local n = tex.box[0].head
+    while n and n.id ~= node.id("glyph") do n = n.next end
+    local lb, rb = LuaCJK.mark_blanks(n)
+    texio.write_nl("term and log", "BLANKS " .. tostring(lb) .. " " .. tostring(rb))
+  }%
+}
+
 \begin{document}
 
 \START
@@ -84,6 +94,23 @@
 \TEST{an explicit width still shortens a dash}{
   \LuaCJKsetwidth{—}{0.5em}
   \setbox0=\hbox{—}\dumpgeom
+}
+
+% ASANA.TTC is a two-face TrueType collection shipped with asana-math, so it
+% pins the reading of a collection and the selection of its face.
+\TEST{a TrueType collection places the ink by its outline}{
+  \begingroup
+    \LuaCJKsetup{PunctStyle = kaiming}
+    \setbox0=\hbox{{\CJKfontspec{ASANA.TTC}“}}\dumpgeom
+  \endgroup
+}
+
+\TEST{a TrueType collection reads the selected face}{
+  \begingroup
+    \LuaCJKDeclareCharClass{CJK}{"0041}
+    \setbox0=\hbox{{\CJKfontspec{ASANA.TTC}A}}\dumpblanks
+    \setbox0=\hbox{{\CJKfontspec[FontIndex=1]{ASANA.TTC}A}}\dumpblanks
+  \endgroup
 }
 
 \END

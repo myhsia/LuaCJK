@@ -46,6 +46,8 @@ fontspec
 luaotfload
 lualibs
 adobemapping
+# ASANA.TTC is the TrueType collection punctgeom01 reads outlines from.
+asana-math
 noto-emoji
 yinshui
 # unfonts-core is the Hangul test's font: UnDotum holds the conjoining jamo.

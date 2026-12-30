@@ -30,8 +30,9 @@ main font, with its bold face and WenKai as its italic, Hei with its bold face,
 and WenKai and ZhuqueFang for the kai and fangsong families.  No system font is
 downloaded for the manual, whose driver sets the same faces in
 `\LuaCJKdocsetup`.  The Hangul test takes UnDotum from `unfonts-core`, which
-holds the conjoining jamo; no test depends on Fandol, which is obsoleted on
-CTAN.
+holds the conjoining jamo, and the outline test takes ASANA.TTC from
+`asana-math`, a two-face TrueType collection; no test depends on Fandol, which
+is obsoleted on CTAN.
 The monospaced family falls back to Yinshui Song for a character Yinshui
 ZhuqueFang does not hold — the Hangul of the introduction demo is the one case —
 which is why the driver passes `AutoFallBack = true` to LuaCJK: a `codemo`
@@ -302,7 +303,9 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   a fixed width cut into a glyph.  `fontloader` would be exact as well, but
   `to_table` costs a second and a hundred megabytes on a CJK collection, so
   the reader stays; validate a change against `fontTools`' pen, which is the
-  reference the numbers were checked with.
+  reference the numbers were checked with.  The reader accepts a TrueType
+  collection and enters it at the table directory of the face `font.subfont`
+  names; ASANA.TTC pins both faces in `punctgeom01`.
 - **The gap between two adjacent marks is the blank between their ink.**  A
   length given to `\LuaCJKsetkern` is that visible blank, so `0pt` makes the
   two inks meet rather than widening the gap, and the style's ratio takes at
@@ -502,6 +505,11 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   source space becomes a zero-width `CJKglue` (`listings01`).  A frame rule
   has height or depth and stays part of its box, so `\fbox{甲}` keeps its width
   (`boundary04`).
+- **A skip of an em or more at a box edge leaves the edge empty.**  The edge
+  class reads through a kern, a spacing glue narrower than an em, or a rule; a
+  filling glue and a skip of an em or more end the text there, so the `\quad`
+  inside the section-number box of `\@hangfrom` takes no `CJKecglue` beside
+  the title, while `\mbox{A\hskip4pt}中` still takes it (`boundary01`).
 - **Options and `\LuaCJKsetup` share one key path.**  Every key is defined in
   `LuaCJK / options` and read by `\ProcessKeyOptions`, so a new key is a
   package option for free. Do not add a second path or a separate option
