@@ -2,7 +2,7 @@
 
 \documentclass{article}
 \usepackage{LuaCJK}
-\usepackage{xcolor,hyperref}
+\usepackage{xcolor,hyperref,graphicx}
 \setCJKmainfont{YinshuiSong-Regular.ttf}[
   BoldFont   = YinshuiSong-Bold.ttf,
   ItalicFont = YinshuiWenKai-Regular.ttf
@@ -175,13 +175,26 @@
   \TYPE{leading quad: \the\wd6}
 }
 
-\TEST{a filling glue ends the text at the edge}{
+\TEST{a filling glue hides the edge only when the box stretches it}{
   \setbox0=\hbox{A\hbox{1\hfil}中}
   \setbox2=\hbox{中\mbox{1\hfil}文}
   \setbox4=\hbox{中\mbox{1\hfil}}
+  \setbox6=\hbox{A\hbox to 20pt{1\hfil}中}
+  \setbox8=\hbox{中\hbox to 20pt{\hfil 1}}
   \TYPE{trailing fill: \the\wd0}
   \TYPE{boxed fill: \the\wd2}
   \TYPE{boxed fill alone: \the\wd4}
+  \TYPE{stretched fill: \the\wd6}
+  \TYPE{leading stretched fill: \the\wd8}
+}
+
+\TEST{a scaled box takes the glue on both sides}{
+  \setbox0=\hbox{请看\scalebox{1}{PDF}文件}
+  \setbox2=\hbox{请看\mbox{PDF}文件}
+  \setbox4=\hbox{请看\scalebox{1.5}{PDF}文件}
+  \TYPE{scaled: \the\wd0}
+  \TYPE{mbox: \the\wd2}
+  \TYPE{scaled 1.5: \the\wd4}
 }
 
 \TEST{an italic correction does not hide the last letter}{

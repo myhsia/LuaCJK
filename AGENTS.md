@@ -505,11 +505,16 @@ standalone), `package`, `lua`, `lua-core`, `lua-fntef`, `fntef`, `listings`,
   source space becomes a zero-width `CJKglue` (`listings01`).  A frame rule
   has height or depth and stays part of its box, so `\fbox{甲}` keeps its width
   (`boundary04`).
-- **A skip of an em or more at a box edge leaves the edge empty.**  The edge
-  class reads through a kern, a spacing glue narrower than an em, or a rule; a
+- **A skip of an em or more at a box edge leaves the edge empty, and a filling
+  glue does so only when the box actually stretches it.**  The edge class reads
+  through a kern, a spacing glue narrower than an em, or a rule; a stretched
   filling glue and a skip of an em or more end the text there, so the `\quad`
   inside the section-number box of `\@hangfrom` takes no `CJKecglue` beside
-  the title, while `\mbox{A\hskip4pt}中` still takes it (`boundary01`).
+  the title, and `\hbox to 20pt{1\hfil}` leaves its edge without a class, while
+  `\mbox{A\hskip4pt}中` still takes it (`boundary01`).  An idle fill with no
+  stretch and a fill the box shrinks to zero width, such as the `\hss` of a
+  `\scalebox` wrapper, leave no gap and keep the edge class, so `\scalebox`
+  takes the glue on both sides like `\mbox` (`boundary01`).
 - **Options and `\LuaCJKsetup` share one key path.**  Every key is defined in
   `LuaCJK / options` and read by `\ProcessKeyOptions`, so a new key is a
   package option for free. Do not add a second path or a separate option
