@@ -6,6 +6,7 @@
 - A face of a TrueType collection carries its blank as well, selected by the `subfont` of the font object, so the hanging punctuation of a `.ttc` font such as SimSun keeps its ink on the measure.
 - A face of a TrueType collection carries its two blanks as well, selected by the `subfont` of the font object, so a fixed-width style places the ink of a `.ttc` font such as SimSun by its outline.
 - A mark reached through a vertical box is not hung on the outer line, so `\fbox` keeps its frame on the measure even when `xcolor` draws the frame as an overlaid sibling, and nested `\parbox` boxes no longer compound the hang of their first line.
+- A closing mark also hangs at a line the document forces a break at, and the last line of a ragged-right paragraph hangs as well, so the same text fits on a line however the line ends.
 
 ## [LuaCJK-v0.2.1](https://github.com/myhsia/LuaCJK/releases/tag/LuaCJK-v0.2.1)
 

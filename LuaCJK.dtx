@@ -999,8 +999,10 @@ $\sqrt[三]{8}$
 %   断行时这一份悬挂已经算进去，行尾的标点因此能随它所在的行一起放下。
 %   居中的段落与右对齐的段落不从版心边上起行，
 %   所以它的开头与 |\\| 强制换行之后的一行都不悬挂，否则整行会一起挪动；
-%   行尾照旧悬挂，段落最后一行也悬挂，墨迹落在右侧的对齐边上，
-%   于是这种段落的每一行都停在同一条边上。
+%   行尾照旧悬挂，|\\| 强制换行的行尾与段落最后一行也悬挂，
+%   墨迹落在右侧的对齐边上，于是这种段落的每一行都停在同一条边上。
+%   右边不齐的段落最后一行也把悬挂算进行宽，
+%   所以行尾的标点在普通断行、|\\| 之前与段落末尾都放得进同样的宽度。
 %   标点在一个盒子里时，盒子在标点之后若有墨迹（例如 \cs{fbox} 的框线），
 %   行的边就是盒子自己的边，标点不悬挂；
 %   盒子正好止于标点的进距时悬挂照旧，\cs{mbox} 即属此类。
@@ -2598,8 +2600,12 @@ $\sqrt[三]{8}$
 %   A centered or a flush-right paragraph does not begin its lines at the edge
 %   of the measure, so its start and a line after |\\| do not hang there, where
 %   the rule would move the whole line; the end of a line still hangs, and so
-%   does the last line of the paragraph, which puts the ink of the mark on the
-%   alignment edge and makes every line of it stop at the same place.
+%   do the end of a line before |\\| and the last line of the paragraph, which
+%   puts the ink of the mark on the alignment edge and makes every line of it
+%   stop at the same place.
+%   A ragged-right paragraph counts the hang in the width of its last line as
+%   well, so a closing mark fits there at the same measure as it does at an
+%   ordinary line end and before |\\|.
 %   A mark inside a box hangs only when nothing inked falls between it and the
 %   edge of that box: the frame of \cs{fbox} is the edge the line ends at, so
 %   the mark it holds does not hang, while the \cs{mbox} that ends at the mark
@@ -11960,32 +11966,35 @@ end
 %   hung on the outer line, so \tn{fbox} keeps its frame on the measure even
 %   when \pkg{xcolor} draws the frame as an overlaid sibling, and nested
 %   \tn{parbox} boxes no longer compound the hang of their first line.}
+% \changes{v0.2.2}{2026/12/30}{A closing mark also hangs at a line the
+%   document forces a break at, and the last line of a ragged-right paragraph
+%   hangs as well, so the same text fits on a line however the line ends.}
 % Bracket every break point that a mark ends or starts, so the line measures
 % the hang and the text inside a line does not move. A break that a preceding
 % penalty already forbids is left alone, so a fixed width does not carry a rule
-% that can never be used. The two boundaries that carry no glue of their own
-% are bracketed as well: the start of the paragraph, and the penalty that
-% holds a break the document forced, where the rule that shifts the line is
-% all there is to insert.
+% that can never be used. The boundaries that carry no glue of their own are
+% bracketed as well: the start of the paragraph, and the penalty that holds a
+% break the document forced, which brackets the opening mark of the next line
+% and the closing mark of the line before.
 % The rule stands where the line begins and not at the break itself: \TeX\
 % drops the glue and the kerns of a line's head, so a rule written in front of
 % them keeps the space the document put there, and the line starts the width of
 % that space further in.
-% Those two are left out when \tn{leftskip} reaches the line with a fill, which
-% is how a centered or a flush-right paragraph is set: the line then begins at
-% the centering position rather than at the edge of the measure, and the rule
-% would move it instead of leaving the mark's blank in the margin.
+% The opening rule is left out where \tn{leftskip} reaches the line with a
+% fill, which is how a centered or a flush-right paragraph is set: the line
+% then begins at the centering position rather than at the edge of the measure,
+% and the rule would move it instead of leaving the mark's blank in the margin.
 % The hang at a break stays in every case, because the line breaker has already
 % counted it when it decided that the mark fits; where the lines are centered or
 % flushed right it is also what keeps the ink of a line end on the alignment
 % edge, since the widened glue moves the whole line by the blank it takes out.
-% The last line of such a paragraph is bracketed by hand, because no break glue
-% ends it: the rule alone goes behind the last mark, with no glue to widen,
-% since no break decision depends on it.  It is put there only when
-% \tn{leftskip} carries a fill, because otherwise the material starts at the
-% margin and the rule leaves the position of the ink alone -- in a justified or
-% a ragged-right paragraph the trailing fill absorbs it, so the line would only
-% carry a node that does nothing.
+% The last line has no break glue either, so the rule alone goes behind the last
+% mark.  It is put there when either side carries a fill: a centered or
+% flush-right paragraph keeps the ink of its last mark on the alignment edge,
+% and a ragged-right paragraph counts the hang in the width of its last line,
+% so a closing mark that fits at an ordinary break fits at the paragraph end as
+% well.  A justified paragraph is left alone, where the trailing fill absorbs
+% the rule and the line would only carry a node that does nothing.
 % A mark inside a box hangs only when nothing inked stands between it and the
 % edge of that box.  The blank of a mark is the space its font leaves in the
 % advance, and that space ends the line only where the mark's advance does: a
@@ -12001,8 +12010,22 @@ local function finite_skip (s)
   return not s or (s.stretch_order == 0 and s.shrink_order == 0)
 end
 
+local function closing_hang (last)
+  local tail, _, glyph, ink, block = edge_mark(last, true)
+  if glyph and not block and not ink and not disabled(glyph)
+     and (tail == "close" or tail == "middle")
+     and style_of(settings_of(glyph)).hang then
+    local width = hang_amount(glyph, tail, settings_of(glyph))
+    if width > 0 then
+      return width, glyph
+    end
+  end
+  return 0, nil
+end
+
 local function hang_bounds (head)
   local left  = finite_skip(tex.leftskip)
+  local right = finite_skip(tex.rightskip)
   local first, before = head_lead(head)
   if first and left then
     local width, glyph = open_hang(first)
@@ -12021,6 +12044,12 @@ local function hang_bounds (head)
        or ((cur.id == HLIST or cur.id == VLIST) and box_visible(cur)) then
       last = cur
     elseif cur.id == PENALTY and cur.penalty <= -10000 then
+      if last then
+        local w_end, tail_glyph = closing_hang(last)
+        if w_end > 0 then
+          hang_rule(w_end, tail_glyph, prev, cur)
+        end
+      end
       local nxt, before = next_visible(cur.next)
       local width, glyph = 0, nil
       if nxt and left then
@@ -12032,17 +12061,10 @@ local function hang_bounds (head)
     elseif is_break_point(cur) and last and cur.id == GLUE
            and not (prev and prev.id == PENALTY and prev.penalty >= 10000) then
       local nxt, before                          = next_visible(cur.next)
-      local tail, _, tail_glyph, tail_ink, block = edge_mark(last, true)
-      local w_end                                = 0
+      local w_end, tail_glyph                    = closing_hang(last)
       local w_start, lead_glyph                  = 0, nil
       if nxt then
         w_start, lead_glyph = open_hang(nxt)
-      end
-      if tail_glyph and not tail_ink and not block
-         and not disabled(tail_glyph)
-         and (tail == "close" or tail == "middle")
-         and style_of(settings_of(tail_glyph)).hang then
-        w_end = hang_amount(tail_glyph, tail, settings_of(tail_glyph))
       end
       if w_end > 0 or w_start > 0 then
         local delta = w_end + w_start
@@ -12076,15 +12098,10 @@ local function hang_bounds (head)
     prev = cur
     cur  = cur.next
   end
-  if last and not left then
-    local tail, _, glyph, ink, block = edge_mark(last, true)
-    if glyph and not block and not ink and not disabled(glyph)
-       and (tail == "close" or tail == "middle")
-       and style_of(settings_of(glyph)).hang then
-      local w_end = hang_amount(glyph, tail, settings_of(glyph))
-      if w_end > 0 then
-        hang_rule(w_end, glyph, last, last.next)
-      end
+  if last and (not left or not right) then
+    local w_end, glyph = closing_hang(last)
+    if w_end > 0 then
+      hang_rule(w_end, glyph, last, last.next)
     end
   end
   return head

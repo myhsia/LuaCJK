@@ -146,6 +146,11 @@
   \showlines
 }
 
+\TEST{a forced break hangs the closing mark before it}{
+  \setbox0=\vbox{\hsize=4.5em 欢迎光临。\\请进。\par}
+  \showlines
+}
+
 % A rule written in front of the space of a line's head keeps that space, so
 % the line the break starts is set the width of the space further in.  The
 % rule stands where the line begins instead, and the two lines are the same.
@@ -247,6 +252,14 @@
   \begingroup
     \leftskip=0pt plus 1fil \rightskip=0pt plus 1fil \parfillskip=0pt
     \setbox0=\vbox{\hsize=3.5em 收到。收到。\par}
+    \showlines
+  \endgroup
+}
+
+\TEST{a ragged-right paragraph hangs the mark its last line ends with}{
+  \begingroup
+    \raggedright
+    \setbox0=\vbox{\hsize=4.5em 欢迎光临。\par}
     \showlines
   \endgroup
 }
